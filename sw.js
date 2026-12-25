@@ -1,67 +1,47 @@
-const CACHE_NAME = 'calculator-web-v1'
+const CALCULATOR_CACHE = 'calculator-web-v2';
+const CALCULATOR_PATH = '/calculator/';
+const CALCULATOR_ASSETS = [
+  '/calculator/index.html',
+  '/manifest.webmanifest',
+  '/assets/index-BCZJyxTd.js',
+  '/assets/index-RPtDcTDF.css',
+  '/pwa-icon.svg',
+  '/pwa-maskable.svg',
+  '/vite.svg',
+];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME)
-      // Best-effort pre-cache of the app shell.
-      await cache.addAll([
-        '/',
-        '/index.html',
-        '/manifest.webmanifest',
-        '/pwa-icon.svg',
-        '/pwa-maskable.svg',
-        '/vite.svg',
-      ])
-      await self.skipWaiting()
-    })(),
-  )
-})
+  event.waitUntil((async () => {
+    const cache = await caches.open(CALCULATOR_CACHE);
+    await cache.addAll([CALCULATOR_PATH, ...CALCULATOR_ASSETS]);
+    await self.skipWaiting();
+  })());
+});
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    (async () => {
-      const keys = await caches.keys()
-      await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
-      await self.clients.claim()
-    })(),
-  )
-})
+  event.waitUntil((async () => {
+    await caches.delete('calculator-web-v1');
+    await self.clients.claim();
+  })());
+});
 
 self.addEventListener('fetch', (event) => {
-  const request = event.request
-  if (request.method !== 'GET') return
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
-  const url = new URL(request.url)
-  if (url.origin !== self.location.origin) return
-
-  // SPA-style navigation fallback.
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      (async () => {
-        const cached = await caches.match('/index.html')
-        try {
-          const fresh = await fetch(request)
-          const cache = await caches.open(CACHE_NAME)
-          cache.put('/index.html', fresh.clone())
-          return fresh
-        } catch {
-          return cached ?? Response.error()
-        }
-      })(),
-    )
-    return
+  if (event.request.mode === 'navigate' && url.pathname === CALCULATOR_PATH) {
+    event.respondWith(fetch(event.request).catch(async () => {
+      const cache = await caches.open(CALCULATOR_CACHE);
+      return (await cache.match(CALCULATOR_PATH)) ?? Response.error();
+    }));
+    return;
   }
 
-  event.respondWith(
-    (async () => {
-      const cached = await caches.match(request)
-      if (cached) return cached
-
-      const response = await fetch(request)
-      const cache = await caches.open(CACHE_NAME)
-      cache.put(request, response.clone())
-      return response
-    })(),
-  )
-})
+  if (CALCULATOR_ASSETS.includes(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CALCULATOR_CACHE);
+      return (await cache.match(event.request)) ?? fetch(event.request);
+    })());
+  }
+});

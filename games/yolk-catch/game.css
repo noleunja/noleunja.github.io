@@ -1,0 +1,21 @@
+.game { width: min(650px, calc(100% - 36px)); margin: 2rem auto 2.5rem; }
+.game h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 3rem); line-height: 1.15; letter-spacing: -0.085em; }
+.game-instructions { margin: 0.6rem 0 1.1rem; color: var(--muted); word-break: keep-all; }
+.scoreboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0 0 0.75rem; }
+.scoreboard div { border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem 0.55rem; background: white; text-align: center; }
+.scoreboard dt { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+.scoreboard dd { margin: 0; color: var(--purple); font: 800 1.65rem/1.3 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.unit { padding-left: 0.2rem; font-size: 0.73rem; }
+.board { position: relative; overflow: hidden; border-radius: 19px; background: #301e4d; }
+.board canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.game-overlay { display: grid; position: absolute; inset: 0; gap: 0.6rem; justify-items: center; align-content: center; padding: 1rem; text-align: center; background: #21133186; }
+.game-overlay .feature-action { border: 0; background: #ffdf76; color: #261b3a; }
+.game-overlay .feature-action:hover { background: #fff0aa; }
+.game-overlay .play-triangle { border-left-color: #261b3a; }
+.game-overlay .feature-action:focus-visible { outline-color: #fff1bd; }
+.game-result { margin: 0; color: #fff6e4; font-weight: 800; }
+.game-controls { display: flex; gap: 0.6rem; margin-top: 0.75rem; }
+.game-controls button { min-height: 44px; flex: 1; padding: 0.55rem; border: 1px solid #dfd6ea; border-radius: 12px; background: #f0e8fa; color: var(--purple); font-weight: 800; touch-action: manipulation; }
+.game-controls button:disabled { cursor: default; opacity: 0.55; }
+.game-controls button:not(:disabled):hover { background: #e6d7fb; }
+@media (min-width: 601px) { .game-controls { max-width: 320px; margin-inline: auto; } }

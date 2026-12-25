@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf7">
+  <meta name="description" content="30초 동안 떨어지는 노른자를 바구니로 받는 노른자 플레이 미니게임.">
+  <title>노른자 캐치 · 노른자 플레이</title>
+  <link rel="icon" href="../../assets/play-icon.png">
+  <link rel="stylesheet" href="../../assets/play.css">
+  <link rel="stylesheet" href="./game.css">
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="../../"><span class="brand-icon" aria-hidden="true"><span></span></span><span>노른자<span class="brand-play"> 플레이</span></span></a>
+      <a class="nav-link" href="../../#catalog">둘러보기</a>
+    </div>
+  </header>
+  <main class="game">
+    <h1>노른자 캐치</h1>
+    <p class="game-instructions" id="game-instructions">30초 동안 노른자를 받아요. 화면을 밀거나 방향키로 바구니를 움직일 수 있어요.</p>
+    <dl class="scoreboard">
+      <div><dt>남은 시간</dt><dd><span id="time">30</span><span class="unit">초</span></dd></div>
+      <div><dt>점수</dt><dd id="score">0</dd></div>
+      <div><dt>최고 기록</dt><dd id="best">0</dd></div>
+    </dl>
+    <div class="board">
+      <canvas id="field" width="640" height="400" aria-label="노른자가 떨어지는 게임 화면" aria-describedby="game-instructions"></canvas>
+      <div class="game-overlay" id="overlay">
+        <p class="game-result" id="result" role="status"></p>
+        <button id="start" class="feature-action" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="start-label">게임 시작</span></button>
+      </div>
+    </div>
+    <div class="game-controls" role="group" aria-label="바구니 이동">
+      <button type="button" id="left" disabled><span aria-hidden="true">←</span> 왼쪽</button>
+      <button type="button" id="right" disabled>오른쪽 <span aria-hidden="true">→</span></button>
+    </div>
+    <noscript><p>게임을 플레이하려면 JavaScript를 켜 주세요.</p></noscript>
+  </main>
+</body>
+</html>
