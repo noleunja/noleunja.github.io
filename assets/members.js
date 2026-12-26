@@ -351,6 +351,8 @@ async function initializeMembers() {
       if (isNew) {
         if (!dialog.open) dialog.showModal();
         nickname.focus();
+      } else if (dialog.open) {
+        dialog.close();
       }
     } catch (error) {
       if (authRevision !== revision) return;
