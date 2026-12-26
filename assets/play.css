@@ -75,10 +75,23 @@ button { cursor: pointer; }
 .filters button[aria-pressed="true"] { background: #ffdf76; border-color: #ffdf76; color: #2e2430; }
 
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.05rem; padding: 0; margin: 1rem 0 0; list-style: none; }
-.card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 19px; background: white; transition: box-shadow 150ms, transform 150ms; }
+.card { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 19px; background: white; transition: box-shadow 150ms, transform 150ms; }
 .card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px #301e3a12; }
 .card-body { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 1rem 1.15rem 1.2rem; }
 .card-kind { margin: 0; color: #5c397c; font-size: 0.82rem; font-weight: 800; }
+.card-badge {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+  padding: 0.22rem 0.5rem;
+  border-radius: 100px;
+  background: #fffaf5;
+  box-shadow: 0 1px 4px #2e1c4720;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
 .card h3 { margin: 0.1rem 0 0.22rem; font-size: 1.35rem; line-height: 1.25; letter-spacing: -0.06em; }
 .card-description { margin: 0; font-size: 0.95rem; color: var(--muted); word-break: keep-all; }
 .card-action { display: grid; place-items: center; flex: none; width: 34px; height: 34px; background: #f3eff6; border-radius: 50%; color: #5b397e; }
@@ -499,6 +512,8 @@ button { cursor: pointer; }
   .card { flex-direction: row; align-items: stretch; border-radius: 14px; }
   .card-art { flex: 0 0 105px; height: auto; min-height: 95px; }
   .card-art > :first-child { scale: 0.7; }
+  .card .card-art { padding-top: 13px; }
+  .card-badge { inset-block-start: 6px; inset-inline-start: 6px; font-size: 0.69rem; }
   .catch-egg { scale: 0.63; }
   .catch-small-two, .calculator-sparkle { display: none; }
   .card-body { padding: 0.7rem 0.85rem; }
