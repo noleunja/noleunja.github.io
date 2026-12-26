@@ -593,6 +593,10 @@ button { cursor: pointer; }
 .empty p { margin: 0 0 0.7rem; }
 .empty button { border: 0; border-radius: 9px; color: var(--purple); background: #f0e8fa; min-height: 44px; padding: 0.5rem 1rem; font-weight: 800; }
 .footer { border-top: 1px solid var(--line); padding-block: 1.4rem; color: var(--muted); font-size: 0.86rem; }
+.footer .container { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0; }
+/* order keeps the email last even after analytics.js appends its consent button. */
+.footer-email { order: 1; margin-inline-start: auto; color: inherit; text-decoration: none; }
+.footer-email:hover { text-decoration: underline; }
 
 @media (max-width: 850px) {
   .container, .top-inner { width: calc(100% - 48px); }
