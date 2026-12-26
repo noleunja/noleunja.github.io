@@ -710,7 +710,7 @@ button { cursor: pointer; }
 .features[data-slide="1"] .features-dots button[aria-current="true"] { background-color: #2f6a58; }
 
 @media (max-width: 600px) {
-  .features-track { border-radius: 23px; }
+  .features-track { align-items: flex-start; border-radius: 23px; transition: height 0.3s; }
   .feature-game .feature-content, .feature-app .feature-content { width: 100%; padding-right: 1.25rem; }
   .feature-game .feature-picture, .feature-app .feature-picture { left: auto; }
   .feature-game .feature-picture::after { background: linear-gradient(#2a1509, transparent); }
