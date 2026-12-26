@@ -16,6 +16,7 @@ const locales = {
     creatorPrefix: '제작 · ',
     submissionSaved: '링크를 등록했어요.',
     submissionInvalid: '이름과 https 링크, 설명 길이를 확인해 주세요.',
+    likeLabel: '좋아요',
     deleteLabel: '삭제',
     deleteConfirm: '이 서비스를 삭제할까요? 되돌릴 수 없어요.',
     deleteFailed: '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.',
@@ -34,6 +35,7 @@ const locales = {
     creatorPrefix: 'Creator · ',
     submissionSaved: 'Link registered.',
     submissionInvalid: 'Check the name, https link, and description length.',
+    likeLabel: 'Like',
     deleteLabel: 'Delete',
     deleteConfirm: 'Delete this entry? This cannot be undone.',
     deleteFailed: 'Could not delete it. Try again in a moment.',
@@ -52,6 +54,7 @@ const locales = {
     creatorPrefix: 'Autoría · ',
     submissionSaved: 'Enlace registrado.',
     submissionInvalid: 'Revisa el nombre, el enlace https y la longitud de la descripción.',
+    likeLabel: 'Me gusta',
     deleteLabel: 'Eliminar',
     deleteConfirm: '¿Eliminar esta entrada? No se puede deshacer.',
     deleteFailed: 'No se pudo eliminar. Inténtalo de nuevo en unos minutos.',
@@ -131,6 +134,18 @@ function buildSubmissionCard(data, id) {
   a.append(badge, art, body);
   li.append(a);
   if (typeof id === 'string') {
+    const like = document.createElement('button');
+    like.type = 'button';
+    like.className = 'card-like';
+    like.dataset.likeKey = `s-${id}`;
+    like.setAttribute('aria-label', `${copy.likeLabel} · ${data.title ?? ''}`);
+    like.setAttribute('aria-pressed', 'false');
+    like.hidden = true;
+    const heart = Object.assign(document.createElement('span'), { className: 'like-heart' });
+    heart.setAttribute('aria-hidden', 'true');
+    like.append(heart, Object.assign(document.createElement('span'), { className: 'like-count', textContent: '0' }));
+    li.append(like);
+
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'card-delete';
@@ -237,6 +252,7 @@ async function initializeMembers() {
       accountButton.setAttribute('aria-haspopup', 'dialog');
     }
     if (!profile) {
+      myLikes = new Set();
       for (const button of document.querySelectorAll('.card-like[data-like-key]')) button.setAttribute('aria-pressed', 'false');
       if (submissionDialog.open) submissionDialog.close();
       submissionForm.reset();
@@ -268,6 +284,7 @@ async function initializeMembers() {
       });
       list.append(fragment);
       syncDeleteButtons();
+      setupLikes(list.querySelectorAll('.card-like[hidden]'));
       document.dispatchEvent(new CustomEvent('playcatalog:updated'));
     } catch {
       // The built-in catalog still works when submissions can't load.
@@ -291,8 +308,8 @@ async function initializeMembers() {
   });
 
   const number = new Intl.NumberFormat(language);
-  const likeButtons = [...document.querySelectorAll('.card-like[data-like-key]')];
   const likeCounts = new Map();
+  let myLikes = new Set();
   const likes = firestore.collection(db, 'playLikes');
 
   function renderLike(button, liked = button.getAttribute('aria-pressed') === 'true') {
@@ -300,8 +317,8 @@ async function initializeMembers() {
     button.querySelector('.like-count').textContent = number.format(likeCounts.get(button.dataset.likeKey) ?? 0);
   }
 
-  async function loadLikeCounts() {
-    await Promise.all(likeButtons.map(async (button) => {
+  async function loadLikeCounts(buttons) {
+    await Promise.all(buttons.map(async (button) => {
       const key = button.dataset.likeKey;
       try {
         const snapshot = await firestore.getCountFromServer(firestore.query(likes, firestore.where('item', '==', key)));
@@ -309,7 +326,7 @@ async function initializeMembers() {
       } catch {
         // The button still works; the count just starts from zero.
       }
-      renderLike(button);
+      renderLike(button, myLikes.has(key));
     }));
   }
 
@@ -317,41 +334,50 @@ async function initializeMembers() {
     try {
       const snapshot = await firestore.getDocs(firestore.query(likes, firestore.where('uid', '==', uid)));
       if (authRevision !== revision) return;
-      const mine = new Set(snapshot.docs.map((docSnap) => docSnap.data().item));
-      for (const button of likeButtons) renderLike(button, mine.has(button.dataset.likeKey));
+      myLikes = new Set(snapshot.docs.map((docSnap) => docSnap.data().item));
+      for (const button of document.querySelectorAll('.card-like[data-like-key]')) renderLike(button, myLikes.has(button.dataset.likeKey));
     } catch {
       // Unknown state stays unpressed; the next click reconciles with the server.
     }
   }
 
-  for (const button of likeButtons) {
-    button.addEventListener('click', async () => {
-      if (!member) {
-        if (!dialog.open) dialog.showModal();
-        return;
-      }
-      const activeMember = member;
-      const key = button.dataset.likeKey;
-      const liked = button.getAttribute('aria-pressed') !== 'true';
-      const previousCount = likeCounts.get(key) ?? 0;
-      likeCounts.set(key, Math.max(0, previousCount + (liked ? 1 : -1)));
-      renderLike(button, liked);
-      button.disabled = true;
-      try {
-        const record = firestore.doc(likes, `${key}__${activeMember.uid}`);
-        if (liked) await firestore.setDoc(record, { item: key, uid: activeMember.uid, createdAt: firestore.serverTimestamp() });
-        else await firestore.deleteDoc(record);
-      } catch {
-        likeCounts.set(key, previousCount);
-        renderLike(button, !liked);
-      } finally {
-        button.disabled = false;
-      }
-    });
-    button.closest('li')?.classList.add('has-card-like');
-    button.hidden = false;
+  // Member cards load after this runs, so they come back through setupLikes too.
+  function setupLikes(buttons) {
+    buttons = [...buttons];
+    for (const button of buttons) {
+      button.addEventListener('click', async () => {
+        if (!member) {
+          if (!dialog.open) dialog.showModal();
+          return;
+        }
+        const activeMember = member;
+        const key = button.dataset.likeKey;
+        const liked = button.getAttribute('aria-pressed') !== 'true';
+        const previousCount = likeCounts.get(key) ?? 0;
+        likeCounts.set(key, Math.max(0, previousCount + (liked ? 1 : -1)));
+        if (liked) myLikes.add(key);
+        else myLikes.delete(key);
+        renderLike(button, liked);
+        button.disabled = true;
+        try {
+          const record = firestore.doc(likes, `${key}__${activeMember.uid}`);
+          if (liked) await firestore.setDoc(record, { item: key, uid: activeMember.uid, createdAt: firestore.serverTimestamp() });
+          else await firestore.deleteDoc(record);
+        } catch {
+          likeCounts.set(key, previousCount);
+          if (liked) myLikes.delete(key);
+          else myLikes.add(key);
+          renderLike(button, !liked);
+        } finally {
+          button.disabled = false;
+        }
+      });
+      button.closest('li')?.classList.add('has-card-like');
+      button.hidden = false;
+    }
+    loadLikeCounts(buttons);
   }
-  loadLikeCounts();
+  setupLikes(document.querySelectorAll('.card-like[data-like-key]'));
 
   function memberRecord(uid) {
     return firestore.doc(db, 'playMembers', uid);
@@ -517,6 +543,7 @@ async function initializeMembers() {
       });
       appendSubmissionCard({ uid: activeMember.uid, title, url, category, description, nickname: activeMember.nickname, thumbnail: defaultThumbnail }, record.id);
       syncDeleteButtons();
+      setupLikes(document.querySelectorAll('#catalog-results .card-like[hidden]'));
       submissionForm.reset();
       submissionStatus.textContent = copy.submissionSaved;
     } catch (error) {
