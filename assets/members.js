@@ -15,6 +15,7 @@ const locales = {
     creatorPrefix: '제작 · ',
     submissionSaved: '링크를 등록했어요.',
     submissionInvalid: '이름과 https 링크, 설명 길이를 확인해 주세요.',
+    submissionLinkBlocked: '게임·앱·웹서비스로 바로 가는 링크만 등록할 수 있어요. 문서·시트·드라이브, 이미지, 동영상 링크는 등록할 수 없어요.',
     submissionWait: '등록은 10분에 한 번 할 수 있어요. 잠시 후 다시 시도해 주세요.',
     reserved: '‘노른자’가 들어간 별명은 쓸 수 없어요.',
     likeLabel: '좋아요',
@@ -31,6 +32,7 @@ const locales = {
     creatorPrefix: 'Creator · ',
     submissionSaved: 'Link registered.',
     submissionInvalid: 'Check the name, https link, and description length.',
+    submissionLinkBlocked: 'Only links that open a game, app, or web service can be registered. Documents, sheets, drive files, images, and videos are not allowed.',
     submissionWait: 'You can register once every 10 minutes. Try again shortly.',
     reserved: 'Nicknames containing "Noleunja" are reserved.',
     likeLabel: 'Like',
@@ -47,6 +49,7 @@ const locales = {
     creatorPrefix: 'Autoría · ',
     submissionSaved: 'Enlace registrado.',
     submissionInvalid: 'Revisa el nombre, el enlace https y la longitud de la descripción.',
+    submissionLinkBlocked: 'Solo se pueden registrar enlaces que abran un juego, una app o un servicio web. No se admiten documentos, hojas, archivos de Drive, imágenes ni vídeos.',
     submissionWait: 'Puedes registrar una vez cada 10 minutos. Inténtalo de nuevo en un rato.',
     reserved: 'Los apodos con "Noleunja" están reservados.',
     likeLabel: 'Me gusta',
@@ -67,7 +70,17 @@ function generateNickname() {
   return randomNickname(language);
 }
 
+const linkShape = /^https:\/\/[^/?#@:%\s]+(:[0-9]+)?([/?#]\S*)?$/u;
+const blockedHosts = /^https:\/\/([^/?#]*\.)?(docs\.google\.com|drive\.google\.com|sheets\.google\.com|slides\.google\.com|forms\.gle|photos\.google\.com|photos\.app\.goo\.gl|usercontent\.google\.com|googleusercontent\.com|youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|instagram\.com|imgur\.com|dropbox\.com|onedrive\.live\.com|1drv\.ms)\.?(:[0-9]+)?([/?#].*)?$/u;
+const blockedFiles = /^https:\/\/[^/?#]+\/[^?#]*\.(png|jpe?g|gif|webp|svg|bmp|ico|heic|avif|tiff?|mp4|mov|webm|avi|mkv|m4v|mp3|wav|m4a|ogg|pdf|docx?|xlsx?|pptx?|hwp|csv|zip)([?#].*)?$/u;
+
+function allowedLink(url) {
+  const lower = url.toLowerCase();
+  return !blockedHosts.test(lower) && !blockedFiles.test(lower);
+}
+
 function buildSubmissionCard(data, id) {
+  if (data.workerRejected) return null;
   if (typeof data.url !== 'string' || !data.url.startsWith('https://')) return null;
   if (!Object.hasOwn(copy.categories, data.category)) return null;
 
@@ -486,10 +499,14 @@ async function initializeMembers() {
     const description = submissionDescription.value.trim().normalize('NFC');
     const category = submissionCategory.value;
     const validTitle = title.length >= 1 && title.length <= 40 && !/[\p{Cc}\p{Cf}]/u.test(title);
-    const validUrl = url.length <= 300 && /^https:\/\/\S+$/u.test(url);
+    const validUrl = url.length <= 300 && linkShape.test(url.toLowerCase());
     const validDescription = description.length <= 80 && !/[\p{Cc}\p{Cf}]/u.test(description);
     if (!validTitle || !validUrl || !validDescription || !Object.hasOwn(copy.categories, category)) {
       submissionStatus.textContent = copy.submissionInvalid;
+      return;
+    }
+    if (!allowedLink(url)) {
+      submissionStatus.textContent = copy.submissionLinkBlocked;
       return;
     }
 
