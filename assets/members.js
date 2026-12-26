@@ -16,6 +16,8 @@ const locales = {
     creatorPrefix: '제작 · ',
     submissionSaved: '링크를 등록했어요.',
     submissionInvalid: '이름과 https 링크, 설명 길이를 확인해 주세요.',
+    submissionWait: '등록은 10분에 한 번 할 수 있어요. 잠시 후 다시 시도해 주세요.',
+    reserved: '‘노른자’가 들어간 별명은 쓸 수 없어요.',
     likeLabel: '좋아요',
   },
   en: {
@@ -32,6 +34,8 @@ const locales = {
     creatorPrefix: 'Creator · ',
     submissionSaved: 'Link registered.',
     submissionInvalid: 'Check the name, https link, and description length.',
+    submissionWait: 'You can register once every 10 minutes. Try again shortly.',
+    reserved: 'Nicknames containing "Noleunja" are reserved.',
     likeLabel: 'Like',
   },
   es: {
@@ -48,6 +52,8 @@ const locales = {
     creatorPrefix: 'Autoría · ',
     submissionSaved: 'Enlace registrado.',
     submissionInvalid: 'Revisa el nombre, el enlace https y la longitud de la descripción.',
+    submissionWait: 'Puedes registrar una vez cada 10 minutos. Inténtalo de nuevo en un rato.',
+    reserved: 'Los apodos con "Noleunja" están reservados.',
     likeLabel: 'Me gusta',
   },
 };
@@ -456,6 +462,10 @@ async function initializeMembers() {
       showMessage(copy.invalid);
       return;
     }
+    if (activeMember.email !== 'noleunja.lab@gmail.com' && /노른자|noleunja/u.test(proposed.toLowerCase().replace(/\s/gu, ''))) {
+      showMessage(copy.reserved);
+      return;
+    }
     save.disabled = true;
     showMessage();
     try {
@@ -492,7 +502,9 @@ async function initializeMembers() {
     submissionSave.disabled = true;
     submissionStatus.textContent = '';
     try {
-      const record = await firestore.addDoc(firestore.collection(db, 'playSubmissions'), {
+      const record = firestore.doc(firestore.collection(db, 'playSubmissions'));
+      const batch = firestore.writeBatch(db);
+      batch.set(record, {
         uid: activeMember.uid,
         nickname: activeMember.nickname,
         title,
@@ -502,12 +514,14 @@ async function initializeMembers() {
         thumbnail: defaultThumbnail,
         createdAt: firestore.serverTimestamp(),
       });
+      batch.update(memberRecord(activeMember.uid), { lastSubmissionAt: firestore.serverTimestamp() });
+      await batch.commit();
       appendSubmissionCard({ uid: activeMember.uid, title, url, category, description, nickname: activeMember.nickname, thumbnail: defaultThumbnail }, record.id);
       setupLikes(document.querySelectorAll('#catalog-results .card-like[hidden]'));
       submissionForm.reset();
       submissionStatus.textContent = copy.submissionSaved;
     } catch (error) {
-      submissionStatus.textContent = error.code === 'permission-denied' ? copy.signInAgain : copy.unavailable;
+      submissionStatus.textContent = error.code === 'permission-denied' ? copy.submissionWait : copy.unavailable;
     } finally {
       submissionSave.disabled = false;
     }
