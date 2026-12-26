@@ -10,6 +10,9 @@
   font-weight: 800;
 }
 .member-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   min-height: 44px;
   padding: 0.45rem 0.35rem;
   border: 0;
@@ -20,6 +23,10 @@
   white-space: nowrap;
 }
 .member-open:hover { color: var(--purple); }
+.member-avatar,
+.member-photo { border-radius: 50%; object-fit: cover; background: #f0e8fa; }
+.member-avatar { width: 24px; height: 24px; }
+.member-photo { display: block; width: 56px; height: 56px; margin-top: 0.9rem; }
 .member-google { width: 100%; color: #231b2a; }
 .member-google:hover,
 .member-secondary:hover { background: #f4edf8; }

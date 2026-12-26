@@ -160,9 +160,17 @@ async function initializeMembers() {
   const submissionSave = submissionForm.querySelector('button[type="submit"]');
   const submissionStatus = document.querySelector('#submission-status');
   const mineFilter = document.querySelector('[data-filter="mine"]');
-  const signinLabel = accountButton.textContent;
+  const accountLabel = accountButton.querySelector('.member-label');
+  const signinLabel = accountLabel.textContent;
+  const photos = [accountButton.querySelector('.member-avatar'), document.querySelector('#member-photo')];
   let member;
   let authRevision = 0;
+
+  for (const photo of photos) {
+    photo.addEventListener('error', () => {
+      photo.hidden = true;
+    });
+  }
 
   function showMessage(message = '') {
     status.textContent = message;
@@ -174,7 +182,12 @@ async function initializeMembers() {
     submissionOpen.hidden = !profile;
     email.textContent = profile?.email ?? '';
     nickname.value = profile?.nickname ?? '';
-    accountButton.textContent = profile ? accountButton.dataset.profileLabel : signinLabel;
+    accountLabel.textContent = profile ? accountButton.dataset.profileLabel : signinLabel;
+    for (const photo of photos) {
+      photo.hidden = !profile?.photoURL;
+      if (profile?.photoURL) photo.src = profile.photoURL;
+      else photo.removeAttribute('src');
+    }
     if (!profile) {
       for (const button of document.querySelectorAll('.card-like[data-like-key]')) button.setAttribute('aria-pressed', 'false');
       if (submissionDialog.open) submissionDialog.close();
@@ -331,7 +344,7 @@ async function initializeMembers() {
     try {
       const { nickname: savedNickname, isNew } = await getOrCreateMember(user);
       if (authRevision !== revision) return;
-      member = { uid: user.uid, email: user.email, nickname: savedNickname };
+      member = { uid: user.uid, email: user.email, nickname: savedNickname, photoURL: user.photoURL };
       renderProfile(member);
       loadMyLikes(user.uid, revision);
       showMessage(isNew ? copy.ready : '');

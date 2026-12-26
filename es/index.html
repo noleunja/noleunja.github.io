@@ -143,8 +143,8 @@
   <link rel="manifest" href="/es/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js?v=language-menu" defer></script>
-  <link rel="stylesheet" href="/assets/members.css?v=plain-header">
-  <script type="module" src="/assets/members.js?v=firebase-likes"></script>
+  <link rel="stylesheet" href="/assets/members.css?v=profile-photo">
+  <script type="module" src="/assets/members.js?v=profile-photo"></script>
 </head>
 <body>
   <a class="skip" href="#main">Ir al contenido</a>
@@ -157,7 +157,7 @@
       <div class="top-actions" role="group" aria-label="Menú del sitio">
         <button class="install-play" id="install-play" type="button" hidden>Instalar</button>
         <button class="member-open" id="submission-open" type="button" aria-haspopup="dialog" aria-controls="submission-dialog" hidden>Registrar</button>
-        <button class="member-open" id="member-open" type="button" aria-haspopup="dialog" aria-controls="member-dialog" data-profile-label="Perfil" hidden>Iniciar sesión</button>
+        <button class="member-open" id="member-open" type="button" aria-haspopup="dialog" aria-controls="member-dialog" data-profile-label="Perfil" hidden><img class="member-avatar" alt="" width="24" height="24" referrerpolicy="no-referrer" hidden><span class="member-label">Iniciar sesión</span></button>
         <details class="language-switch">
           <summary aria-label="Idioma: Español">ES</summary>
           <nav aria-label="Idioma">
@@ -184,6 +184,7 @@
       <button class="member-google" id="member-google" type="button">Continuar con Google</button>
     </div>
     <form id="member-form" hidden>
+      <img id="member-photo" class="member-photo" alt="" width="56" height="56" referrerpolicy="no-referrer" hidden>
       <p id="member-email" class="member-email"></p>
       <label for="member-nickname">Apodo</label>
       <input id="member-nickname" type="text" name="nickname" maxlength="24" autocomplete="nickname" aria-describedby="member-nickname-hint">
