@@ -16,6 +16,9 @@ const locales = {
     creatorPrefix: '제작 · ',
     submissionSaved: '링크를 등록했어요.',
     submissionInvalid: '이름과 https 링크, 설명 길이를 확인해 주세요.',
+    deleteLabel: '삭제',
+    deleteConfirm: '이 서비스를 삭제할까요? 되돌릴 수 없어요.',
+    deleteFailed: '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.',
   },
   en: {
     checking: 'Checking your membership.',
@@ -31,6 +34,9 @@ const locales = {
     creatorPrefix: 'Creator · ',
     submissionSaved: 'Link registered.',
     submissionInvalid: 'Check the name, https link, and description length.',
+    deleteLabel: 'Delete',
+    deleteConfirm: 'Delete this entry? This cannot be undone.',
+    deleteFailed: 'Could not delete it. Try again in a moment.',
   },
   es: {
     checking: 'Comprobando tu membresía.',
@@ -46,6 +52,9 @@ const locales = {
     creatorPrefix: 'Autoría · ',
     submissionSaved: 'Enlace registrado.',
     submissionInvalid: 'Revisa el nombre, el enlace https y la longitud de la descripción.',
+    deleteLabel: 'Eliminar',
+    deleteConfirm: '¿Eliminar esta entrada? No se puede deshacer.',
+    deleteFailed: 'No se pudo eliminar. Inténtalo de nuevo en unos minutos.',
   },
 };
 const defaultThumbnail = '/assets/play-icon.png';
@@ -64,7 +73,7 @@ function generateNickname() {
   return [choose(copy.adjectives), choose(copy.nouns)].join(' ');
 }
 
-function buildSubmissionCard(data) {
+function buildSubmissionCard(data, id) {
   if (typeof data.url !== 'string' || !data.url.startsWith('https://')) return null;
   if (!Object.hasOwn(copy.categories, data.category)) return null;
 
@@ -121,11 +130,21 @@ function buildSubmissionCard(data) {
   body.append(text, action);
   a.append(badge, art, body);
   li.append(a);
+  if (typeof id === 'string') {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'card-delete';
+    remove.dataset.submissionId = id;
+    remove.setAttribute('aria-label', `${copy.deleteLabel} · ${data.title ?? ''}`);
+    remove.hidden = true;
+    li.append(remove);
+    li.classList.add('has-card-delete');
+  }
   return li;
 }
 
-function appendSubmissionCard(data) {
-  const card = buildSubmissionCard(data);
+function appendSubmissionCard(data, id) {
+  const card = buildSubmissionCard(data, id);
   if (!card) return;
   document.querySelector('#catalog-results')?.append(card);
   document.dispatchEvent(new CustomEvent('playcatalog:updated'));
@@ -186,6 +205,12 @@ async function initializeMembers() {
     if (member) accountButton.setAttribute('aria-expanded', String(open));
   }
 
+  function syncDeleteButtons(uid = member?.uid) {
+    for (const button of document.querySelectorAll('.card-delete')) {
+      button.hidden = !uid || button.closest('li').dataset.owner !== uid;
+    }
+  }
+
   function renderProfile(profile) {
     signin.hidden = Boolean(profile);
     form.hidden = !profile;
@@ -217,6 +242,7 @@ async function initializeMembers() {
       submissionForm.reset();
       submissionStatus.textContent = '';
     }
+    syncDeleteButtons(profile?.uid);
     if (mineFilter) {
       mineFilter.hidden = !profile;
       mineFilter.dataset.owner = profile?.uid ?? '';
@@ -237,10 +263,11 @@ async function initializeMembers() {
       const snapshot = await firestore.getDocs(submissionsQuery);
       const fragment = document.createDocumentFragment();
       snapshot.forEach((docSnap) => {
-        const card = buildSubmissionCard(docSnap.data());
+        const card = buildSubmissionCard(docSnap.data(), docSnap.id);
         if (card) fragment.append(card);
       });
       list.append(fragment);
+      syncDeleteButtons();
       document.dispatchEvent(new CustomEvent('playcatalog:updated'));
     } catch {
       // The built-in catalog still works when submissions can't load.
@@ -248,6 +275,20 @@ async function initializeMembers() {
   }
 
   renderSubmissions();
+
+  document.querySelector('#catalog-results')?.addEventListener('click', async (event) => {
+    const button = event.target.closest('.card-delete');
+    if (!button || !member || !window.confirm(copy.deleteConfirm)) return;
+    button.disabled = true;
+    try {
+      await firestore.deleteDoc(firestore.doc(db, 'playSubmissions', button.dataset.submissionId));
+      button.closest('li').remove();
+      document.dispatchEvent(new CustomEvent('playcatalog:updated'));
+    } catch {
+      button.disabled = false;
+      window.alert(copy.deleteFailed);
+    }
+  });
 
   const number = new Intl.NumberFormat(language);
   const likeButtons = [...document.querySelectorAll('.card-like[data-like-key]')];
@@ -464,7 +505,7 @@ async function initializeMembers() {
     submissionSave.disabled = true;
     submissionStatus.textContent = '';
     try {
-      await firestore.addDoc(firestore.collection(db, 'playSubmissions'), {
+      const record = await firestore.addDoc(firestore.collection(db, 'playSubmissions'), {
         uid: activeMember.uid,
         nickname: activeMember.nickname,
         title,
@@ -474,7 +515,8 @@ async function initializeMembers() {
         thumbnail: defaultThumbnail,
         createdAt: firestore.serverTimestamp(),
       });
-      appendSubmissionCard({ uid: activeMember.uid, title, url, category, description, nickname: activeMember.nickname, thumbnail: defaultThumbnail });
+      appendSubmissionCard({ uid: activeMember.uid, title, url, category, description, nickname: activeMember.nickname, thumbnail: defaultThumbnail }, record.id);
+      syncDeleteButtons();
       submissionForm.reset();
       submissionStatus.textContent = copy.submissionSaved;
     } catch (error) {
