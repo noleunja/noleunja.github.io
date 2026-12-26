@@ -134,6 +134,7 @@ button { cursor: pointer; }
 .catch-small-two { right: 19%; top: 19%; transform: scale(0.65); }
 .catch-sparkle { position: absolute; left: 31%; top: 16%; color: #fff7cc; font-size: 1.6rem; }
 
+.art-chicken-tank { background: #d7c8f3 url("./chicken-tank.webp") center / cover no-repeat; }
 .art-stamp-book { background: #f3c49f url("./stamp-book.webp") center / cover no-repeat; }
 .art-calculator { background: radial-gradient(ellipse at 50% 95%, #dbf4c7, #b7dfb2 80%); }
 .calculator-art { width: 82px; padding: 8px; border-radius: 12px; background: #315b52; transform: rotate(14deg); box-shadow: 11px 11px 0 #73a87e70, inset 0 -5px 0 #24473e; }
