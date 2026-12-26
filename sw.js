@@ -12,7 +12,12 @@ const CALCULATOR_ASSETS = [
 
 const PLAY_CACHE_PREFIX = 'noleunja-play-';
 const PLAY_CACHE = PLAY_CACHE_PREFIX + 'v1';
+const PLAY_LOCALES = new Set(['en', 'es']);
 const PLAY_OFFLINE = '/play-offline.html';
+const PLAY_PAGES = ['/', PLAY_OFFLINE, ...Array.from(PLAY_LOCALES).flatMap((locale) => [
+  `/${locale}/`,
+  `/${locale}${PLAY_OFFLINE}`,
+])];
 const PLAY_ASSETS = [
   '/assets/play.css',
   '/assets/detail.css',
@@ -49,7 +54,7 @@ self.addEventListener('install', (event) => {
     const play = await caches.open(PLAY_CACHE);
     await Promise.all([
       calculator.addAll([CALCULATOR_PATH, ...CALCULATOR_ASSETS]),
-      play.addAll(['/', PLAY_OFFLINE, ...PLAY_ASSETS]),
+      play.addAll([...PLAY_PAGES, ...PLAY_ASSETS]),
     ]);
     await self.skipWaiting();
   })());
@@ -78,11 +83,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (event.request.mode === 'navigate' &&
-      (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.startsWith('/details/'))) {
-    const cacheKey = url.pathname === '/index.html' ? '/' : url.pathname;
-    event.respondWith(playNetworkFirst(event.request, cacheKey, PLAY_OFFLINE));
-    return;
+  if (event.request.mode === 'navigate') {
+    const segment = url.pathname.split('/')[1];
+    const prefix = PLAY_LOCALES.has(segment) ? `/${segment}` : '';
+    const path = url.pathname.slice(prefix.length).replace(/\/index\.html$/, '/') || '/';
+    if (path === '/' || path.startsWith('/details/')) {
+      event.respondWith(playNetworkFirst(event.request, prefix + path, prefix + PLAY_OFFLINE));
+      return;
+    }
   }
 
   if (PLAY_ASSETS.includes(url.pathname)) {

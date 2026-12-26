@@ -3,16 +3,24 @@ const filters = [...document.querySelectorAll('[data-filter]')];
 const cards = [...document.querySelectorAll('#catalog-results > li')];
 const status = document.querySelector('#catalog-status');
 const empty = document.querySelector('#catalog-empty');
+const locale = document.documentElement.lang;
+const emptyMessage = empty.querySelector('p').textContent;
+const number = new Intl.NumberFormat(locale);
+
+function normalizeSearch(text) {
+  return text.normalize('NFKD').replace(/\p{Diacritic}/gu, '').normalize('NFC').toLocaleLowerCase(locale);
+}
+
 const catalog = cards.map((card) => ({
   card,
   category: card.dataset.category,
-  terms: `${card.textContent} ${card.dataset.search}`.normalize('NFKC').toLocaleLowerCase('ko'),
+  terms: normalizeSearch(`${card.textContent} ${card.dataset.search}`),
 }));
 
 let category = 'all';
 
 function filterCatalog() {
-  const keywords = search.value.normalize('NFKC').toLocaleLowerCase('ko').trim().split(/\s+/);
+  const keywords = normalizeSearch(search.value).trim().split(/\s+/);
   let count = 0;
 
   for (const entry of catalog) {
@@ -27,7 +35,8 @@ function filterCatalog() {
   }
 
   empty.hidden = count !== 0;
-  status.textContent = count ? `${count}개 항목` : '검색 결과가 없어요.';
+  const countMessage = count === 1 ? status.dataset.one : status.dataset.many;
+  status.textContent = count ? countMessage.replace('{count}', number.format(count)) : emptyMessage;
 }
 
 search.addEventListener('input', filterCatalog);
