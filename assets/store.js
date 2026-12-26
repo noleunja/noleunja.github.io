@@ -65,8 +65,50 @@ document.querySelector('#catalog-reset').addEventListener('click', () => {
 search.closest('label').hidden = false;
 document.querySelector('.filters').hidden = false;
 
+const shareText = {
+  ko: { label: '링크 복사', copied: '링크를 복사했어요.', failed: '링크를 복사하지 못했어요.' },
+  en: { label: 'Copy link', copied: 'Link copied.', failed: 'Could not copy the link.' },
+  es: { label: 'Copiar enlace', copied: 'Enlace copiado.', failed: 'No se pudo copiar el enlace.' },
+}[locale] ?? { label: 'Copy link', copied: 'Link copied.', failed: 'Could not copy the link.' };
+const shareToast = document.createElement('p');
+shareToast.className = 'share-toast';
+shareToast.setAttribute('role', 'status');
+document.body.append(shareToast);
+let shareToastTimer;
+
+function showShareToast(message) {
+  shareToast.textContent = message;
+  shareToast.classList.add('is-visible');
+  clearTimeout(shareToastTimer);
+  shareToastTimer = setTimeout(() => shareToast.classList.remove('is-visible'), 2000);
+}
+
+function addShareButtons() {
+  for (const card of cards) {
+    const link = card.querySelector('a.card');
+    if (!link || card.querySelector('.card-share')) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'card-share';
+    button.setAttribute('aria-label', `${shareText.label} · ${card.querySelector('h3')?.textContent ?? ''}`);
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(link.href);
+        showShareToast(shareText.copied);
+      } catch {
+        showShareToast(shareText.failed);
+      }
+    });
+    card.append(button);
+    card.classList.add('has-card-share');
+  }
+}
+
+addShareButtons();
+
 document.addEventListener('playcatalog:updated', () => {
   cards = [...document.querySelectorAll('#catalog-results > li')];
   catalog = buildCatalogIndex();
+  addShareButtons();
   filterCatalog();
 });

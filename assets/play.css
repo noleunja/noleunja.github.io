@@ -146,6 +146,34 @@ button { cursor: pointer; }
   --heart: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 20.5s-7.3-4.5-9.2-9C1.6 8.4 3.6 5 7 5c2 0 3.5 1.1 5 2.9C13.5 6.1 15 5 17 5c3.4 0 5.4 3.4 4.2 6.5-1.9 4.5-9.2 9-9.2 9z' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'/></svg>");
 }
 
+.has-card-share .card-body { padding-block-end: 3rem; }
+.has-card-share .card-like { inset-inline-end: calc(0.65rem + 48px); }
+.card-share {
+  position: absolute;
+  inset-inline-end: 0.65rem;
+  inset-block-end: 0.2rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+}
+.card-share:hover { background: #f7effc; color: var(--purple); }
+.card-share::before {
+  --share: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7M12 15V3M8 7l4-4 4 4'/></svg>");
+  content: "";
+  width: 1.15rem;
+  height: 1.15rem;
+  background: currentColor;
+  -webkit-mask: var(--share) center / contain no-repeat;
+  mask: var(--share) center / contain no-repeat;
+}
+.share-toast { position: fixed; z-index: 40; left: 50%; bottom: 24px; margin: 0; padding: 0.65rem 1rem; border-radius: 12px; background: #2b1d3e; color: white; font-size: 0.9rem; font-weight: 700; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity 150ms, transform 150ms; }
+.share-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 .card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px #301e3a12; }
 .card-body { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 1rem 1.15rem 1.2rem; }
 .card-kind { margin: 0; color: #5c397c; font-size: 0.82rem; font-weight: 800; }
