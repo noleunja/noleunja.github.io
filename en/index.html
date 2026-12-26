@@ -137,8 +137,8 @@
   }
   </script>
   <link rel="icon" href="/assets/play-icon.png">
-  <link rel="stylesheet" href="/assets/play.css?v=catalog-languages">
-  <script src="/assets/store.js?v=catalog-languages" defer></script>
+  <link rel="stylesheet" href="/assets/play.css?v=card-likes">
+  <script src="/assets/store.js?v=card-likes" defer></script>
   <title>Noleunja Play | Browser Games, Android Apps and Web Tools</title>
   <link rel="manifest" href="/en/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
@@ -203,6 +203,7 @@
         </label>
       </div>
 
+      <p class="like-scope" id="like-scope" hidden>Likes are saved in this browser.</p>
       <p class="sr-only" id="catalog-status" role="status" data-one="{count} result" data-many="{count} results"></p>
       <ul class="cards" id="catalog-results">
         <li data-category="game" data-search="yolk catch 노른자캐치 미니게임 순발력 아케이드">
@@ -221,6 +222,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="yolk-catch" aria-label="Like · Yolk Catch" aria-pressed="false" aria-describedby="like-scope like-yolk-catch" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-yolk-catch" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="game" data-search="mushroom frontline 버섯전선 버섯 디펜스 전략 타워 방어">
           <a class="card" href="/en/details/mushroom-frontline/">
@@ -240,6 +245,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="mushroom-frontline" aria-label="Like · Mushroom Frontline" aria-pressed="false" aria-describedby="like-scope like-mushroom-frontline" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-mushroom-frontline" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="game" data-search="대환장레이스 레이싱 달리기 경주 물풍선 동물 race racing">
           <a class="card" href="/en/details/chaos-race/">
@@ -259,6 +268,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="chaos-race" aria-label="Like · Chaos Race" aria-pressed="false" aria-describedby="like-scope like-chaos-race" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-chaos-race" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="game" data-search="주방포격전 탱크 턴제 대전 전략 멀티플레이">
           <a class="card" href="/en/details/kitchen-battle/">
@@ -278,6 +291,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="kitchen-battle" aria-label="Like · Kitchen Artillery" aria-pressed="false" aria-describedby="like-scope like-kitchen-battle" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-kitchen-battle" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="game" data-search="월급날난장판 물 대전 액션 멀티플레이">
           <a class="card" href="/en/details/payday-mayhem/">
@@ -298,6 +315,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="payday-mayhem" aria-label="Like · Payday Mayhem" aria-pressed="false" aria-describedby="like-scope like-payday-mayhem" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-payday-mayhem" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="game" data-search="꼬꼬대격돌 chicken tank 닭 치킨 계란 달걀 탱크 투척 각도 바람 턴제 2인용">
           <a class="card" href="/en/details/chicken-tank/">
@@ -312,6 +333,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="chicken-tank" aria-label="Like · Chicken Showdown" aria-pressed="false" aria-describedby="like-scope like-chicken-tank" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-chicken-tank" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="service" data-search="calculator 계산기 사칙연산 생활 도구">
           <a class="card" href="/en/details/calculator/">
@@ -329,6 +354,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="calculator" aria-label="Like · Calculator" aria-pressed="false" aria-describedby="like-scope like-calculator" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-calculator" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="service" data-search="moon 얼굴 사진 관상 월하 fortune">
           <a class="card" href="/en/details/moon/">
@@ -345,6 +374,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="moon" aria-label="Like · Moonlit Face Reading" aria-pressed="false" aria-describedby="like-scope like-moon" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-moon" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="service" data-search="invest 투자 금융 주식 s&amp;p 500 kospi 코스피 금 하락률 대시보드">
           <a class="card" href="/en/details/invest/">
@@ -363,6 +396,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="invest" aria-label="Like · Noleunja Invest" aria-pressed="false" aria-describedby="like-scope like-invest" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-invest" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="service" data-search="radio 빠른라디오 라디오 실시간 방송 듣기 kbs mbc sbs">
           <a class="card" href="/en/details/radio/">
@@ -382,6 +419,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="radio" aria-label="Like · Quick Radio" aria-pressed="false" aria-describedby="like-scope like-radio" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-radio" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="app" data-search="민방위 대피소 대피시설 지도 길찾기 안드로이드 android google play">
           <a class="card" href="https://play.google.com/store/apps/details?id=hoho.civil.defense.shelter&amp;hl=en">
@@ -401,6 +442,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="hoho.civil.defense.shelter" aria-label="Like · Civil Defense Shelter Finder" aria-pressed="false" aria-describedby="like-scope like-hoho.civil.defense.shelter" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-hoho.civil.defense.shelter" class="like-count">0</span>
+          </button>
         </li>
         <li data-category="app" data-search="한국우표도감 우표수집 한국 우표 도감 우편 발행일 발행량 기념인 안내장 안드로이드 android google play stamp philately">
           <a class="card" href="https://play.google.com/store/apps/details?id=hoho.stamp.book&amp;hl=en">
@@ -415,6 +460,10 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
+          <button class="card-like" type="button" data-like-key="hoho.stamp.book" aria-label="Like · Korean Stamp Catalog" aria-pressed="false" aria-describedby="like-scope like-hoho.stamp.book" hidden>
+            <span class="like-heart" aria-hidden="true"></span>
+            <span id="like-hoho.stamp.book" class="like-count">0</span>
+          </button>
         </li>
       </ul>
       <div class="empty" id="catalog-empty" hidden>

@@ -108,6 +108,33 @@ button { cursor: pointer; }
 
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.05rem; padding: 0; margin: 1rem 0 0; list-style: none; }
 .card { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 19px; background: white; transition: box-shadow 150ms, transform 150ms; }
+.cards > li { position: relative; }
+.like-scope { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.8rem; }
+.has-card-like .card-body { padding-block-end: 3rem; }
+.card-like {
+  position: absolute;
+  inset-inline-end: 0.65rem;
+  inset-block-end: 0.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 48px;
+  min-height: 44px;
+  padding-inline: 0.6rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.card-like:hover { background: #f7effc; }
+.card-like[aria-pressed="true"] { color: #8f2463; }
+.like-heart { font-size: 1.25rem; line-height: 1; }
+.like-heart::before { content: "♡"; }
+.card-like[aria-pressed="true"] .like-heart::before { content: "♥"; }
+
 .card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px #301e3a12; }
 .card-body { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 1rem 1.15rem 1.2rem; }
 .card-kind { margin: 0; color: #5c397c; font-size: 0.82rem; font-weight: 800; }
