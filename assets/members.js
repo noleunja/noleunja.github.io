@@ -452,7 +452,7 @@ async function initializeMembers() {
 
     const activeMember = member;
     const proposed = nickname.value.trim().normalize('NFC') || generateNickname();
-    if (proposed.length > 24 || /[\u0000-\u001F\u007F]/u.test(proposed)) {
+    if (proposed.length > 24 || /[\p{Cc}\p{Cf}]/u.test(proposed)) {
       showMessage(copy.invalid);
       return;
     }
@@ -485,9 +485,9 @@ async function initializeMembers() {
     const url = submissionUrl.value.trim();
     const description = submissionDescription.value.trim().normalize('NFC');
     const category = submissionCategory.value;
-    const validTitle = title.length >= 1 && title.length <= 40 && !/[\u0000-\u001F\u007F]/u.test(title);
+    const validTitle = title.length >= 1 && title.length <= 40 && !/[\p{Cc}\p{Cf}]/u.test(title);
     const validUrl = url.length <= 300 && /^https:\/\/\S+$/u.test(url);
-    const validDescription = description.length <= 80 && !/[\u0000-\u001F\u007F]/u.test(description);
+    const validDescription = description.length <= 80 && !/[\p{Cc}\p{Cf}]/u.test(description);
     if (!validTitle || !validUrl || !validDescription || !Object.hasOwn(copy.categories, category)) {
       submissionStatus.textContent = copy.submissionInvalid;
       return;
