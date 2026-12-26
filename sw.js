@@ -10,17 +10,56 @@ const CALCULATOR_ASSETS = [
   '/vite.svg',
 ];
 
+const PLAY_CACHE_PREFIX = 'noleunja-play-';
+const PLAY_CACHE = PLAY_CACHE_PREFIX + 'v1';
+const PLAY_OFFLINE = '/play-offline.html';
+const PLAY_ASSETS = [
+  '/assets/play.css',
+  '/assets/detail.css',
+  '/assets/store.js',
+  '/assets/play-pwa.js',
+  '/assets/yolk-arcade.webp',
+  '/assets/stamp-book.webp',
+];
+
+async function playNetworkFirst(request, cacheKey, fallback) {
+  const cache = await caches.open(PLAY_CACHE);
+  let response;
+  try {
+    response = await fetch(request);
+  } catch {
+    return (await cache.match(cacheKey)) ??
+      (fallback ? await cache.match(fallback) : undefined) ?? Response.error();
+  }
+
+  if (response.ok) {
+    try {
+      await cache.put(cacheKey, response.clone());
+    } catch {
+      // An unavailable cache must not block the live site.
+    }
+  }
+  return response;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CALCULATOR_CACHE);
-    await cache.addAll([CALCULATOR_PATH, ...CALCULATOR_ASSETS]);
+    const calculator = await caches.open(CALCULATOR_CACHE);
+    const play = await caches.open(PLAY_CACHE);
+    await Promise.all([
+      calculator.addAll([CALCULATOR_PATH, ...CALCULATOR_ASSETS]),
+      play.addAll(['/', PLAY_OFFLINE, ...PLAY_ASSETS]),
+    ]);
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    await caches.delete('calculator-web-v1');
+    const names = await caches.keys();
+    await Promise.all(names.filter((name) => name === 'calculator-web-v1' ||
+      (name.startsWith(PLAY_CACHE_PREFIX) && name !== PLAY_CACHE),
+    ).map((name) => caches.delete(name)));
     await self.clients.claim();
   })());
 });
@@ -35,6 +74,18 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CALCULATOR_CACHE);
       return (await cache.match(CALCULATOR_PATH)) ?? Response.error();
     }));
+    return;
+  }
+
+  if (event.request.mode === 'navigate' &&
+      (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.startsWith('/details/'))) {
+    const cacheKey = url.pathname === '/index.html' ? '/' : url.pathname;
+    event.respondWith(playNetworkFirst(event.request, cacheKey, PLAY_OFFLINE));
+    return;
+  }
+
+  if (PLAY_ASSETS.includes(url.pathname)) {
+    event.respondWith(playNetworkFirst(event.request, url.pathname));
     return;
   }
 

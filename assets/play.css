@@ -42,6 +42,34 @@ button { cursor: pointer; }
 .nav-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.95rem; font-weight: 700; color: var(--muted); }
 .nav-link:hover { color: var(--purple); }
 
+.top-actions { display: flex; align-items: center; gap: 0.65rem; }
+.install-play {
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #e5d49a;
+  border-radius: 11px;
+  background: #ffe791;
+  color: #3a2753;
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.install-play:hover { background: #ffdf76; }
+.install-help {
+  width: min(400px, calc(100% - 32px));
+  max-width: none;
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 16px 45px #231b2a2b;
+}
+.install-help::backdrop { background: #231b2a61; }
+.install-help h2 { margin: 0; font-size: 1.35rem; }
+.install-help p { margin: 0.65rem 0 1.1rem; color: var(--muted); word-break: keep-all; }
+.install-help button { border: 0; }
+
 .intro { margin-block: 2.7rem 1.85rem; }
 .intro h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.55rem); line-height: 1.13; font-weight: 900; letter-spacing: -0.09em; overflow-wrap: anywhere; }
 .intro p { margin: 0.7rem 0 0; font-size: clamp(1rem, 2vw, 1.1rem); color: var(--muted); word-break: keep-all; }
@@ -521,6 +549,9 @@ button { cursor: pointer; }
 }
 
 @media (max-width: 420px) {
+  .top-inner { gap: 0.45rem; }
+  .top-actions { gap: 0.45rem; }
+  .install-play { padding-inline: 0.48rem; }
   .filters { gap: 0.25rem; }
   .filters button { padding-inline: 0.48rem; font-size: 0.85rem; }
   .search { gap: 0.45rem; padding-inline: 0.5rem; }

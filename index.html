@@ -12,9 +12,12 @@
   <meta property="og:image" content="https://play.noleunja.com/assets/yolk-arcade.webp">
   <link rel="canonical" href="https://play.noleunja.com/">
   <link rel="icon" href="./assets/play-icon.png">
-  <link rel="stylesheet" href="./assets/play.css?v=catalog-controls">
+  <link rel="stylesheet" href="./assets/play.css?v=pwa-install">
   <script src="./assets/store.js" defer></script>
   <title>노른자 플레이</title>
+  <link rel="manifest" href="/play.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/play-app-180.png">
+  <script src="/assets/play-pwa.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -24,10 +27,20 @@
         <span class="brand-icon" aria-hidden="true"><span></span></span>
         <span>노른자<span class="brand-play"> 플레이</span></span>
       </a>
-      <a class="nav-link" href="#catalog">둘러보기</a>
+      <nav class="top-actions" aria-label="사이트 메뉴">
+        <a class="nav-link" href="#catalog">둘러보기</a>
+        <button class="install-play" id="install-play" type="button" hidden>앱 설치</button>
+      </nav>
     </div>
   </header>
 
+  <dialog class="install-help" id="install-play-help" aria-labelledby="install-play-title">
+    <h2 id="install-play-title">홈 화면에 설치하기</h2>
+    <p>Safari의 공유 메뉴에서 ‘홈 화면에 추가’를 선택해요. ‘웹 앱으로 열기’ 옵션이 보이면 켠 다음 ‘추가’를 눌러요.</p>
+    <form method="dialog">
+      <button type="submit" class="feature-action">닫기</button>
+    </form>
+  </dialog>
   <main class="container" id="main">
     <section class="intro" aria-labelledby="intro-title">
       <h1 id="intro-title">오늘은 뭐 하고 놀까?</h1>
