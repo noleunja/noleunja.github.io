@@ -17,15 +17,15 @@ const [core, authentication, firestore] = await Promise.all([
   import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'),
 ]);
 
-// The members app (same name as members.js) only supplies the Play nickname; scores are posted
-// from a separate anonymous sign-in so playing never touches the member session.
+// Signed-in members post with their own account (same app name as members.js). Everyone else posts
+// from a separate anonymous sign-in, so playing never touches the member session.
 const membersApp = core.initializeApp(firebaseConfig, 'noleunja-play-members');
+const membersAuth = authentication.getAuth(membersApp);
 const scoresApp = core.initializeApp(firebaseConfig, 'noleunja-play-scores');
 const scoresAuth = authentication.getAuth(scoresApp);
-const db = firestore.getFirestore(scoresApp);
-const entries = firestore.collection(db, 'playScores', 'yolk-catch', 'entries');
+const entriesIn = (db) => firestore.collection(db, 'playScores', 'yolk-catch', 'entries');
 
-authentication.onAuthStateChanged(authentication.getAuth(membersApp), async (user) => {
+authentication.onAuthStateChanged(membersAuth, async (user) => {
   memberNickname = '';
   if (user) {
     try {
@@ -41,7 +41,7 @@ nameInput.placeholder = fallbackName;
 
 async function loadRanking() {
   try {
-    const snapshot = await firestore.getDocs(firestore.query(entries, firestore.orderBy('score', 'desc'), firestore.limit(10)));
+    const snapshot = await firestore.getDocs(firestore.query(entriesIn(firestore.getFirestore(scoresApp)), firestore.orderBy('score', 'desc'), firestore.limit(10)));
     list.replaceChildren(...snapshot.docs.map((entry) => {
       const item = document.createElement('li');
       const name = document.createElement('span');
@@ -74,11 +74,14 @@ form.addEventListener('submit', async (event) => {
   button.disabled = true;
   try {
     await scoresAuth.authStateReady();
-    if (!scoresAuth.currentUser) await authentication.signInAnonymously(scoresAuth);
-    const entry = firestore.doc(entries);
+    const app = membersAuth.currentUser ? membersApp : scoresApp;
+    if (app === scoresApp && !scoresAuth.currentUser) await authentication.signInAnonymously(scoresAuth);
+    const uid = authentication.getAuth(app).currentUser.uid;
+    const db = firestore.getFirestore(app);
+    const entry = firestore.doc(entriesIn(db));
     const batch = firestore.writeBatch(db);
     batch.set(entry, { name, score: pendingScore, createdAt: firestore.serverTimestamp() });
-    batch.set(firestore.doc(db, 'playScorePlayers', scoresAuth.currentUser.uid), { lastScoreAt: firestore.serverTimestamp() });
+    batch.set(firestore.doc(db, 'playScorePlayers', uid), { lastScoreAt: firestore.serverTimestamp() });
     await batch.commit();
     myEntryId = entry.id;
     form.hidden = true;
