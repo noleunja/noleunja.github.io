@@ -64,3 +64,31 @@ if (languageMenu) {
     languageMenu.querySelector('summary').focus();
   });
 }
+
+const entryShare = document.querySelector('.entry-share');
+if (entryShare) {
+  const shareText = {
+    ko: { copied: '링크를 복사했어요.', failed: '링크를 복사하지 못했어요.' },
+    en: { copied: 'Link copied.', failed: 'Could not copy the link.' },
+    es: { copied: 'Enlace copiado.', failed: 'No se pudo copiar el enlace.' },
+  }[document.documentElement.lang] ?? { copied: 'Link copied.', failed: 'Could not copy the link.' };
+  const toast = document.createElement('p');
+  toast.className = 'share-toast';
+  toast.setAttribute('role', 'status');
+  document.body.append(toast);
+  let toastTimer;
+
+  entryShare.addEventListener('click', async () => {
+    const url = document.querySelector('link[rel="canonical"]')?.href ?? location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.textContent = shareText.copied;
+    } catch {
+      toast.textContent = shareText.failed;
+    }
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2000);
+  });
+  entryShare.hidden = false;
+}

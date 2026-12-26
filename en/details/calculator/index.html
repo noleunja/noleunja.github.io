@@ -58,12 +58,12 @@
   }
   </script>
   <link rel="icon" href="/assets/play-icon.png">
-  <link rel="stylesheet" href="/assets/play.css?v=card-share">
+  <link rel="stylesheet" href="/assets/play.css?v=entry-share">
   <link rel="stylesheet" href="/assets/detail.css">
   <title>Calculator · Noleunja Play</title>
   <link rel="manifest" href="/en/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
-  <script src="/assets/play-pwa.js?v=language-menu" defer></script>
+  <script src="/assets/play-pwa.js?v=entry-share" defer></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
   <script src="/assets/analytics.js?v=consent"></script>
 </head>
@@ -94,7 +94,10 @@
         <h1 id="entry-title">Calculator</h1>
         <p class="entry-summary">Do everyday arithmetic quickly in your browser.</p>
         <p class="card-creator">Creator · Noleunja Lab</p>
-        <a class="feature-action" href="/calculator/">Open tool <span class="chevron" aria-hidden="true"></span></a>
+        <div class="entry-actions">
+          <a class="feature-action" href="/calculator/">Open tool <span class="chevron" aria-hidden="true"></span></a>
+          <button class="entry-share" type="button" hidden>Share</button>
+        </div>
       </div>
       <div class="card-art entry-art art-calculator" aria-hidden="true">
         <div class="calculator-art"><span class="calculator-screen">42</span><div class="calculator-keys"><span>+</span><span>−</span><span>×</span><span>÷</span><span>·</span><span>=</span></div></div>

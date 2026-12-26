@@ -163,7 +163,8 @@ button { cursor: pointer; }
   color: var(--muted);
 }
 .card-share:hover { background: #f7effc; color: var(--purple); }
-.card-share::before {
+.card-share::before,
+.entry-share::before {
   --share: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7M12 15V3M8 7l4-4 4 4'/></svg>");
   content: "";
   width: 1.15rem;
@@ -172,6 +173,9 @@ button { cursor: pointer; }
   -webkit-mask: var(--share) center / contain no-repeat;
   mask: var(--share) center / contain no-repeat;
 }
+.entry-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.entry-share { display: inline-flex; gap: 0.5rem; align-items: center; justify-content: center; min-height: 49px; padding: 0.6rem 1.14rem; border: 1px solid var(--line); border-radius: 13px; background: white; color: var(--purple); font-weight: 800; font-size: 0.95rem; }
+.entry-share:hover { background: #f4edf8; }
 .share-toast { position: fixed; z-index: 40; left: 50%; bottom: 24px; margin: 0; padding: 0.65rem 1rem; border-radius: 12px; background: #2b1d3e; color: white; font-size: 0.9rem; font-weight: 700; opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity 150ms, transform 150ms; }
 .share-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 .card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px #301e3a12; }
