@@ -101,6 +101,9 @@ button { cursor: pointer; }
 .calculator-keys span:last-child { background: #ffe18c; }
 .calculator-sparkle { position: absolute; left: 21%; top: 23%; color: #f6ffe9; font-size: 1.9rem; }
 
+.art-frontline {
+  background: #42203c url("../games/mushroom-frontline/woods.webp") center 34% / cover no-repeat;
+}
 .art-moon { background: radial-gradient(ellipse at 52% 76%, #4d427e, #2a2450 78%); }
 .moon { width: 77px; height: 77px; border-radius: 50%; background: radial-gradient(circle at 29% 36%, #e6be8270 8%, transparent 10%), radial-gradient(circle at 66% 61%, #e6ab6a82 10%, transparent 12%), radial-gradient(circle at 57% 21%, #e6bb7975 5%, transparent 7%), radial-gradient(circle at 35% 29%, #fff2b6, #eab46d 84%); box-shadow: 0 0 30px #efdca463; }
 .moon-glint { position: absolute; color: #e9daff; line-height: 1; }
