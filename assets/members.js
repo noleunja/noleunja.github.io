@@ -7,7 +7,6 @@ const locales = {
     signInAgain: 'Google 계정으로 다시 로그인해 주세요.',
     ready: '가입했어요. 자동으로 만든 별명은 여기서 바꿀 수 있어요.',
     saved: '별명을 저장했어요.',
-    signedOut: '로그아웃했어요.',
     invalid: '별명은 줄바꿈 없이 24자까지 입력해 주세요.',
     popup: '로그인 창이 차단됐어요. 팝업을 허용하고 다시 시도해 주세요.',
     unavailable: '계정 서비스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',
@@ -23,7 +22,6 @@ const locales = {
     signInAgain: 'Sign in with your Google account again.',
     ready: 'Welcome! Your nickname was generated for you. You can change it here.',
     saved: 'Nickname saved.',
-    signedOut: 'Signed out.',
     invalid: 'Enter up to 24 characters on one line.',
     popup: 'The sign-in window was blocked. Allow pop-ups and try again.',
     unavailable: 'Could not connect to the account service. Try again in a moment.',
@@ -39,7 +37,6 @@ const locales = {
     signInAgain: 'Vuelve a iniciar sesión con tu cuenta de Google.',
     ready: '¡Ya eres miembro! Puedes cambiar aquí el apodo generado.',
     saved: 'Apodo guardado.',
-    signedOut: 'Sesión cerrada.',
     invalid: 'Escribe hasta 24 caracteres en una sola línea.',
     popup: 'Se bloqueó la ventana de inicio de sesión. Permite ventanas emergentes e inténtalo de nuevo.',
     unavailable: 'No se pudo conectar con el servicio de cuentas. Inténtalo de nuevo en unos minutos.',
@@ -148,7 +145,6 @@ async function initializeMembers() {
   const email = document.querySelector('#member-email');
   const nickname = document.querySelector('#member-nickname');
   const save = form.querySelector('button[type="submit"]');
-  const logout = document.querySelector('#member-signout');
   const status = document.querySelector('#member-status');
   const submissionOpen = document.querySelector('#submission-open');
   const submissionDialog = document.querySelector('#submission-dialog');
@@ -340,9 +336,19 @@ async function initializeMembers() {
     if (!dialog.open) dialog.showModal();
   });
 
-  document.querySelector('#member-menu-signout').addEventListener('click', () => {
+  const menuSignout = document.querySelector('#member-menu-signout');
+  menuSignout.addEventListener('click', async () => {
     setMenuOpen(false);
-    logout.click();
+    menuSignout.disabled = true;
+    showMessage();
+    try {
+      await authentication.signOut(auth);
+    } catch {
+      showMessage(copy.unavailable);
+      if (!dialog.open) dialog.showModal();
+    } finally {
+      menuSignout.disabled = false;
+    }
   });
 
   document.addEventListener('click', (event) => {
@@ -469,19 +475,6 @@ async function initializeMembers() {
       submissionStatus.textContent = error.code === 'permission-denied' ? copy.signInAgain : copy.unavailable;
     } finally {
       submissionSave.disabled = false;
-    }
-  });
-
-  logout.addEventListener('click', async () => {
-    logout.disabled = true;
-    showMessage();
-    try {
-      await authentication.signOut(auth);
-      showMessage(copy.signedOut);
-    } catch {
-      showMessage(copy.unavailable);
-    } finally {
-      logout.disabled = false;
     }
   });
 }
