@@ -143,6 +143,8 @@
   <link rel="manifest" href="/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js" defer></script>
+  <link rel="stylesheet" href="/assets/members.css">
+  <script type="module" src="/assets/members.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -155,6 +157,7 @@
       <div class="top-actions" role="group" aria-label="사이트 메뉴">
         <a class="nav-link" href="#catalog">둘러보기</a>
         <button class="install-play" id="install-play" type="button" hidden>앱 설치</button>
+        <button class="member-open" id="member-open" type="button" aria-haspopup="dialog" aria-controls="member-dialog" data-profile-label="프로필" hidden>로그인</button>
         <nav class="language-switch" aria-label="언어">
           <a href="/" lang="ko" hreflang="ko" aria-label="한국어" aria-current="page">KO</a>
           <a href="/en/" lang="en" hreflang="en" aria-label="English">EN</a>
@@ -169,6 +172,27 @@
     <p>Safari의 공유 메뉴에서 ‘홈 화면에 추가’를 선택해요. ‘웹 앱으로 열기’ 옵션이 보이면 켠 다음 ‘추가’를 눌러요.</p>
     <form method="dialog">
       <button type="submit" class="feature-action">닫기</button>
+    </form>
+  </dialog>
+  <dialog class="install-help member-dialog" id="member-dialog" aria-labelledby="member-title">
+    <h2 id="member-title">노른자 플레이 계정</h2>
+    <div id="member-signin">
+      <p>초대받은 Google 계정으로 로그인하면 첫 방문에 회원가입이 완료돼요.</p>
+      <button class="member-google" id="member-google" type="button">Google로 계속하기</button>
+    </div>
+    <form id="member-form" hidden>
+      <p id="member-email" class="member-email"></p>
+      <label for="member-nickname">별명</label>
+      <input id="member-nickname" type="text" name="nickname" maxlength="24" autocomplete="nickname" aria-describedby="member-nickname-hint">
+      <small id="member-nickname-hint">비워 두면 새 별명이 자동으로 만들어져요.</small>
+      <div class="member-actions">
+        <button class="feature-action" type="submit">저장</button>
+        <button class="member-secondary" id="member-signout" type="button">로그아웃</button>
+      </div>
+    </form>
+    <p id="member-status" role="status" aria-live="polite"></p>
+    <form method="dialog">
+      <button class="member-secondary" type="submit">닫기</button>
     </form>
   </dialog>
   <main class="container" id="main">
