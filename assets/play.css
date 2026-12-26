@@ -163,31 +163,6 @@ button { cursor: pointer; }
   color: var(--muted);
 }
 .card-share:hover { background: #f7effc; color: var(--purple); }
-.card-delete {
-  position: absolute;
-  inset-inline-start: 0.65rem;
-  inset-block-end: 0.2rem;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--muted);
-}
-.card-delete[hidden] { display: none; }
-.card-delete:hover { background: #fdecef; color: #b3261e; }
-.card-delete::before {
-  --trash: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3'/></svg>");
-  content: "";
-  width: 1.15rem;
-  height: 1.15rem;
-  background: currentColor;
-  -webkit-mask: var(--trash) center / contain no-repeat;
-  mask: var(--trash) center / contain no-repeat;
-}
 .card-share::before,
 .entry-share::before {
   --share: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7M12 15V3M8 7l4-4 4 4'/></svg>");

@@ -17,9 +17,6 @@ const locales = {
     submissionSaved: '링크를 등록했어요.',
     submissionInvalid: '이름과 https 링크, 설명 길이를 확인해 주세요.',
     likeLabel: '좋아요',
-    deleteLabel: '삭제',
-    deleteConfirm: '이 서비스를 삭제할까요? 되돌릴 수 없어요.',
-    deleteFailed: '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.',
   },
   en: {
     checking: 'Checking your membership.',
@@ -36,9 +33,6 @@ const locales = {
     submissionSaved: 'Link registered.',
     submissionInvalid: 'Check the name, https link, and description length.',
     likeLabel: 'Like',
-    deleteLabel: 'Delete',
-    deleteConfirm: 'Delete this entry? This cannot be undone.',
-    deleteFailed: 'Could not delete it. Try again in a moment.',
   },
   es: {
     checking: 'Comprobando tu membresía.',
@@ -55,9 +49,6 @@ const locales = {
     submissionSaved: 'Enlace registrado.',
     submissionInvalid: 'Revisa el nombre, el enlace https y la longitud de la descripción.',
     likeLabel: 'Me gusta',
-    deleteLabel: 'Eliminar',
-    deleteConfirm: '¿Eliminar esta entrada? No se puede deshacer.',
-    deleteFailed: 'No se pudo eliminar. Inténtalo de nuevo en unos minutos.',
   },
 };
 const defaultThumbnail = '/assets/play-icon.png';
@@ -145,15 +136,6 @@ function buildSubmissionCard(data, id) {
     heart.setAttribute('aria-hidden', 'true');
     like.append(heart, Object.assign(document.createElement('span'), { className: 'like-count', textContent: '0' }));
     li.append(like);
-
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'card-delete';
-    remove.dataset.submissionId = id;
-    remove.setAttribute('aria-label', `${copy.deleteLabel} · ${data.title ?? ''}`);
-    remove.hidden = true;
-    li.append(remove);
-    li.classList.add('has-card-delete');
   }
   return li;
 }
@@ -220,12 +202,6 @@ async function initializeMembers() {
     if (member) accountButton.setAttribute('aria-expanded', String(open));
   }
 
-  function syncDeleteButtons(uid = member?.uid) {
-    for (const button of document.querySelectorAll('.card-delete')) {
-      button.hidden = !uid || button.closest('li').dataset.owner !== uid;
-    }
-  }
-
   function renderProfile(profile) {
     signin.hidden = Boolean(profile);
     form.hidden = !profile;
@@ -258,7 +234,6 @@ async function initializeMembers() {
       submissionForm.reset();
       submissionStatus.textContent = '';
     }
-    syncDeleteButtons(profile?.uid);
     if (mineFilter) {
       mineFilter.hidden = !profile;
       mineFilter.dataset.owner = profile?.uid ?? '';
@@ -283,7 +258,6 @@ async function initializeMembers() {
         if (card) fragment.append(card);
       });
       list.append(fragment);
-      syncDeleteButtons();
       setupLikes(list.querySelectorAll('.card-like[hidden]'));
       document.dispatchEvent(new CustomEvent('playcatalog:updated'));
     } catch {
@@ -293,19 +267,6 @@ async function initializeMembers() {
 
   renderSubmissions();
 
-  document.querySelector('#catalog-results')?.addEventListener('click', async (event) => {
-    const button = event.target.closest('.card-delete');
-    if (!button || !member || !window.confirm(copy.deleteConfirm)) return;
-    button.disabled = true;
-    try {
-      await firestore.deleteDoc(firestore.doc(db, 'playSubmissions', button.dataset.submissionId));
-      button.closest('li').remove();
-      document.dispatchEvent(new CustomEvent('playcatalog:updated'));
-    } catch {
-      button.disabled = false;
-      window.alert(copy.deleteFailed);
-    }
-  });
 
   const number = new Intl.NumberFormat(language);
   const likeCounts = new Map();
@@ -542,7 +503,6 @@ async function initializeMembers() {
         createdAt: firestore.serverTimestamp(),
       });
       appendSubmissionCard({ uid: activeMember.uid, title, url, category, description, nickname: activeMember.nickname, thumbnail: defaultThumbnail }, record.id);
-      syncDeleteButtons();
       setupLikes(document.querySelectorAll('#catalog-results .card-like[hidden]'));
       submissionForm.reset();
       submissionStatus.textContent = copy.submissionSaved;

@@ -1,4 +1,5 @@
 .entry {
+  position: relative;
   max-width: 950px;
   margin-block: 1.55rem 3.75rem;
 }
@@ -15,6 +16,31 @@
 }
 .entry-back:hover { text-decoration: underline; }
 .entry-back .chevron { transform: rotate(-135deg); }
+.entry-delete {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+}
+.entry-delete[hidden] { display: none; }
+.entry-delete:hover { background: #fdecef; color: #b3261e; }
+.entry-delete::before {
+  --trash: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3'/></svg>");
+  content: "";
+  width: 1.15rem;
+  height: 1.15rem;
+  background: currentColor;
+  -webkit-mask: var(--trash) center / contain no-repeat;
+  mask: var(--trash) center / contain no-repeat;
+}
 
 .entry-hero {
   display: grid;
