@@ -4,7 +4,7 @@ const language = document.documentElement.lang;
 const locales = {
   ko: {
     checking: '회원 정보를 확인하고 있어요.',
-    invited: '초대받은 Google 계정으로 로그인해 주세요.',
+    signInAgain: 'Google 계정으로 다시 로그인해 주세요.',
     ready: '가입했어요. 자동으로 만든 별명은 여기서 바꿀 수 있어요.',
     saved: '별명을 저장했어요.',
     signedOut: '로그아웃했어요.',
@@ -20,7 +20,7 @@ const locales = {
   },
   en: {
     checking: 'Checking your membership.',
-    invited: 'Sign in with your invited Google account.',
+    signInAgain: 'Sign in with your Google account again.',
     ready: 'Welcome! Your nickname was generated for you. You can change it here.',
     saved: 'Nickname saved.',
     signedOut: 'Signed out.',
@@ -36,7 +36,7 @@ const locales = {
   },
   es: {
     checking: 'Comprobando tu membresía.',
-    invited: 'Inicia sesión con tu cuenta de Google invitada.',
+    signInAgain: 'Vuelve a iniciar sesión con tu cuenta de Google.',
     ready: '¡Ya eres miembro! Puedes cambiar aquí el apodo generado.',
     saved: 'Apodo guardado.',
     signedOut: 'Sesión cerrada.',
@@ -276,7 +276,7 @@ async function initializeMembers() {
       }
     } catch (error) {
       if (authRevision !== revision) return;
-      showMessage(error.code === 'permission-denied' ? copy.invited : copy.unavailable);
+      showMessage(error.code === 'permission-denied' ? copy.signInAgain : copy.unavailable);
       await authentication.signOut(auth).catch(() => showMessage(copy.unavailable));
     } finally {
       if (authRevision === revision) accountButton.disabled = false;
@@ -302,7 +302,7 @@ async function initializeMembers() {
       nickname.value = proposed;
       showMessage(copy.saved);
     } catch (error) {
-      showMessage(error.code === 'permission-denied' ? copy.invited : copy.unavailable);
+      showMessage(error.code === 'permission-denied' ? copy.signInAgain : copy.unavailable);
     } finally {
       save.disabled = false;
     }
@@ -342,7 +342,7 @@ async function initializeMembers() {
       submissionForm.reset();
       submissionStatus.textContent = copy.submissionSaved;
     } catch (error) {
-      submissionStatus.textContent = error.code === 'permission-denied' ? copy.invited : copy.unavailable;
+      submissionStatus.textContent = error.code === 'permission-denied' ? copy.signInAgain : copy.unavailable;
     } finally {
       submissionSave.disabled = false;
     }

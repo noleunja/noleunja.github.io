@@ -32,6 +32,24 @@
 .member-dialog button:disabled { opacity: 0.6; cursor: wait; }
 .member-dialog #member-status { margin-block: 0.75rem; }
 .member-dialog #member-status:empty { margin: 0.75rem 0 0; }
+.member-dialog h2 { padding-inline-end: 2.75rem; }
+.member-dialog .dialog-close {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+.member-dialog .dialog-close:hover { background: #f4edf8; color: var(--purple); }
+.dialog-close::before,
+.dialog-close::after { content: ""; grid-area: 1 / 1; width: 18px; height: 2px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
+.dialog-close::after { transform: rotate(-45deg); }
 .member-dialog .member-google,
 .member-dialog .member-secondary { border: 1px solid var(--line); }
 

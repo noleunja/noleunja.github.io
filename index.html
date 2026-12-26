@@ -143,8 +143,8 @@
   <link rel="manifest" href="/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js?v=language-menu" defer></script>
-  <link rel="stylesheet" href="/assets/members.css?v=language-menu">
-  <script type="module" src="/assets/members.js?v=language-menu"></script>
+  <link rel="stylesheet" href="/assets/members.css?v=dialog-close">
+  <script type="module" src="/assets/members.js?v=dialog-close"></script>
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -181,7 +181,7 @@
   <dialog class="install-help member-dialog" id="member-dialog" aria-labelledby="member-title">
     <h2 id="member-title">노른자 플레이 계정</h2>
     <div id="member-signin">
-      <p>초대받은 Google 계정으로 로그인하면 첫 방문에 회원가입이 완료돼요.</p>
+      <p>Google 계정으로 로그인하면 첫 방문에 회원가입이 완료돼요.</p>
       <button class="member-google" id="member-google" type="button">Google로 계속하기</button>
     </div>
     <form id="member-form" hidden>
@@ -196,7 +196,7 @@
     </form>
     <p id="member-status" role="status" aria-live="polite"></p>
     <form method="dialog">
-      <button class="member-secondary" type="submit">닫기</button>
+      <button class="dialog-close" type="submit" aria-label="닫기"></button>
     </form>
   </dialog>
   <dialog class="install-help member-dialog" id="submission-dialog" aria-labelledby="submission-heading">
@@ -220,7 +220,7 @@
     </form>
     <p id="submission-status" role="status" aria-live="polite"></p>
     <form method="dialog">
-      <button class="member-secondary" type="submit">닫기</button>
+      <button class="dialog-close" type="submit" aria-label="닫기"></button>
     </form>
   </dialog>
   <main class="container" id="main">

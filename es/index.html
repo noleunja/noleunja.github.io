@@ -143,8 +143,8 @@
   <link rel="manifest" href="/es/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js?v=language-menu" defer></script>
-  <link rel="stylesheet" href="/assets/members.css?v=language-menu">
-  <script type="module" src="/assets/members.js?v=language-menu"></script>
+  <link rel="stylesheet" href="/assets/members.css?v=dialog-close">
+  <script type="module" src="/assets/members.js?v=dialog-close"></script>
 </head>
 <body>
   <a class="skip" href="#main">Ir al contenido</a>
@@ -181,7 +181,7 @@
   <dialog class="install-help member-dialog" id="member-dialog" aria-labelledby="member-title">
     <h2 id="member-title">Cuenta de Noleunja Play</h2>
     <div id="member-signin">
-      <p>Continúa con tu cuenta de Google invitada. Tu membresía se crea al iniciar sesión por primera vez.</p>
+      <p>Continúa con tu cuenta de Google. Tu membresía se crea al iniciar sesión por primera vez.</p>
       <button class="member-google" id="member-google" type="button">Continuar con Google</button>
     </div>
     <form id="member-form" hidden>
@@ -196,7 +196,7 @@
     </form>
     <p id="member-status" role="status" aria-live="polite"></p>
     <form method="dialog">
-      <button class="member-secondary" type="submit">Cerrar</button>
+      <button class="dialog-close" type="submit" aria-label="Cerrar"></button>
     </form>
   </dialog>
   <dialog class="install-help member-dialog" id="submission-dialog" aria-labelledby="submission-heading">
@@ -220,7 +220,7 @@
     </form>
     <p id="submission-status" role="status" aria-live="polite"></p>
     <form method="dialog">
-      <button class="member-secondary" type="submit">Cerrar</button>
+      <button class="dialog-close" type="submit" aria-label="Cerrar"></button>
     </form>
   </dialog>
   <main class="container" id="main">
