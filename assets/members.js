@@ -13,6 +13,10 @@ const locales = {
     unavailable: '계정 서비스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',
     adjectives: ['용감한', '다정한', '호기심 많은', '느긋한', '명랑한', '부지런한', '엉뚱한', '포근한'],
     nouns: ['수달', '토끼', '달팽이', '여우', '펭귄', '병아리', '고양이', '고래'],
+    categories: { game: '게임', app: '앱', service: '서비스' },
+    creatorPrefix: '제작 · ',
+    submissionSaved: '링크를 등록했어요.',
+    submissionInvalid: '이름과 https 링크, 설명 길이를 확인해 주세요.',
   },
   en: {
     checking: 'Checking your membership.',
@@ -25,6 +29,10 @@ const locales = {
     unavailable: 'Could not connect to the account service. Try again in a moment.',
     adjectives: ['Brave', 'Kind', 'Curious', 'Calm', 'Sunny', 'Swift', 'Playful', 'Cozy'],
     nouns: ['Otter', 'Rabbit', 'Snail', 'Fox', 'Penguin', 'Chick', 'Cat', 'Whale'],
+    categories: { game: 'Game', app: 'App', service: 'Service' },
+    creatorPrefix: 'Creator · ',
+    submissionSaved: 'Link registered.',
+    submissionInvalid: 'Check the name, https link, and description length.',
   },
   es: {
     checking: 'Comprobando tu membresía.',
@@ -37,8 +45,13 @@ const locales = {
     unavailable: 'No se pudo conectar con el servicio de cuentas. Inténtalo de nuevo en unos minutos.',
     adjectives: ['Valiente', 'Amable', 'Curioso', 'Tranquilo', 'Alegre', 'Veloz', 'Juguetón', 'Soñador'],
     nouns: ['Castor', 'Conejo', 'Caracol', 'Zorro', 'Pingüino', 'Pollito', 'Gato', 'Delfín'],
+    categories: { game: 'Juego', app: 'App', service: 'Servicio' },
+    creatorPrefix: 'Autoría · ',
+    submissionSaved: 'Enlace registrado.',
+    submissionInvalid: 'Revisa el nombre, el enlace https y la longitud de la descripción.',
   },
 };
+const defaultThumbnail = '/assets/play-icon.png';
 const copy = locales[language] ?? locales.ko;
 const accountButton = document.querySelector('#member-open');
 const requiredConfig = ['apiKey', 'authDomain', 'projectId', 'appId'];
@@ -52,6 +65,66 @@ if (accountButton && requiredConfig.every((key) => typeof firebaseConfig?.[key] 
 function generateNickname() {
   const choose = (values) => values[Math.floor(Math.random() * values.length)];
   return [choose(copy.adjectives), choose(copy.nouns)].join(' ');
+}
+
+function buildSubmissionCard(data) {
+  if (typeof data.url !== 'string' || !data.url.startsWith('https://')) return null;
+  if (!Object.hasOwn(copy.categories, data.category)) return null;
+
+  const li = document.createElement('li');
+  li.dataset.category = data.category;
+  li.dataset.search = `${data.title ?? ''} ${data.description ?? ''}`;
+
+  const a = document.createElement('a');
+  a.className = 'card';
+  a.href = data.url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer ugc';
+
+  const badge = document.createElement('span');
+  badge.className = 'card-kind card-badge';
+  badge.textContent = copy.categories[data.category];
+
+  const art = document.createElement('div');
+  art.className = 'card-art art-submission';
+  art.setAttribute('aria-hidden', 'true');
+  const img = document.createElement('img');
+  img.src = typeof data.thumbnail === 'string' && data.thumbnail ? data.thumbnail : defaultThumbnail;
+  img.alt = '';
+  img.width = 72;
+  img.height = 72;
+  img.loading = 'lazy';
+  art.append(img);
+
+  const body = document.createElement('div');
+  body.className = 'card-body';
+  const text = document.createElement('div');
+  const title = document.createElement('h3');
+  title.textContent = data.title ?? '';
+  const description = document.createElement('p');
+  description.className = 'card-description';
+  description.textContent = data.description ?? '';
+  const creator = document.createElement('p');
+  creator.className = 'card-creator';
+  creator.textContent = `${copy.creatorPrefix}${data.nickname ?? ''}`;
+  text.append(title, description, creator);
+
+  const action = document.createElement('span');
+  action.className = 'card-action';
+  action.setAttribute('aria-hidden', 'true');
+  action.append(Object.assign(document.createElement('span'), { className: 'chevron' }));
+
+  body.append(text, action);
+  a.append(badge, art, body);
+  li.append(a);
+  return li;
+}
+
+function appendSubmissionCard(data) {
+  const card = buildSubmissionCard(data);
+  if (!card) return;
+  document.querySelector('#catalog-results')?.append(card);
+  document.dispatchEvent(new CustomEvent('playcatalog:updated'));
 }
 
 async function initializeMembers() {
@@ -76,6 +149,13 @@ async function initializeMembers() {
   const save = form.querySelector('button[type="submit"]');
   const logout = document.querySelector('#member-signout');
   const status = document.querySelector('#member-status');
+  const submissionForm = document.querySelector('#submission-form');
+  const submissionTitle = document.querySelector('#submission-title');
+  const submissionUrl = document.querySelector('#submission-url');
+  const submissionCategory = document.querySelector('#submission-category');
+  const submissionDescription = document.querySelector('#submission-description');
+  const submissionSave = submissionForm.querySelector('button[type="submit"]');
+  const submissionStatus = document.querySelector('#submission-status');
   const signinLabel = accountButton.textContent;
   let member;
   let authRevision = 0;
@@ -87,10 +167,39 @@ async function initializeMembers() {
   function renderProfile(profile) {
     signin.hidden = Boolean(profile);
     form.hidden = !profile;
+    submissionForm.hidden = !profile;
     email.textContent = profile?.email ?? '';
     nickname.value = profile?.nickname ?? '';
     accountButton.textContent = profile ? accountButton.dataset.profileLabel : signinLabel;
+    if (!profile) {
+      submissionForm.reset();
+      submissionStatus.textContent = '';
+    }
   }
+
+  async function renderSubmissions() {
+    const list = document.querySelector('#catalog-results');
+    if (!list) return;
+    try {
+      const submissionsQuery = firestore.query(
+        firestore.collection(db, 'playSubmissions'),
+        firestore.orderBy('createdAt', 'desc'),
+        firestore.limit(60),
+      );
+      const snapshot = await firestore.getDocs(submissionsQuery);
+      const fragment = document.createDocumentFragment();
+      snapshot.forEach((docSnap) => {
+        const card = buildSubmissionCard(docSnap.data());
+        if (card) fragment.append(card);
+      });
+      list.append(fragment);
+      document.dispatchEvent(new CustomEvent('playcatalog:updated'));
+    } catch {
+      // The built-in catalog still works when submissions can't load.
+    }
+  }
+
+  renderSubmissions();
 
   function memberRecord(uid) {
     return firestore.doc(db, 'playMembers', uid);
@@ -179,6 +288,46 @@ async function initializeMembers() {
       showMessage(error.code === 'permission-denied' ? copy.invited : copy.unavailable);
     } finally {
       save.disabled = false;
+    }
+  });
+
+  submissionForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!member) return;
+
+    const activeMember = member;
+    const title = submissionTitle.value.trim().normalize('NFC');
+    const url = submissionUrl.value.trim();
+    const description = submissionDescription.value.trim().normalize('NFC');
+    const category = submissionCategory.value;
+    const validTitle = title.length >= 1 && title.length <= 40 && !/[\u0000-\u001F\u007F]/u.test(title);
+    const validUrl = url.length <= 300 && /^https:\/\/\S+$/u.test(url);
+    const validDescription = description.length <= 80 && !/[\u0000-\u001F\u007F]/u.test(description);
+    if (!validTitle || !validUrl || !validDescription || !Object.hasOwn(copy.categories, category)) {
+      submissionStatus.textContent = copy.submissionInvalid;
+      return;
+    }
+
+    submissionSave.disabled = true;
+    submissionStatus.textContent = '';
+    try {
+      await firestore.addDoc(firestore.collection(db, 'playSubmissions'), {
+        uid: activeMember.uid,
+        nickname: activeMember.nickname,
+        title,
+        url,
+        category,
+        description,
+        thumbnail: defaultThumbnail,
+        createdAt: firestore.serverTimestamp(),
+      });
+      appendSubmissionCard({ title, url, category, description, nickname: activeMember.nickname, thumbnail: defaultThumbnail });
+      submissionForm.reset();
+      submissionStatus.textContent = copy.submissionSaved;
+    } catch (error) {
+      submissionStatus.textContent = error.code === 'permission-denied' ? copy.invited : copy.unavailable;
+    } finally {
+      submissionSave.disabled = false;
     }
   });
 

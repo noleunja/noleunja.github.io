@@ -190,6 +190,25 @@
         <button class="member-secondary" id="member-signout" type="button">Sign out</button>
       </div>
     </form>
+    <form id="submission-form" hidden>
+      <h3>Register a link</h3>
+      <label for="submission-title">Name</label>
+      <input id="submission-title" type="text" name="title" maxlength="40" autocomplete="off" required>
+      <label for="submission-url">Link</label>
+      <input id="submission-url" type="url" name="url" maxlength="300" autocomplete="off" placeholder="https://" required>
+      <label for="submission-category">Type</label>
+      <select id="submission-category" name="category">
+        <option value="game">Game</option>
+        <option value="app">App</option>
+        <option value="service">Service</option>
+      </select>
+      <label for="submission-description">Description</label>
+      <input id="submission-description" type="text" name="description" maxlength="80" autocomplete="off">
+      <div class="member-actions">
+        <button class="feature-action" type="submit">Register</button>
+      </div>
+    </form>
+    <p id="submission-status" role="status" aria-live="polite"></p>
     <p id="member-status" role="status" aria-live="polite"></p>
     <form method="dialog">
       <button class="member-secondary" type="submit">Close</button>

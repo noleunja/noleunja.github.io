@@ -16,14 +16,17 @@
 .member-google:hover,
 .member-secondary:hover { background: #f4edf8; }
 .member-dialog label { display: block; margin-bottom: 0.25rem; font-weight: 800; }
-.member-dialog input {
+.member-dialog input,
+.member-dialog select {
   width: 100%;
   min-height: 44px;
   padding-inline: 0.7rem;
   border: 1px solid #a89eb3;
   border-radius: 10px;
   color: var(--ink);
+  background: white;
 }
+.member-dialog h3 { margin: 1.25rem 0 0.75rem; }
 .member-dialog small { display: block; margin-top: 0.4rem; color: var(--muted); }
 .member-email { overflow-wrap: anywhere; }
 .member-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
