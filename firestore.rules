@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isInvitedGoogleAccount() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && get(/databases/$(database)/documents/playInvites/$(request.auth.token.email.lower())).data.active == true;
+    }
+
+    function ownsMembership(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && isInvitedGoogleAccount();
+    }
+
+    function validNickname(nickname) {
+      return nickname is string
+        && nickname.size() >= 1
+        && nickname.size() <= 24
+        && nickname.matches('[^[:cntrl:]]+')
+        && nickname.matches('.*\\S.*');
+    }
+
+    match /playMembers/{uid} {
+      allow get: if ownsMembership(uid);
+      allow create: if ownsMembership(uid)
+        && request.resource.data.keys().hasAll(['email', 'nickname', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['email', 'nickname', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && validNickname(request.resource.data.nickname);
+      allow update: if ownsMembership(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname'])
+        && validNickname(request.resource.data.nickname);
+    }
+
+    // Invite documents are maintained with the Firebase Console or Admin SDK.
+    match /playInvites/{email} {
+      allow read, write: if false;
+    }
+  }
+}

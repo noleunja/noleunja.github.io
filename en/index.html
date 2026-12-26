@@ -143,6 +143,8 @@
   <link rel="manifest" href="/en/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js" defer></script>
+  <link rel="stylesheet" href="/assets/members.css">
+  <script type="module" src="/assets/members.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -155,6 +157,7 @@
       <div class="top-actions" role="group" aria-label="Site menu">
         <a class="nav-link" href="#catalog">Browse</a>
         <button class="install-play" id="install-play" type="button" hidden>Install</button>
+        <button class="member-open" id="member-open" type="button" aria-haspopup="dialog" aria-controls="member-dialog" data-profile-label="Profile" hidden>Sign in</button>
         <nav class="language-switch" aria-label="Language">
           <a href="/" lang="ko" hreflang="ko" aria-label="한국어">KO</a>
           <a href="/en/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a>
@@ -169,6 +172,27 @@
     <p>In Safari, open the Share menu and choose Add to Home Screen. If Open as Web App appears, turn it on, then tap Add.</p>
     <form method="dialog">
       <button type="submit" class="feature-action">Close</button>
+    </form>
+  </dialog>
+  <dialog class="install-help member-dialog" id="member-dialog" aria-labelledby="member-title">
+    <h2 id="member-title">Noleunja Play account</h2>
+    <div id="member-signin">
+      <p>Continue with your invited Google account. Your membership is created on your first sign-in.</p>
+      <button class="member-google" id="member-google" type="button">Continue with Google</button>
+    </div>
+    <form id="member-form" hidden>
+      <p id="member-email" class="member-email"></p>
+      <label for="member-nickname">Nickname</label>
+      <input id="member-nickname" type="text" name="nickname" maxlength="24" autocomplete="nickname" aria-describedby="member-nickname-hint">
+      <small id="member-nickname-hint">Leave this blank to generate a new nickname.</small>
+      <div class="member-actions">
+        <button class="feature-action" type="submit">Save</button>
+        <button class="member-secondary" id="member-signout" type="button">Sign out</button>
+      </div>
+    </form>
+    <p id="member-status" role="status" aria-live="polite"></p>
+    <form method="dialog">
+      <button class="member-secondary" type="submit">Close</button>
     </form>
   </dialog>
   <main class="container" id="main">
