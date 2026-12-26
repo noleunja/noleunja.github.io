@@ -75,9 +75,13 @@ function buildSubmissionCard(data) {
 
   const a = document.createElement('a');
   a.className = 'card';
-  a.href = data.url;
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer ugc';
+  if (typeof data.detailSlug === 'string' && /^s-[A-Za-z0-9]+$/.test(data.detailSlug)) {
+    a.href = `${{ en: '/en', es: '/es' }[language] ?? ''}/details/${data.detailSlug}/`;
+  } else {
+    a.href = data.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer ugc';
+  }
 
   const badge = document.createElement('span');
   badge.className = 'card-kind card-badge';
@@ -87,10 +91,12 @@ function buildSubmissionCard(data) {
   art.className = 'card-art art-submission';
   art.setAttribute('aria-hidden', 'true');
   const img = document.createElement('img');
-  img.src = typeof data.thumbnail === 'string' && data.thumbnail ? data.thumbnail : defaultThumbnail;
+  const generated = typeof data.thumbnail === 'string' && /^\/assets\/submissions\/[A-Za-z0-9]+\.webp$/.test(data.thumbnail);
+  img.src = generated ? data.thumbnail : defaultThumbnail;
   img.alt = '';
-  img.width = 72;
-  img.height = 72;
+  img.width = generated ? 960 : 72;
+  img.height = generated ? 640 : 72;
+  if (generated) img.className = 'card-thumb';
   img.loading = 'lazy';
   art.append(img);
 
