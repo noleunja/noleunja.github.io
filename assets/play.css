@@ -718,3 +718,21 @@ button { cursor: pointer; }
   .feature-app .feature-picture::after { background: linear-gradient(#dff0e4, transparent); }
   .feature-app .card-scene { transform: scale(1.7); }
 }
+
+.feature-fiction { background: #241c1a; }
+.feature-fiction .feature-picture { left: 38%; }
+.feature-fiction .feature-picture img { object-position: 82% 48%; }
+.feature-fiction::before { background: linear-gradient(90deg, #241c1a 38%, #241c1a00 68%); }
+.feature-fiction .feature-content { width: 56%; padding-right: 0; }
+.feature-fiction .feature-label { color: #ffd84a; background: #ffd84a1f; }
+.feature-fiction h2 { color: #fff6e2; font-size: clamp(2rem, 4.4vw, 3.6rem); letter-spacing: -0.06em; text-wrap: balance; word-break: keep-all; }
+.feature-fiction .feature-description { color: #eee0cf; word-break: keep-all; }
+.feature-fiction .feature-action { background: #ffd84a; color: #241c1a; }
+.feature-fiction .feature-action:hover { background: #ffe680; }
+.feature-fiction .feature-action:focus-visible { outline-color: #ffd84a; }
+
+@media (max-width: 600px) {
+  .feature-fiction .feature-content { width: 100%; padding-right: 1.25rem; }
+  .feature-fiction .feature-picture { left: auto; }
+  .feature-fiction .feature-picture::after { background: linear-gradient(#241c1a, transparent); }
+}
