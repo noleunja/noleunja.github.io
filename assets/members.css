@@ -24,8 +24,19 @@
 }
 .member-open:hover { color: var(--purple); }
 .member-avatar,
+.member-initial,
 .member-photo { border-radius: 50%; object-fit: cover; background: #f0e8fa; }
-.member-avatar { width: 24px; height: 24px; }
+.member-avatar,
+.member-initial { width: 32px; height: 32px; }
+.member-initial { display: grid; place-items: center; color: var(--purple); font-size: 0.9rem; font-weight: 800; }
+.member-open[aria-expanded="true"] .member-avatar,
+.member-open[aria-expanded="true"] .member-initial,
+.member-open:hover .member-avatar,
+.member-open:hover .member-initial { box-shadow: 0 0 0 2px #d8c6f0; }
+.member-menu-wrap { position: relative; }
+.member-menu { position: absolute; inset-inline-end: 0; top: calc(100% + 4px); z-index: 20; display: grid; min-width: 10rem; padding: 0.3rem; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 10px 30px #2e243020; }
+.member-menu button { display: flex; align-items: center; min-height: 44px; padding-inline: 0.75rem; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 0.9rem; font-weight: 700; text-align: start; white-space: nowrap; }
+.member-menu button:hover { background: #f4edf8; color: var(--purple); }
 .member-photo { display: block; width: 56px; height: 56px; margin-top: 0.9rem; }
 .member-google { width: 100%; color: #231b2a; }
 .member-google:hover,

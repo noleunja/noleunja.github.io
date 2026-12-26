@@ -161,19 +161,27 @@ async function initializeMembers() {
   const submissionStatus = document.querySelector('#submission-status');
   const mineFilter = document.querySelector('[data-filter="mine"]');
   const accountLabel = accountButton.querySelector('.member-label');
-  const signinLabel = accountLabel.textContent;
-  const photos = [accountButton.querySelector('.member-avatar'), document.querySelector('#member-photo')];
+  const avatar = accountButton.querySelector('.member-avatar');
+  const initial = accountButton.querySelector('.member-initial');
+  const photos = [avatar, document.querySelector('#member-photo')];
+  const accountMenu = document.querySelector('#member-menu');
   let member;
   let authRevision = 0;
 
   for (const photo of photos) {
     photo.addEventListener('error', () => {
       photo.hidden = true;
+      if (photo === avatar) initial.hidden = !member;
     });
   }
 
   function showMessage(message = '') {
     status.textContent = message;
+  }
+
+  function setMenuOpen(open) {
+    accountMenu.hidden = !open;
+    if (member) accountButton.setAttribute('aria-expanded', String(open));
   }
 
   function renderProfile(profile) {
@@ -182,11 +190,25 @@ async function initializeMembers() {
     submissionOpen.hidden = !profile;
     email.textContent = profile?.email ?? '';
     nickname.value = profile?.nickname ?? '';
-    accountLabel.textContent = profile ? accountButton.dataset.profileLabel : signinLabel;
+    accountLabel.hidden = Boolean(profile);
+    initial.textContent = profile ? [...profile.nickname][0] ?? '' : '';
+    initial.hidden = !profile || Boolean(profile.photoURL);
     for (const photo of photos) {
       photo.hidden = !profile?.photoURL;
       if (profile?.photoURL) photo.src = profile.photoURL;
       else photo.removeAttribute('src');
+    }
+    accountMenu.hidden = true;
+    if (profile) {
+      accountButton.setAttribute('aria-label', accountButton.dataset.profileLabel);
+      accountButton.setAttribute('aria-controls', 'member-menu');
+      accountButton.setAttribute('aria-expanded', 'false');
+      accountButton.removeAttribute('aria-haspopup');
+    } else {
+      accountButton.removeAttribute('aria-label');
+      accountButton.removeAttribute('aria-expanded');
+      accountButton.setAttribute('aria-controls', 'member-dialog');
+      accountButton.setAttribute('aria-haspopup', 'dialog');
     }
     if (!profile) {
       for (const button of document.querySelectorAll('.card-like[data-like-key]')) button.setAttribute('aria-pressed', 'false');
@@ -309,7 +331,28 @@ async function initializeMembers() {
   }
 
   accountButton.addEventListener('click', () => {
+    if (member) setMenuOpen(accountMenu.hidden);
+    else if (!dialog.open) dialog.showModal();
+  });
+
+  document.querySelector('#member-settings').addEventListener('click', () => {
+    setMenuOpen(false);
     if (!dialog.open) dialog.showModal();
+  });
+
+  document.querySelector('#member-menu-signout').addEventListener('click', () => {
+    setMenuOpen(false);
+    logout.click();
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!accountMenu.hidden && !accountMenu.parentElement.contains(event.target)) setMenuOpen(false);
+  });
+
+  accountMenu.parentElement.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || accountMenu.hidden) return;
+    setMenuOpen(false);
+    accountButton.focus();
   });
 
   submissionOpen.addEventListener('click', () => {
@@ -380,6 +423,7 @@ async function initializeMembers() {
       if (activeMember !== member) return;
       member.nickname = proposed;
       nickname.value = proposed;
+      initial.textContent = [...proposed][0];
       showMessage(copy.saved);
     } catch (error) {
       showMessage(error.code === 'permission-denied' ? copy.signInAgain : copy.unavailable);

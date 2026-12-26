@@ -143,8 +143,8 @@
   <link rel="manifest" href="/es/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js?v=language-menu" defer></script>
-  <link rel="stylesheet" href="/assets/members.css?v=profile-photo">
-  <script type="module" src="/assets/members.js?v=quiet-signin"></script>
+  <link rel="stylesheet" href="/assets/members.css?v=account-menu">
+  <script type="module" src="/assets/members.js?v=account-menu"></script>
 </head>
 <body>
   <a class="skip" href="#main">Ir al contenido</a>
@@ -157,7 +157,13 @@
       <div class="top-actions" role="group" aria-label="Menú del sitio">
         <button class="install-play" id="install-play" type="button" hidden>Instalar</button>
         <button class="member-open" id="submission-open" type="button" aria-haspopup="dialog" aria-controls="submission-dialog" hidden>Registrar</button>
-        <button class="member-open" id="member-open" type="button" aria-haspopup="dialog" aria-controls="member-dialog" data-profile-label="Perfil" hidden><img class="member-avatar" alt="" width="24" height="24" referrerpolicy="no-referrer" hidden><span class="member-label">Iniciar sesión</span></button>
+        <div class="member-menu-wrap">
+          <button class="member-open" id="member-open" type="button" aria-haspopup="dialog" aria-controls="member-dialog" data-profile-label="Perfil" hidden><img class="member-avatar" alt="" width="32" height="32" referrerpolicy="no-referrer" hidden><span class="member-initial" aria-hidden="true" hidden></span><span class="member-label">Iniciar sesión</span></button>
+          <div class="member-menu" id="member-menu" hidden>
+            <button type="button" id="member-settings">Ajustes del perfil</button>
+            <button type="button" id="member-menu-signout">Cerrar sesión</button>
+          </div>
+        </div>
         <details class="language-switch">
           <summary aria-label="Idioma: Español">ES</summary>
           <nav aria-label="Idioma">
