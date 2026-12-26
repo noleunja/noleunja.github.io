@@ -161,8 +161,8 @@
   }
   </script>
   <link rel="icon" href="/assets/play-icon.png">
-  <link rel="stylesheet" href="/assets/play.css?v=fiction">
-  <script src="/assets/store.js?v=fiction" defer></script>
+  <link rel="stylesheet" href="/assets/play.css?v=features">
+  <script src="/assets/store.js?v=features" defer></script>
   <title>노른자 플레이 · 웹게임, 앱, 서비스, 소설</title>
   <link rel="manifest" href="/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
@@ -260,15 +260,46 @@
       <p>게임부터 웹서비스, 짧은 소설까지 한곳에서 즐겨봐요.</p>
     </section>
 
-    <section class="feature feature-moon" aria-labelledby="feature-title">
-      <picture class="feature-picture">
-        <img src="/assets/moonlit.jpg" alt="" width="1586" height="992" fetchpriority="high">
-      </picture>
-      <div class="feature-content">
-        <p class="feature-label"><span aria-hidden="true">✦</span> 추천 서비스</p>
-        <h2 id="feature-title">월하관상</h2>
-        <p class="feature-description">사진 한 장으로 보는 나의 관상, <br>재미로 가볍게 즐겨보세요.</p>
-        <a class="feature-action" href="https://moon.noleunja.com/">관상 보러 가기 <span class="chevron" aria-hidden="true"></span></a>
+    <section class="features" aria-roledescription="carousel" aria-label="추천">
+      <div class="features-track">
+      <article class="feature feature-game" aria-labelledby="feature-game-title">
+        <picture class="feature-picture">
+          <img src="/assets/dust-raid.webp" alt="" width="1200" height="675" fetchpriority="high">
+        </picture>
+        <div class="feature-content">
+          <p class="feature-label"><span aria-hidden="true">✦</span> 추천 게임</p>
+          <h2 id="feature-game-title">더스트 레이드</h2>
+          <p class="feature-description">사막 전초기지를 노리는 드론 군단, <br>3D FPS로 막아내세요.</p>
+          <a class="feature-action" href="/details/dust-raid/">게임 보러 가기 <span class="chevron" aria-hidden="true"></span></a>
+        </div>
+      </article>
+      <article class="feature feature-app" aria-labelledby="feature-app-title">
+        <div class="feature-picture art-shelter" aria-hidden="true">
+          <span class="card-scene"><span class="shelter-map"></span><span class="shelter-pin"></span></span>
+        </div>
+        <div class="feature-content">
+          <p class="feature-label"><span aria-hidden="true">✦</span> 추천 앱</p>
+          <h2 id="feature-app-title">가벼운 민방위 대피소 찾기</h2>
+          <p class="feature-description">가까운 민방위 대피소 위치와 길찾기를 <br>가볍고 빠르게 확인하세요.</p>
+          <a class="feature-action" href="https://play.google.com/store/apps/details?id=hoho.civil.defense.shelter">Google Play에서 보기 <span class="chevron" aria-hidden="true"></span></a>
+        </div>
+      </article>
+      <article class="feature feature-moon" aria-labelledby="feature-service-title">
+        <picture class="feature-picture">
+          <img src="/assets/moonlit.jpg" alt="" width="1586" height="992" loading="lazy">
+        </picture>
+        <div class="feature-content">
+          <p class="feature-label"><span aria-hidden="true">✦</span> 추천 서비스</p>
+          <h2 id="feature-service-title">월하관상</h2>
+          <p class="feature-description">사진 한 장으로 보는 나의 관상, <br>재미로 가볍게 즐겨보세요.</p>
+          <a class="feature-action" href="https://moon.noleunja.com/">관상 보러 가기 <span class="chevron" aria-hidden="true"></span></a>
+        </div>
+      </article>
+      </div>
+      <div class="features-dots">
+        <button type="button" aria-label="추천 게임" aria-current="true"></button>
+        <button type="button" aria-label="추천 앱" aria-current="false"></button>
+        <button type="button" aria-label="추천 서비스" aria-current="false"></button>
       </div>
     </section>
 

@@ -161,8 +161,8 @@
   }
   </script>
   <link rel="icon" href="/assets/play-icon.png">
-  <link rel="stylesheet" href="/assets/play.css?v=fiction">
-  <script src="/assets/store.js?v=fiction" defer></script>
+  <link rel="stylesheet" href="/assets/play.css?v=features">
+  <script src="/assets/store.js?v=features" defer></script>
   <title>Noleunja Play | Browser Games, Android Apps, Web Tools and Fiction</title>
   <link rel="manifest" href="/en/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
@@ -260,15 +260,46 @@
       <p>Show off the games and services you made, and enjoy what others have built.</p>
     </section>
 
-    <section class="feature feature-moon" aria-labelledby="feature-title">
-      <picture class="feature-picture">
-        <img src="/assets/moonlit.jpg" alt="" width="1586" height="992" fetchpriority="high">
-      </picture>
-      <div class="feature-content">
-        <p class="feature-label"><span aria-hidden="true">✦</span> Featured service</p>
-        <h2 id="feature-title">Moonlit Face Reading</h2>
-        <p class="feature-description">Try a traditional face reading with just one photo, for fun.</p>
-        <a class="feature-action" href="https://moon.noleunja.com/en/">Try it now <span class="chevron" aria-hidden="true"></span></a>
+    <section class="features" aria-roledescription="carousel" aria-label="Featured">
+      <div class="features-track">
+      <article class="feature feature-game" aria-labelledby="feature-game-title">
+        <picture class="feature-picture">
+          <img src="/assets/dust-raid.webp" alt="" width="1200" height="675" fetchpriority="high">
+        </picture>
+        <div class="feature-content">
+          <p class="feature-label"><span aria-hidden="true">✦</span> Featured game</p>
+          <h2 id="feature-game-title">Dust Raid</h2>
+          <p class="feature-description">Hold a desert outpost against a drone swarm in this 3D shooter.</p>
+          <a class="feature-action" href="/en/details/dust-raid/">See the game <span class="chevron" aria-hidden="true"></span></a>
+        </div>
+      </article>
+      <article class="feature feature-app" aria-labelledby="feature-app-title">
+        <div class="feature-picture art-shelter" aria-hidden="true">
+          <span class="card-scene"><span class="shelter-map"></span><span class="shelter-pin"></span></span>
+        </div>
+        <div class="feature-content">
+          <p class="feature-label"><span aria-hidden="true">✦</span> Featured app</p>
+          <h2 id="feature-app-title">Civil Defense Shelter Finder</h2>
+          <p class="feature-description">Find nearby civil defense shelters and get directions, fast.</p>
+          <a class="feature-action" href="https://play.google.com/store/apps/details?id=hoho.civil.defense.shelter&amp;hl=en">Get it on Google Play <span class="chevron" aria-hidden="true"></span></a>
+        </div>
+      </article>
+      <article class="feature feature-moon" aria-labelledby="feature-service-title">
+        <picture class="feature-picture">
+          <img src="/assets/moonlit.jpg" alt="" width="1586" height="992" loading="lazy">
+        </picture>
+        <div class="feature-content">
+          <p class="feature-label"><span aria-hidden="true">✦</span> Featured service</p>
+          <h2 id="feature-service-title">Moonlit Face Reading</h2>
+          <p class="feature-description">Try a traditional face reading with just one photo, for fun.</p>
+          <a class="feature-action" href="https://moon.noleunja.com/en/">Try it now <span class="chevron" aria-hidden="true"></span></a>
+        </div>
+      </article>
+      </div>
+      <div class="features-dots">
+        <button type="button" aria-label="Featured game" aria-current="true"></button>
+        <button type="button" aria-label="Featured app" aria-current="false"></button>
+        <button type="button" aria-label="Featured service" aria-current="false"></button>
       </div>
     </section>
 

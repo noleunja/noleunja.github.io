@@ -674,3 +674,47 @@ button { cursor: pointer; }
   .feature-moon .feature-picture { left: auto; height: min(60vw, 305px); }
   .feature-moon .feature-picture::after { background: linear-gradient(#0b1531, transparent); }
 }
+
+/* Featured carousel: one slide per category */
+.features { position: relative; }
+.features-track { position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; border-radius: 30px; }
+.features-track::-webkit-scrollbar { display: none; }
+.features-track > .feature { flex: 0 0 100%; scroll-snap-align: start; border-radius: 0; }
+.features-dots { position: absolute; right: 1rem; bottom: 0.6rem; display: flex; }
+.features-dots button { width: 24px; height: 24px; padding: 8px; border: 0; border-radius: 99px; background: #fff9 content-box; box-shadow: none; cursor: pointer; transition: width 0.2s; }
+.features-dots button[aria-current="true"] { width: 40px; background-color: #fff; }
+
+.feature-game { background: #2a1509; }
+.feature-game .feature-picture { left: 38%; }
+.feature-game .feature-picture img { object-position: 50% 40%; }
+.feature-game::before { background: linear-gradient(90deg, #2a1509 38%, #2a150900 68%); }
+.feature-game .feature-content { width: 56%; padding-right: 0; }
+.feature-game .feature-label { color: #ffc58a; background: #ff9a4a24; }
+.feature-game h2 { color: #fff3e4; }
+.feature-game .feature-description { color: #f4dcc4; word-break: keep-all; }
+.feature-game .feature-action { background: #ff8a2a; color: #2a1509; }
+.feature-game .feature-action:hover { background: #ffa65a; }
+.feature-game .feature-action:focus-visible { outline-color: #ff8a2a; }
+
+.feature-app { background: #dff0e4; }
+.feature-app .feature-picture { display: grid; place-items: center end; left: 0; padding-right: 14%; background: radial-gradient(circle at 76% 55%, #b2dbcd, #dff0e4 42%); }
+.feature-app .card-scene { transform: scale(2.4); }
+.feature-app::before { display: none; }
+.feature-app .feature-content { width: 58%; padding-right: 0; }
+.feature-app .feature-label { color: #2f6a58; background: #bfe2d1; }
+.feature-app h2 { color: #17392f; font-size: clamp(2rem, 4.4vw, 3.6rem); letter-spacing: -0.06em; text-wrap: balance; word-break: keep-all; }
+.feature-app .feature-description { color: #2d4a40; word-break: keep-all; }
+.feature-app .feature-action { background: #2f6a58; }
+.feature-app .feature-action:hover { background: #3f8270; }
+.features[data-slide="1"] .features-dots button { background-color: #2f6a5866; }
+.features[data-slide="1"] .features-dots button[aria-current="true"] { background-color: #2f6a58; }
+
+@media (max-width: 600px) {
+  .features-track { border-radius: 23px; }
+  .feature-game .feature-content, .feature-app .feature-content { width: 100%; padding-right: 1.25rem; }
+  .feature-game .feature-picture, .feature-app .feature-picture { left: auto; }
+  .feature-game .feature-picture::after { background: linear-gradient(#2a1509, transparent); }
+  .feature-app .feature-picture { place-items: center; padding-right: 0; background: radial-gradient(circle at 50% 60%, #b2dbcd, #dff0e4 60%); }
+  .feature-app .feature-picture::after { background: linear-gradient(#dff0e4, transparent); }
+  .feature-app .card-scene { transform: scale(1.7); }
+}

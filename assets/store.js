@@ -124,3 +124,32 @@ document.addEventListener('playcatalog:updated', () => {
   addShareButtons();
   filterCatalog();
 });
+
+const features = document.querySelector('.features');
+if (features) {
+  const track = features.querySelector('.features-track');
+  const slides = [...track.children];
+  const dots = [...features.querySelectorAll('.features-dots button')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+  let paused = false;
+  const go = (index) => track.scrollTo({ left: slides[index].offsetLeft, behavior: still.matches ? 'auto' : 'smooth' });
+  // Follows swipes as well as dot clicks and autoplay.
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      current = slides.indexOf(entry.target);
+      features.dataset.slide = current;
+      dots.forEach((dot, index) => dot.setAttribute('aria-current', index === current));
+    }
+  }, { root: track, threshold: 0.6 });
+  slides.forEach((slide) => observer.observe(slide));
+  dots.forEach((dot, index) => dot.addEventListener('click', () => go(index)));
+  for (const [on, off] of [['pointerenter', 'pointerleave'], ['focusin', 'focusout']]) {
+    features.addEventListener(on, () => { paused = true; });
+    features.addEventListener(off, () => { paused = false; });
+  }
+  setInterval(() => {
+    if (!paused && !still.matches && !document.hidden) go((current + 1) % slides.length);
+  }, 6000);
+}

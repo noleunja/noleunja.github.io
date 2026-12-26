@@ -161,8 +161,8 @@
   }
   </script>
   <link rel="icon" href="/assets/play-icon.png">
-  <link rel="stylesheet" href="/assets/play.css?v=fiction">
-  <script src="/assets/store.js?v=fiction" defer></script>
+  <link rel="stylesheet" href="/assets/play.css?v=features">
+  <script src="/assets/store.js?v=features" defer></script>
   <title>Noleunja Play | Juegos de navegador, apps Android, servicios web y ficción</title>
   <link rel="manifest" href="/es/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
@@ -260,15 +260,46 @@
       <p>Presume de los juegos y servicios que has creado y disfruta de lo que hacen los demás.</p>
     </section>
 
-    <section class="feature feature-moon" aria-labelledby="feature-title">
-      <picture class="feature-picture">
-        <img src="/assets/moonlit.jpg" alt="" width="1586" height="992" fetchpriority="high">
-      </picture>
-      <div class="feature-content">
-        <p class="feature-label"><span aria-hidden="true">✦</span> Servicio destacado</p>
-        <h2 id="feature-title">Lectura del rostro a la luz de la luna</h2>
-        <p class="feature-description">Descubre qué dice tu rostro según la tradición, solo por diversión.</p>
-        <a class="feature-action" href="https://moon.noleunja.com/es/">Probar ahora <span class="chevron" aria-hidden="true"></span></a>
+    <section class="features" aria-roledescription="carousel" aria-label="Destacados">
+      <div class="features-track">
+      <article class="feature feature-game" aria-labelledby="feature-game-title">
+        <picture class="feature-picture">
+          <img src="/assets/dust-raid.webp" alt="" width="1200" height="675" fetchpriority="high">
+        </picture>
+        <div class="feature-content">
+          <p class="feature-label"><span aria-hidden="true">✦</span> Juego destacado</p>
+          <h2 id="feature-game-title">Dust Raid</h2>
+          <p class="feature-description">Defiende una base del desierto contra un enjambre de drones en 3D.</p>
+          <a class="feature-action" href="/es/details/dust-raid/">Ver el juego <span class="chevron" aria-hidden="true"></span></a>
+        </div>
+      </article>
+      <article class="feature feature-app" aria-labelledby="feature-app-title">
+        <div class="feature-picture art-shelter" aria-hidden="true">
+          <span class="card-scene"><span class="shelter-map"></span><span class="shelter-pin"></span></span>
+        </div>
+        <div class="feature-content">
+          <p class="feature-label"><span aria-hidden="true">✦</span> App destacada</p>
+          <h2 id="feature-app-title">Buscador de refugios de defensa civil</h2>
+          <p class="feature-description">Encuentra refugios cercanos y consulta cómo llegar, rápido.</p>
+          <a class="feature-action" href="https://play.google.com/store/apps/details?id=hoho.civil.defense.shelter&amp;hl=es">Ver en Google Play <span class="chevron" aria-hidden="true"></span></a>
+        </div>
+      </article>
+      <article class="feature feature-moon" aria-labelledby="feature-service-title">
+        <picture class="feature-picture">
+          <img src="/assets/moonlit.jpg" alt="" width="1586" height="992" loading="lazy">
+        </picture>
+        <div class="feature-content">
+          <p class="feature-label"><span aria-hidden="true">✦</span> Servicio destacado</p>
+          <h2 id="feature-service-title">Lectura del rostro a la luz de la luna</h2>
+          <p class="feature-description">Descubre qué dice tu rostro según la tradición, solo por diversión.</p>
+          <a class="feature-action" href="https://moon.noleunja.com/es/">Probar ahora <span class="chevron" aria-hidden="true"></span></a>
+        </div>
+      </article>
+      </div>
+      <div class="features-dots">
+        <button type="button" aria-label="Juego destacado" aria-current="true"></button>
+        <button type="button" aria-label="App destacada" aria-current="false"></button>
+        <button type="button" aria-label="Servicio destacado" aria-current="false"></button>
       </div>
     </section>
 
