@@ -4,17 +4,142 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfaf7">
-  <meta name="description" content="가벼운 웹게임과 유용한 서비스, 안드로이드 앱을 한곳에서 만나보세요.">
-  <meta property="og:title" content="노른자 플레이">
-  <meta property="og:description" content="웹게임, 서비스, 안드로이드 앱 모음.">
+  <meta name="description" content="노른자 플레이에서 웹게임, 안드로이드 앱, 유용한 웹서비스를 찾아보세요.">
   <meta property="og:type" content="website">
+  <meta property="og:title" content="노른자 플레이 · 웹게임, 앱, 서비스">
+  <meta property="og:description" content="노른자 플레이에서 웹게임, 안드로이드 앱, 유용한 웹서비스를 찾아보세요.">
   <meta property="og:url" content="https://play.noleunja.com/">
+  <meta property="og:locale" content="ko_KR">
   <meta property="og:image" content="https://play.noleunja.com/assets/yolk-arcade.webp">
   <link rel="canonical" href="https://play.noleunja.com/">
-  <link rel="icon" href="./assets/play-icon.png">
-  <link rel="stylesheet" href="./assets/play.css?v=chicken-tank">
-  <script src="./assets/store.js" defer></script>
-  <title>노른자 플레이</title>
+  <link rel="alternate" hreflang="ko" href="https://play.noleunja.com/">
+  <link rel="alternate" hreflang="en" href="https://play.noleunja.com/en/">
+  <link rel="alternate" hreflang="es" href="https://play.noleunja.com/es/">
+  <link rel="alternate" hreflang="x-default" href="https://play.noleunja.com/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://play.noleunja.com/#publisher",
+        "name": "노른자랩",
+        "alternateName": "Noleunja Lab",
+        "url": "https://blog.noleunja.com/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://play.noleunja.com/#website",
+        "url": "https://play.noleunja.com/",
+        "name": "노른자 플레이",
+        "alternateName": "Noleunja Play",
+        "inLanguage": [
+          "ko",
+          "en",
+          "es"
+        ],
+        "publisher": {
+          "@id": "https://play.noleunja.com/#publisher"
+        }
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": "https://play.noleunja.com/#catalog-page",
+        "url": "https://play.noleunja.com/",
+        "name": "노른자 플레이 · 웹게임, 앱, 서비스",
+        "description": "노른자 플레이에서 웹게임, 안드로이드 앱, 유용한 웹서비스를 찾아보세요.",
+        "inLanguage": "ko",
+        "isPartOf": {
+          "@id": "https://play.noleunja.com/#website"
+        },
+        "publisher": {
+          "@id": "https://play.noleunja.com/#publisher"
+        },
+        "mainEntity": {
+          "@type": "ItemList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "노른자 캐치",
+              "url": "https://play.noleunja.com/details/yolk-catch/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "버섯전선",
+              "url": "https://play.noleunja.com/details/mushroom-frontline/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "대환장 레이스",
+              "url": "https://play.noleunja.com/details/chaos-race/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "주방 포격전",
+              "url": "https://play.noleunja.com/details/kitchen-battle/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 5,
+              "name": "월급날 난장판",
+              "url": "https://play.noleunja.com/details/payday-mayhem/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 6,
+              "name": "꼬꼬 대격돌",
+              "url": "https://play.noleunja.com/details/chicken-tank/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 7,
+              "name": "계산기",
+              "url": "https://play.noleunja.com/details/calculator/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 8,
+              "name": "월하관상",
+              "url": "https://play.noleunja.com/details/moon/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 9,
+              "name": "노른자 인베스트",
+              "url": "https://play.noleunja.com/details/invest/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 10,
+              "name": "빠른 라디오",
+              "url": "https://play.noleunja.com/details/radio/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 11,
+              "name": "가벼운 민방위 대피소 찾기",
+              "url": "https://play.google.com/store/apps/details?id=hoho.civil.defense.shelter"
+            },
+            {
+              "@type": "ListItem",
+              "position": 12,
+              "name": "한국 우표도감",
+              "url": "https://play.google.com/store/apps/details?id=hoho.stamp.book"
+            }
+          ]
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="/assets/play-icon.png">
+  <link rel="stylesheet" href="/assets/play.css?v=catalog-languages">
+  <script src="/assets/store.js?v=catalog-languages" defer></script>
+  <title>노른자 플레이 · 웹게임, 앱, 서비스</title>
   <link rel="manifest" href="/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js" defer></script>
@@ -23,14 +148,19 @@
   <a class="skip" href="#main">본문으로 건너뛰기</a>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="./">
+      <a class="brand" href="/">
         <span class="brand-icon" aria-hidden="true"><span></span></span>
         <span>노른자<span class="brand-play"> 플레이</span></span>
       </a>
-      <nav class="top-actions" aria-label="사이트 메뉴">
+      <div class="top-actions" role="group" aria-label="사이트 메뉴">
         <a class="nav-link" href="#catalog">둘러보기</a>
         <button class="install-play" id="install-play" type="button" hidden>앱 설치</button>
-      </nav>
+        <nav class="language-switch" aria-label="언어">
+          <a href="/" lang="ko" hreflang="ko" aria-label="한국어" aria-current="page">KO</a>
+          <a href="/en/" lang="en" hreflang="en" aria-label="English">EN</a>
+          <a href="/es/" lang="es" hreflang="es" aria-label="Español">ES</a>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -49,13 +179,13 @@
 
     <section class="feature" aria-labelledby="feature-title">
       <picture class="feature-picture">
-        <img src="./assets/yolk-arcade.webp" alt="" width="990" height="660" fetchpriority="high">
+        <img src="/assets/yolk-arcade.webp" alt="" width="990" height="660" fetchpriority="high">
       </picture>
       <div class="feature-content">
         <p class="feature-label"><span aria-hidden="true">✦</span> 추천 게임</p>
         <h2 id="feature-title">노른자 캐치</h2>
         <p class="feature-description">30초 동안 쏟아지는 노른자를<br>바구니에 받아 최고 기록에 도전해요.</p>
-        <a class="feature-action" href="./games/yolk-catch/"><span class="play-triangle" aria-hidden="true"></span> 게임 시작</a>
+        <a class="feature-action" href="/games/yolk-catch/"><span class="play-triangle" aria-hidden="true"></span> 게임 시작</a>
       </div>
     </section>
 
@@ -73,23 +203,27 @@
         </label>
       </div>
 
-      <p class="sr-only" id="catalog-status" role="status"></p>
+      <p class="sr-only" id="catalog-status" role="status" data-one="{count}개 항목" data-many="{count}개 항목"></p>
       <ul class="cards" id="catalog-results">
         <li data-category="game" data-search="yolk catch 노른자캐치 미니게임 순발력 아케이드">
-          <a class="card" href="./details/yolk-catch/">
+          <a class="card" href="/details/yolk-catch/">
             <span class="card-kind card-badge">게임</span>
             <div class="card-art art-catch" aria-hidden="true">
               <span class="catch-small catch-small-one"></span><span class="catch-small catch-small-two"></span>
               <span class="catch-egg"><span></span></span><span class="catch-sparkle">✦</span>
             </div>
             <div class="card-body">
-              <div><h3>노른자 캐치</h3><p class="card-description">30초 노른자 받기 챌린지</p></div>
+              <div>
+                <h3>노른자 캐치</h3>
+                <p class="card-description">30초 노른자 받기 챌린지</p>
+                <p class="card-creator">제작 · 노른자랩</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
         </li>
         <li data-category="game" data-search="mushroom frontline 버섯전선 버섯 디펜스 전략 타워 방어">
-          <a class="card" href="./details/mushroom-frontline/">
+          <a class="card" href="/details/mushroom-frontline/">
             <span class="card-kind card-badge">게임</span>
             <div class="card-art art-frontline" aria-hidden="true">
               <span class="card-scene">
@@ -98,13 +232,17 @@
               </span>
             </div>
             <div class="card-body">
-              <div><h3>버섯전선</h3><p class="card-description">버섯 용병을 소환하는 한 줄 디펜스</p></div>
+              <div>
+                <h3>버섯전선</h3>
+                <p class="card-description">버섯 용병을 소환하는 한 줄 디펜스</p>
+                <p class="card-creator">제작 · 노른자랩</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
         </li>
         <li data-category="game" data-search="대환장레이스 레이싱 달리기 경주 물풍선 동물 race racing">
-          <a class="card" href="./details/chaos-race/">
+          <a class="card" href="/details/chaos-race/">
             <span class="card-kind card-badge">게임</span>
             <div class="card-art art-race" aria-hidden="true">
               <span class="card-scene">
@@ -113,13 +251,17 @@
               </span>
             </div>
             <div class="card-body">
-              <div><h3>대환장 레이스</h3><p class="card-description">물풍선을 던지고 소 떼를 피하는 달리기 경주</p></div>
+              <div>
+                <h3>대환장 레이스</h3>
+                <p class="card-description">물풍선을 던지고 소 떼를 피하는 달리기 경주</p>
+                <p class="card-creator">제작 · 테스트마스터</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
         </li>
         <li data-category="game" data-search="주방포격전 탱크 턴제 대전 전략 멀티플레이">
-          <a class="card" href="./details/kitchen-battle/">
+          <a class="card" href="/details/kitchen-battle/">
             <span class="card-kind card-badge">게임</span>
             <div class="card-art art-kitchen" aria-hidden="true">
               <span class="card-scene">
@@ -128,13 +270,17 @@
               </span>
             </div>
             <div class="card-body">
-              <div><h3>주방 포격전</h3><p class="card-description">차례대로 겨루는 턴제 탱크 대전</p></div>
+              <div>
+                <h3>주방 포격전</h3>
+                <p class="card-description">차례대로 겨루는 턴제 탱크 대전</p>
+                <p class="card-creator">제작 · 테스트마스터</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
         </li>
         <li data-category="game" data-search="월급날난장판 물 대전 액션 멀티플레이">
-          <a class="card" href="./details/payday-mayhem/">
+          <a class="card" href="/details/payday-mayhem/">
             <span class="card-kind card-badge">게임</span>
             <div class="card-art art-payday" aria-hidden="true">
               <span class="card-scene">
@@ -144,48 +290,64 @@
               </span>
             </div>
             <div class="card-body">
-              <div><h3>월급날 난장판</h3><p class="card-description">상대를 물에 빠뜨리는 멀티플레이 대전</p></div>
+              <div>
+                <h3>월급날 난장판</h3>
+                <p class="card-description">상대를 물에 빠뜨리는 멀티플레이 대전</p>
+                <p class="card-creator">제작 · 테스트마스터</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
         </li>
         <li data-category="game" data-search="꼬꼬대격돌 chicken tank 닭 치킨 계란 달걀 탱크 투척 각도 바람 턴제 2인용">
-          <a class="card" href="./details/chicken-tank/">
+          <a class="card" href="/details/chicken-tank/">
             <span class="card-kind card-badge">게임</span>
             <div class="card-art art-chicken-tank" aria-hidden="true"></div>
             <div class="card-body">
-              <div><h3>꼬꼬 대격돌</h3><p class="card-description">바람을 읽고 계란을 날리는 턴제 대전</p></div>
+              <div>
+                <h3>꼬꼬 대격돌</h3>
+                <p class="card-description">바람을 읽고 계란을 날리는 턴제 대전</p>
+                <p class="card-creator">제작 · 노른자랩</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
         </li>
         <li data-category="service" data-search="calculator 계산기 사칙연산 생활 도구">
-          <a class="card" href="./details/calculator/">
+          <a class="card" href="/details/calculator/">
             <span class="card-kind card-badge">서비스</span>
             <div class="card-art art-calculator" aria-hidden="true">
               <div class="calculator-art"><span class="calculator-screen">42</span><div class="calculator-keys"><span>+</span><span>−</span><span>×</span><span>÷</span><span>·</span><span>=</span></div></div>
               <span class="calculator-sparkle">✦</span>
             </div>
             <div class="card-body">
-              <div><h3>계산기</h3><p class="card-description">일상에 필요한 계산을 간편하게</p></div>
+              <div>
+                <h3>계산기</h3>
+                <p class="card-description">일상에 필요한 계산을 간편하게</p>
+                <p class="card-creator">제작 · 노른자랩</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
         </li>
         <li data-category="service" data-search="moon 얼굴 사진 관상 월하 fortune">
-          <a class="card" href="./details/moon/">
+          <a class="card" href="/details/moon/">
             <span class="card-kind card-badge">서비스</span>
             <div class="card-art art-moon" aria-hidden="true">
               <span class="moon"></span><span class="moon-glint one">✧</span><span class="moon-glint two">✧</span><span class="moon-glint three">·</span>
             </div>
             <div class="card-body">
-              <div><h3>월하관상</h3><p class="card-description">사진으로 가볍게 즐기는 관상</p></div>
+              <div>
+                <h3>월하관상</h3>
+                <p class="card-description">사진으로 가볍게 즐기는 관상</p>
+                <p class="card-creator">제작 · 노른자랩</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
         </li>
         <li data-category="service" data-search="invest 투자 금융 주식 s&amp;p 500 kospi 코스피 금 하락률 대시보드">
-          <a class="card" href="./details/invest/">
+          <a class="card" href="/details/invest/">
             <span class="card-kind card-badge">서비스</span>
             <div class="card-art art-invest" aria-hidden="true">
               <span class="card-scene">
@@ -193,13 +355,17 @@
               </span>
             </div>
             <div class="card-body">
-              <div><h3>노른자 인베스트</h3><p class="card-description">금·S&amp;P 500·코스피의 최고점 대비 하락률</p></div>
+              <div>
+                <h3>노른자 인베스트</h3>
+                <p class="card-description">금·S&amp;P 500·코스피의 최고점 대비 하락률</p>
+                <p class="card-creator">제작 · 노른자랩</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
         </li>
         <li data-category="service" data-search="radio 빠른라디오 라디오 실시간 방송 듣기 kbs mbc sbs">
-          <a class="card" href="./details/radio/">
+          <a class="card" href="/details/radio/">
             <span class="card-kind card-badge">서비스</span>
             <div class="card-art art-radio" aria-hidden="true">
               <span class="card-scene">
@@ -208,7 +374,11 @@
               </span>
             </div>
             <div class="card-body">
-              <div><h3>빠른 라디오</h3><p class="card-description">KBS·MBC·SBS 등 주요 라디오 채널 듣기</p></div>
+              <div>
+                <h3>빠른 라디오</h3>
+                <p class="card-description">KBS·MBC·SBS 등 주요 라디오 채널 듣기</p>
+                <p class="card-creator">제작 · 노른자랩</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
@@ -223,7 +393,11 @@
               </span>
             </div>
             <div class="card-body">
-              <div><h3>가벼운 민방위 대피소 찾기</h3><p class="card-description">가까운 민방위 대피소 위치와 길찾기</p></div>
+              <div>
+                <h3>가벼운 민방위 대피소 찾기</h3>
+                <p class="card-description">가까운 민방위 대피소 위치와 길찾기</p>
+                <p class="card-creator">제작 · 티지앰지(TJ&amp;MJ)</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
@@ -233,7 +407,11 @@
             <span class="card-kind card-badge">앱 · Android</span>
             <div class="card-art art-stamp-book" aria-hidden="true"></div>
             <div class="card-body">
-              <div><h3>한국 우표도감</h3><p class="card-description">한국 우표 이미지와 발행 정보, 기념인까지</p></div>
+              <div>
+                <h3>한국 우표도감</h3>
+                <p class="card-description">한국 우표 이미지와 발행 정보, 기념인까지</p>
+                <p class="card-creator">제작 · 티지앰지(TJ&amp;MJ)</p>
+              </div>
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
