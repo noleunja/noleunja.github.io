@@ -105,7 +105,7 @@ button { cursor: pointer; }
 .search input:focus-visible { outline: none; }
 .search input::placeholder { color: #675e6c; opacity: 1; }
 
-.filters { display: flex; gap: 0.55rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 .filters button { color: #52485b; background: white; border: 1px solid #e3dcd5; border-radius: 100px; min-height: 44px; padding: 0.35rem 1.05rem; font-size: 0.95rem; font-weight: 700; }
 .filters button:hover { border-color: #776080; }
 .filters button[aria-pressed="true"] { background: #ffdf76; border-color: #ffdf76; color: #2e2430; }
@@ -634,7 +634,7 @@ button { cursor: pointer; }
   .card-action { display: grid; width: 27px; height: 27px; }
 }
 
-@media (max-width: 740px) {
+@media (max-width: 930px) {
   .catalog .catalog-header { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
   .filters { flex-wrap: wrap; gap: .35rem; }
   .filters button { padding-inline: .65rem; }
