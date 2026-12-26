@@ -74,6 +74,7 @@ function buildSubmissionCard(data) {
   const li = document.createElement('li');
   li.dataset.category = data.category;
   li.dataset.search = `${data.title ?? ''} ${data.description ?? ''}`;
+  if (typeof data.uid === 'string') li.dataset.owner = data.uid;
 
   const a = document.createElement('a');
   a.className = 'card';
@@ -156,6 +157,7 @@ async function initializeMembers() {
   const submissionDescription = document.querySelector('#submission-description');
   const submissionSave = submissionForm.querySelector('button[type="submit"]');
   const submissionStatus = document.querySelector('#submission-status');
+  const mineFilter = document.querySelector('[data-filter="mine"]');
   const signinLabel = accountButton.textContent;
   let member;
   let authRevision = 0;
@@ -175,6 +177,11 @@ async function initializeMembers() {
       submissionForm.reset();
       submissionStatus.textContent = '';
     }
+    if (mineFilter) {
+      mineFilter.hidden = !profile;
+      mineFilter.dataset.owner = profile?.uid ?? '';
+      document.dispatchEvent(new CustomEvent('playcatalog:updated'));
+    }
   }
 
   async function renderSubmissions() {
@@ -184,6 +191,7 @@ async function initializeMembers() {
       const submissionsQuery = firestore.query(
         firestore.collection(db, 'playSubmissions'),
         firestore.orderBy('createdAt', 'desc'),
+        // shortcut: only the latest 60 load, so older entries drop out of the catalog and "My projects"; page or query by uid once there are more.
         firestore.limit(60),
       );
       const snapshot = await firestore.getDocs(submissionsQuery);
@@ -321,7 +329,7 @@ async function initializeMembers() {
         thumbnail: defaultThumbnail,
         createdAt: firestore.serverTimestamp(),
       });
-      appendSubmissionCard({ title, url, category, description, nickname: activeMember.nickname, thumbnail: defaultThumbnail });
+      appendSubmissionCard({ uid: activeMember.uid, title, url, category, description, nickname: activeMember.nickname, thumbnail: defaultThumbnail });
       submissionForm.reset();
       submissionStatus.textContent = copy.submissionSaved;
     } catch (error) {

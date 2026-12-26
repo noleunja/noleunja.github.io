@@ -15,20 +15,24 @@ function buildCatalogIndex() {
   return cards.map((card) => ({
     card,
     category: card.dataset.category,
-    terms: normalizeSearch(`${card.querySelector('.card').textContent} ${card.dataset.search}`),
+    owner: card.dataset.owner,
+    terms:normalizeSearch(`${card.querySelector('.card').textContent} ${card.dataset.search}`),
   }));
 }
 
 let catalog = buildCatalogIndex();
 
 let category = 'all';
+const mineFilter = document.querySelector('[data-filter="mine"]');
 
 function filterCatalog() {
   const keywords = normalizeSearch(search.value).trim().split(/\s+/);
   let count = 0;
+  if (category === 'mine' && mineFilter.hidden) category = 'all';
 
   for (const entry of catalog) {
-    const matchesCategory = category === 'all' || category === entry.category;
+    const matchesCategory = category === 'all'
+      || (category === 'mine' ? Boolean(entry.owner) && entry.owner === mineFilter.dataset.owner : category === entry.category);
     const matchesSearch = keywords.every((keyword) => entry.terms.includes(keyword));
     entry.card.hidden = !matchesCategory || !matchesSearch;
     if (!entry.card.hidden) count += 1;
