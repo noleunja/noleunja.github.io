@@ -144,13 +144,14 @@ async function initializeMembers() {
       member = { uid: user.uid, email: user.email, nickname: savedNickname };
       renderProfile(member);
       showMessage(isNew ? copy.ready : '');
-      if (isNew && !dialog.open) dialog.showModal();
+      if (isNew) {
+        if (!dialog.open) dialog.showModal();
+        nickname.focus();
+      }
     } catch (error) {
       if (authRevision !== revision) return;
       showMessage(error.code === 'permission-denied' ? copy.invited : copy.unavailable);
-      if (error.code === 'permission-denied') {
-        await authentication.signOut(auth).catch(() => showMessage(copy.unavailable));
-      }
+      await authentication.signOut(auth).catch(() => showMessage(copy.unavailable));
     } finally {
       if (authRevision === revision) accountButton.disabled = false;
     }
