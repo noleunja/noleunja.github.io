@@ -153,5 +153,5 @@ if (features) {
   }
   setInterval(() => {
     if (!paused && !still.matches && !document.hidden) go((current + 1) % slides.length);
-  }, 3000);
+  }, 5000);
 }
