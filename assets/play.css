@@ -137,9 +137,17 @@ button { cursor: pointer; }
 }
 .card-like:hover { background: #f7effc; }
 .card-like[aria-pressed="true"] { color: #8f2463; }
-.like-heart { font-size: 1.25rem; line-height: 1; }
-.like-heart::before { content: "♡"; }
-.card-like[aria-pressed="true"] .like-heart::before { content: "♥"; }
+.like-heart {
+  --heart: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 20.5s-7.3-4.5-9.2-9C1.6 8.4 3.6 5 7 5c2 0 3.5 1.1 5 2.9C13.5 6.1 15 5 17 5c3.4 0 5.4 3.4 4.2 6.5-1.9 4.5-9.2 9-9.2 9z' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/></svg>");
+  width: 1.15rem;
+  height: 1.15rem;
+  background: currentColor;
+  -webkit-mask: var(--heart) center / contain no-repeat;
+  mask: var(--heart) center / contain no-repeat;
+}
+.card-like[aria-pressed="true"] .like-heart {
+  --heart: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 20.5s-7.3-4.5-9.2-9C1.6 8.4 3.6 5 7 5c2 0 3.5 1.1 5 2.9C13.5 6.1 15 5 17 5c3.4 0 5.4 3.4 4.2 6.5-1.9 4.5-9.2 9-9.2 9z' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'/></svg>");
+}
 
 .card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px #301e3a12; }
 .card-body { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 1rem 1.15rem 1.2rem; }
