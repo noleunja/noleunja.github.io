@@ -1,4 +1,3 @@
-.member-open,
 .member-google,
 .member-secondary {
   min-height: 44px;
@@ -10,9 +9,18 @@
   font-size: 0.9rem;
   font-weight: 800;
 }
-.member-open { white-space: nowrap; }
+.member-open {
+  min-height: 44px;
+  padding: 0.45rem 0.35rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.member-open:hover { color: var(--purple); }
 .member-google { width: 100%; color: #231b2a; }
-.member-open:hover,
 .member-google:hover,
 .member-secondary:hover { background: #f4edf8; }
 .member-dialog label { display: block; margin-bottom: 0.25rem; font-weight: 800; }
@@ -54,5 +62,5 @@
 .member-dialog .member-secondary { border: 1px solid var(--line); }
 
 @media (max-width: 420px) {
-  .member-open { padding-inline: 0.45rem; }
+  .member-open { padding-inline: 0.25rem; }
 }
