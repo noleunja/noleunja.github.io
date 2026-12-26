@@ -634,6 +634,12 @@ button { cursor: pointer; }
   .card-action { display: grid; width: 27px; height: 27px; }
 }
 
+@media (max-width: 740px) {
+  .catalog .catalog-header { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .filters { flex-wrap: wrap; gap: .35rem; }
+  .filters button { padding-inline: .65rem; }
+}
+
 @media (max-width: 420px) {
   .top-inner { gap: 0.45rem; }
   .top-actions { gap: 0.45rem; }

@@ -22,7 +22,20 @@ function buildCatalogIndex() {
 
 let catalog = buildCatalogIndex();
 
-let category = 'all';
+function categoryFromUrl() {
+  const value = new URL(location.href).searchParams.get('category');
+  return filters.some(button => button.dataset.filter === value && value !== 'mine') ? value : 'all';
+}
+
+let category = categoryFromUrl();
+function selectCategory(value) {
+  category = value;
+  const url = new URL(location.href);
+  if (value === 'all' || value === 'mine') url.searchParams.delete('category');
+  else url.searchParams.set('category', value);
+  history.replaceState(history.state, '', url);
+  filterCatalog();
+}
 const mineFilter = document.querySelector('[data-filter="mine"]');
 
 function filterCatalog() {
@@ -50,15 +63,13 @@ function filterCatalog() {
 search.addEventListener('input', filterCatalog);
 for (const button of filters) {
   button.addEventListener('click', () => {
-    category = button.dataset.filter;
-    filterCatalog();
+    selectCategory(button.dataset.filter);
   });
 }
 
 document.querySelector('#catalog-reset').addEventListener('click', () => {
-  category = 'all';
   search.value = '';
-  filterCatalog();
+  selectCategory('all');
   search.focus();
 });
 
@@ -105,6 +116,7 @@ function addShareButtons() {
 }
 
 addShareButtons();
+filterCatalog();
 
 document.addEventListener('playcatalog:updated', () => {
   cards = [...document.querySelectorAll('#catalog-results > li')];
