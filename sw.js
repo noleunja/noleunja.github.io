@@ -23,6 +23,7 @@ const PLAY_ASSETS = [
   '/assets/detail.css',
   '/assets/store.js',
   '/assets/play-pwa.js',
+  '/assets/moonlit.jpg',
   '/assets/yolk-arcade.webp',
   '/assets/stamp-book.webp',
   '/assets/chicken-tank.webp',

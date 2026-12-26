@@ -647,3 +647,24 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+/* Moonlit Face Reading */
+.feature-moon { background: #0b1531; }
+.feature-moon .feature-picture { left: 20%; }
+.feature-moon .feature-picture img { object-position: 78% 13%; }
+.feature-moon::before { background: linear-gradient(90deg, #0b1531 20%, transparent 53%); }
+.feature-moon .feature-content { width: 54%; padding-right: 0; }
+.feature-moon .feature-label { color: #ffe2a2; background: #f5ce8117; }
+.feature-moon h2 { color: #fff1cf; letter-spacing: -0.06em; text-wrap: balance; }
+.feature-moon:lang(ko) h2 { font-family: "AppleMyungjo", "Noto Serif CJK KR", Batang, serif; }
+.feature-moon:not(:lang(ko)) h2 { font: 700 clamp(2rem, 4.4vw, 3.8rem)/1.04 Georgia, serif; letter-spacing: -0.035em; }
+.feature-moon .feature-description { color: #ede8de; max-width: 36ch; text-wrap: balance; word-break: keep-all; }
+.feature-moon .feature-action { background: #ffdc8f; color: #101a37; }
+.feature-moon .feature-action:hover { background: #ffeabb; }
+.feature-moon .feature-action:focus-visible { outline-color: #ffdc8f; }
+
+@media (max-width: 600px) {
+  .feature-moon .feature-content { width: 100%; padding-right: 1.25rem; }
+  .feature-moon .feature-picture { left: auto; height: min(60vw, 305px); }
+  .feature-moon .feature-picture::after { background: linear-gradient(#0b1531, transparent); }
+}
