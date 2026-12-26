@@ -1,4 +1,5 @@
 import { firebaseConfig } from './firebase-web-config.js';
+import { randomNickname } from './nicknames.js';
 
 const language = document.documentElement.lang;
 const locales = {
@@ -10,8 +11,6 @@ const locales = {
     invalid: '별명은 줄바꿈 없이 24자까지 입력해 주세요.',
     popup: '로그인 창이 차단됐어요. 팝업을 허용하고 다시 시도해 주세요.',
     unavailable: '계정 서비스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',
-    adjectives: ['용감한', '다정한', '호기심 많은', '느긋한', '명랑한', '부지런한', '엉뚱한', '포근한'],
-    nouns: ['수달', '토끼', '달팽이', '여우', '펭귄', '병아리', '고양이', '고래'],
     categories: { game: '게임', app: '앱', service: '서비스' },
     creatorPrefix: '제작 · ',
     submissionSaved: '링크를 등록했어요.',
@@ -28,8 +27,6 @@ const locales = {
     invalid: 'Enter up to 24 characters on one line.',
     popup: 'The sign-in window was blocked. Allow pop-ups and try again.',
     unavailable: 'Could not connect to the account service. Try again in a moment.',
-    adjectives: ['Brave', 'Kind', 'Curious', 'Calm', 'Sunny', 'Swift', 'Playful', 'Cozy'],
-    nouns: ['Otter', 'Rabbit', 'Snail', 'Fox', 'Penguin', 'Chick', 'Cat', 'Whale'],
     categories: { game: 'Game', app: 'App', service: 'Service' },
     creatorPrefix: 'Creator · ',
     submissionSaved: 'Link registered.',
@@ -46,8 +43,6 @@ const locales = {
     invalid: 'Escribe hasta 24 caracteres en una sola línea.',
     popup: 'Se bloqueó la ventana de inicio de sesión. Permite ventanas emergentes e inténtalo de nuevo.',
     unavailable: 'No se pudo conectar con el servicio de cuentas. Inténtalo de nuevo en unos minutos.',
-    adjectives: ['Valiente', 'Amable', 'Curioso', 'Tranquilo', 'Alegre', 'Veloz', 'Juguetón', 'Soñador'],
-    nouns: ['Castor', 'Conejo', 'Caracol', 'Zorro', 'Pingüino', 'Pollito', 'Gato', 'Delfín'],
     categories: { game: 'Juego', app: 'App', service: 'Servicio' },
     creatorPrefix: 'Autoría · ',
     submissionSaved: 'Enlace registrado.',
@@ -69,8 +64,7 @@ if (accountButton && requiredConfig.every((key) => typeof firebaseConfig?.[key] 
 }
 
 function generateNickname() {
-  const choose = (values) => values[Math.floor(Math.random() * values.length)];
-  return [choose(copy.adjectives), choose(copy.nouns)].join(' ');
+  return randomNickname(language);
 }
 
 function buildSubmissionCard(data, id) {

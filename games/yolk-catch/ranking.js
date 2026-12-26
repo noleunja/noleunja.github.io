@@ -1,0 +1,96 @@
+import { firebaseConfig } from '/assets/firebase-web-config.js';
+import { randomNickname } from '/assets/nicknames.js';
+
+const form = document.querySelector('#ranking-form');
+const nameInput = document.querySelector('#ranking-name');
+const list = document.querySelector('#ranking-list');
+const status = document.querySelector('#ranking-status');
+const start = document.querySelector('#start');
+const fallbackName = randomNickname('ko');
+let memberNickname = '';
+let pendingScore = 0;
+let myEntryId = '';
+
+const [core, authentication, firestore] = await Promise.all([
+  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
+  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js'),
+  import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'),
+]);
+
+// The members app (same name as members.js) only supplies the Play nickname; scores are posted
+// from a separate anonymous sign-in so playing never touches the member session.
+const membersApp = core.initializeApp(firebaseConfig, 'noleunja-play-members');
+const scoresApp = core.initializeApp(firebaseConfig, 'noleunja-play-scores');
+const scoresAuth = authentication.getAuth(scoresApp);
+const db = firestore.getFirestore(scoresApp);
+const entries = firestore.collection(db, 'playScores', 'yolk-catch', 'entries');
+
+authentication.onAuthStateChanged(authentication.getAuth(membersApp), async (user) => {
+  memberNickname = '';
+  if (user) {
+    try {
+      const member = await firestore.getDoc(firestore.doc(firestore.getFirestore(membersApp), 'playMembers', user.uid));
+      memberNickname = member.get('nickname') ?? '';
+    } catch {
+      // Without the nickname the random name is used.
+    }
+  }
+  nameInput.placeholder = memberNickname || fallbackName;
+});
+nameInput.placeholder = fallbackName;
+
+async function loadRanking() {
+  try {
+    const snapshot = await firestore.getDocs(firestore.query(entries, firestore.orderBy('score', 'desc'), firestore.limit(10)));
+    list.replaceChildren(...snapshot.docs.map((entry) => {
+      const item = document.createElement('li');
+      const name = document.createElement('span');
+      const score = document.createElement('span');
+      name.className = 'rank-name';
+      name.textContent = entry.get('name');
+      score.className = 'rank-score';
+      score.textContent = `${entry.get('score')}점`;
+      item.classList.toggle('mine', entry.id === myEntryId);
+      item.append(name, score);
+      return item;
+    }));
+    status.textContent = snapshot.empty ? '아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!' : '';
+  } catch {
+    status.textContent = '순위를 불러오지 못했어요.';
+  }
+}
+
+document.addEventListener('yolkcatch:end', (event) => {
+  pendingScore = event.detail.score;
+  form.hidden = pendingScore < 1;
+  if (!form.hidden) nameInput.focus({ preventScroll: true });
+});
+start.addEventListener('click', () => { form.hidden = true; });
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const name = nameInput.value.trim().normalize('NFC') || memberNickname || fallbackName;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    await scoresAuth.authStateReady();
+    if (!scoresAuth.currentUser) await authentication.signInAnonymously(scoresAuth);
+    const entry = firestore.doc(entries);
+    const batch = firestore.writeBatch(db);
+    batch.set(entry, { name, score: pendingScore, createdAt: firestore.serverTimestamp() });
+    batch.set(firestore.doc(db, 'playScorePlayers', scoresAuth.currentUser.uid), { lastScoreAt: firestore.serverTimestamp() });
+    await batch.commit();
+    myEntryId = entry.id;
+    form.hidden = true;
+    start.focus({ preventScroll: true });
+    await loadRanking();
+  } catch {
+    status.textContent = /노른자|noleunja/u.test(name.toLowerCase().replace(/\s/gu, ''))
+      ? '‘노른자’가 들어간 이름은 쓸 수 없어요.'
+      : '순위를 등록하지 못했어요. 잠시 후 다시 시도해 주세요.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
+loadRanking();
