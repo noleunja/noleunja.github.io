@@ -115,7 +115,6 @@ button { cursor: pointer; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.05rem; padding: 0; margin: 1rem 0 0; list-style: none; }
 .card { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 19px; background: white; transition: box-shadow 150ms, transform 150ms; }
 .cards > li { position: relative; }
-.like-scope { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.8rem; }
 .has-card-like .card-body { padding-block-end: 3rem; }
 .card-like {
   position: absolute;

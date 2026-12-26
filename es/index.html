@@ -138,13 +138,13 @@
   </script>
   <link rel="icon" href="/assets/play-icon.png">
   <link rel="stylesheet" href="/assets/play.css?v=like-heart">
-  <script src="/assets/store.js?v=my-projects" defer></script>
+  <script src="/assets/store.js?v=firebase-likes" defer></script>
   <title>Noleunja Play | Juegos de navegador, apps Android y servicios web</title>
   <link rel="manifest" href="/es/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js?v=language-menu" defer></script>
   <link rel="stylesheet" href="/assets/members.css?v=dialog-close">
-  <script type="module" src="/assets/members.js?v=dialog-close"></script>
+  <script type="module" src="/assets/members.js?v=firebase-likes"></script>
 </head>
 <body>
   <a class="skip" href="#main">Ir al contenido</a>
@@ -256,7 +256,6 @@
         </label>
       </div>
 
-      <p class="like-scope" id="like-scope" hidden>Los «Me gusta» se guardan en este navegador.</p>
       <p class="sr-only" id="catalog-status" role="status" data-one="{count} resultado" data-many="{count} resultados"></p>
       <ul class="cards" id="catalog-results">
         <li data-category="game" data-search="yolk catch 노른자캐치 미니게임 순발력 아케이드">
@@ -275,7 +274,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="yolk-catch" aria-label="Me gusta · Atrapa las yemas" aria-pressed="false" aria-describedby="like-scope like-yolk-catch" hidden>
+          <button class="card-like" type="button" data-like-key="yolk-catch" aria-label="Me gusta · Atrapa las yemas" aria-pressed="false" aria-describedby="like-yolk-catch" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-yolk-catch" class="like-count">0</span>
           </button>
@@ -298,7 +297,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="mushroom-frontline" aria-label="Me gusta · Frente de hongos" aria-pressed="false" aria-describedby="like-scope like-mushroom-frontline" hidden>
+          <button class="card-like" type="button" data-like-key="mushroom-frontline" aria-label="Me gusta · Frente de hongos" aria-pressed="false" aria-describedby="like-mushroom-frontline" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-mushroom-frontline" class="like-count">0</span>
           </button>
@@ -321,7 +320,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="chaos-race" aria-label="Me gusta · Carrera caótica" aria-pressed="false" aria-describedby="like-scope like-chaos-race" hidden>
+          <button class="card-like" type="button" data-like-key="chaos-race" aria-label="Me gusta · Carrera caótica" aria-pressed="false" aria-describedby="like-chaos-race" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-chaos-race" class="like-count">0</span>
           </button>
@@ -344,7 +343,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="kitchen-battle" aria-label="Me gusta · Artillería de cocina" aria-pressed="false" aria-describedby="like-scope like-kitchen-battle" hidden>
+          <button class="card-like" type="button" data-like-key="kitchen-battle" aria-label="Me gusta · Artillería de cocina" aria-pressed="false" aria-describedby="like-kitchen-battle" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-kitchen-battle" class="like-count">0</span>
           </button>
@@ -368,7 +367,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="payday-mayhem" aria-label="Me gusta · Caos del día de pago" aria-pressed="false" aria-describedby="like-scope like-payday-mayhem" hidden>
+          <button class="card-like" type="button" data-like-key="payday-mayhem" aria-label="Me gusta · Caos del día de pago" aria-pressed="false" aria-describedby="like-payday-mayhem" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-payday-mayhem" class="like-count">0</span>
           </button>
@@ -386,7 +385,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="chicken-tank" aria-label="Me gusta · Duelo de gallinas" aria-pressed="false" aria-describedby="like-scope like-chicken-tank" hidden>
+          <button class="card-like" type="button" data-like-key="chicken-tank" aria-label="Me gusta · Duelo de gallinas" aria-pressed="false" aria-describedby="like-chicken-tank" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-chicken-tank" class="like-count">0</span>
           </button>
@@ -407,7 +406,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="calculator" aria-label="Me gusta · Calculadora" aria-pressed="false" aria-describedby="like-scope like-calculator" hidden>
+          <button class="card-like" type="button" data-like-key="calculator" aria-label="Me gusta · Calculadora" aria-pressed="false" aria-describedby="like-calculator" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-calculator" class="like-count">0</span>
           </button>
@@ -427,7 +426,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="moon" aria-label="Me gusta · Lectura del rostro a la luz de la luna" aria-pressed="false" aria-describedby="like-scope like-moon" hidden>
+          <button class="card-like" type="button" data-like-key="moon" aria-label="Me gusta · Lectura del rostro a la luz de la luna" aria-pressed="false" aria-describedby="like-moon" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-moon" class="like-count">0</span>
           </button>
@@ -449,7 +448,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="invest" aria-label="Me gusta · Noleunja Invest" aria-pressed="false" aria-describedby="like-scope like-invest" hidden>
+          <button class="card-like" type="button" data-like-key="invest" aria-label="Me gusta · Noleunja Invest" aria-pressed="false" aria-describedby="like-invest" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-invest" class="like-count">0</span>
           </button>
@@ -472,7 +471,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="radio" aria-label="Me gusta · Radio rápida" aria-pressed="false" aria-describedby="like-scope like-radio" hidden>
+          <button class="card-like" type="button" data-like-key="radio" aria-label="Me gusta · Radio rápida" aria-pressed="false" aria-describedby="like-radio" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-radio" class="like-count">0</span>
           </button>
@@ -495,7 +494,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="hoho.civil.defense.shelter" aria-label="Me gusta · Buscador de refugios de defensa civil" aria-pressed="false" aria-describedby="like-scope like-hoho.civil.defense.shelter" hidden>
+          <button class="card-like" type="button" data-like-key="hoho.civil.defense.shelter" aria-label="Me gusta · Buscador de refugios de defensa civil" aria-pressed="false" aria-describedby="like-hoho.civil.defense.shelter" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-hoho.civil.defense.shelter" class="like-count">0</span>
           </button>
@@ -513,7 +512,7 @@
               <span class="card-action" aria-hidden="true"><span class="chevron"></span></span>
             </div>
           </a>
-          <button class="card-like" type="button" data-like-key="hoho.stamp.book" aria-label="Me gusta · Catálogo de sellos coreanos" aria-pressed="false" aria-describedby="like-scope like-hoho.stamp.book" hidden>
+          <button class="card-like" type="button" data-like-key="hoho.stamp.book" aria-label="Me gusta · Catálogo de sellos coreanos" aria-pressed="false" aria-describedby="like-hoho.stamp.book" hidden>
             <span class="like-heart" aria-hidden="true"></span>
             <span id="like-hoho.stamp.book" class="like-count">0</span>
           </button>

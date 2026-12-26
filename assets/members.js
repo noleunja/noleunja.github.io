@@ -176,6 +176,7 @@ async function initializeMembers() {
     nickname.value = profile?.nickname ?? '';
     accountButton.textContent = profile ? accountButton.dataset.profileLabel : signinLabel;
     if (!profile) {
+      for (const button of document.querySelectorAll('.card-like[data-like-key]')) button.setAttribute('aria-pressed', 'false');
       if (submissionDialog.open) submissionDialog.close();
       submissionForm.reset();
       submissionStatus.textContent = '';
@@ -211,6 +212,69 @@ async function initializeMembers() {
   }
 
   renderSubmissions();
+
+  const number = new Intl.NumberFormat(language);
+  const likeButtons = [...document.querySelectorAll('.card-like[data-like-key]')];
+  const likeCounts = new Map();
+  const likes = firestore.collection(db, 'playLikes');
+
+  function renderLike(button, liked = button.getAttribute('aria-pressed') === 'true') {
+    button.setAttribute('aria-pressed', String(liked));
+    button.querySelector('.like-count').textContent = number.format(likeCounts.get(button.dataset.likeKey) ?? 0);
+  }
+
+  async function loadLikeCounts() {
+    await Promise.all(likeButtons.map(async (button) => {
+      const key = button.dataset.likeKey;
+      try {
+        const snapshot = await firestore.getCountFromServer(firestore.query(likes, firestore.where('item', '==', key)));
+        likeCounts.set(key, snapshot.data().count);
+      } catch {
+        // The button still works; the count just starts from zero.
+      }
+      renderLike(button);
+    }));
+  }
+
+  async function loadMyLikes(uid, revision) {
+    try {
+      const snapshot = await firestore.getDocs(firestore.query(likes, firestore.where('uid', '==', uid)));
+      if (authRevision !== revision) return;
+      const mine = new Set(snapshot.docs.map((docSnap) => docSnap.data().item));
+      for (const button of likeButtons) renderLike(button, mine.has(button.dataset.likeKey));
+    } catch {
+      // Unknown state stays unpressed; the next click reconciles with the server.
+    }
+  }
+
+  for (const button of likeButtons) {
+    button.addEventListener('click', async () => {
+      if (!member) {
+        if (!dialog.open) dialog.showModal();
+        return;
+      }
+      const activeMember = member;
+      const key = button.dataset.likeKey;
+      const liked = button.getAttribute('aria-pressed') !== 'true';
+      const previousCount = likeCounts.get(key) ?? 0;
+      likeCounts.set(key, Math.max(0, previousCount + (liked ? 1 : -1)));
+      renderLike(button, liked);
+      button.disabled = true;
+      try {
+        const record = firestore.doc(likes, `${key}__${activeMember.uid}`);
+        if (liked) await firestore.setDoc(record, { item: key, uid: activeMember.uid, createdAt: firestore.serverTimestamp() });
+        else await firestore.deleteDoc(record);
+      } catch {
+        likeCounts.set(key, previousCount);
+        renderLike(button, !liked);
+      } finally {
+        button.disabled = false;
+      }
+    });
+    button.closest('li')?.classList.add('has-card-like');
+    button.hidden = false;
+  }
+  loadLikeCounts();
 
   function memberRecord(uid) {
     return firestore.doc(db, 'playMembers', uid);
@@ -269,6 +333,7 @@ async function initializeMembers() {
       if (authRevision !== revision) return;
       member = { uid: user.uid, email: user.email, nickname: savedNickname };
       renderProfile(member);
+      loadMyLikes(user.uid, revision);
       showMessage(isNew ? copy.ready : '');
       if (isNew) {
         if (!dialog.open) dialog.showModal();
