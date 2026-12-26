@@ -58,7 +58,7 @@
   }
   </script>
   <link rel="icon" href="/assets/play-icon.png">
-  <link rel="stylesheet" href="/assets/play.css?v=catalog-languages">
+  <link rel="stylesheet" href="/assets/play.css?v=language-menu">
   <link rel="stylesheet" href="/assets/detail.css">
   <title>Noleunja Invest · Noleunja Play</title>
   <link rel="manifest" href="/en/play.webmanifest">
@@ -73,11 +73,14 @@
         <span class="brand-icon" aria-hidden="true"><span></span></span>
         <span>Noleunja<span class="brand-play"> Play</span></span>
       </a>
-      <nav class="language-switch" aria-label="Language">
-        <a href="/details/invest/" lang="ko" hreflang="ko" aria-label="한국어">KO</a>
-        <a href="/en/details/invest/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a>
-        <a href="/es/details/invest/" lang="es" hreflang="es" aria-label="Español">ES</a>
-      </nav>
+      <details class="language-switch">
+        <summary aria-label="Language: English">EN</summary>
+        <nav aria-label="Language">
+          <a href="/details/invest/" lang="ko" hreflang="ko">한국어</a>
+          <a href="/en/details/invest/" lang="en" hreflang="en" aria-current="page">English</a>
+          <a href="/es/details/invest/" lang="es" hreflang="es">Español</a>
+        </nav>
+      </details>
     </div>
   </header>
 

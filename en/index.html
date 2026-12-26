@@ -137,14 +137,14 @@
   }
   </script>
   <link rel="icon" href="/assets/play-icon.png">
-  <link rel="stylesheet" href="/assets/play.css?v=link-submissions">
+  <link rel="stylesheet" href="/assets/play.css?v=language-menu">
   <script src="/assets/store.js?v=my-projects" defer></script>
   <title>Noleunja Play | Browser Games, Android Apps and Web Tools</title>
   <link rel="manifest" href="/en/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js" defer></script>
-  <link rel="stylesheet" href="/assets/members.css?v=link-submissions">
-  <script type="module" src="/assets/members.js?v=my-projects"></script>
+  <link rel="stylesheet" href="/assets/members.css?v=language-menu">
+  <script type="module" src="/assets/members.js?v=language-menu"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -157,12 +157,16 @@
       <div class="top-actions" role="group" aria-label="Site menu">
         <a class="nav-link" href="#catalog">Browse</a>
         <button class="install-play" id="install-play" type="button" hidden>Install</button>
+        <button class="member-open" id="submission-open" type="button" aria-haspopup="dialog" aria-controls="submission-dialog" hidden>Register</button>
         <button class="member-open" id="member-open" type="button" aria-haspopup="dialog" aria-controls="member-dialog" data-profile-label="Profile" hidden>Sign in</button>
-        <nav class="language-switch" aria-label="Language">
-          <a href="/" lang="ko" hreflang="ko" aria-label="한국어">KO</a>
-          <a href="/en/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a>
-          <a href="/es/" lang="es" hreflang="es" aria-label="Español">ES</a>
-        </nav>
+        <details class="language-switch">
+          <summary aria-label="Language: English">EN</summary>
+          <nav aria-label="Language">
+            <a href="/" lang="ko" hreflang="ko">한국어</a>
+            <a href="/en/" lang="en" hreflang="en" aria-current="page">English</a>
+            <a href="/es/" lang="es" hreflang="es">Español</a>
+          </nav>
+        </details>
       </div>
     </div>
   </header>
@@ -190,8 +194,14 @@
         <button class="member-secondary" id="member-signout" type="button">Sign out</button>
       </div>
     </form>
-    <form id="submission-form" hidden>
-      <h3>Register a link</h3>
+    <p id="member-status" role="status" aria-live="polite"></p>
+    <form method="dialog">
+      <button class="member-secondary" type="submit">Close</button>
+    </form>
+  </dialog>
+  <dialog class="install-help member-dialog" id="submission-dialog" aria-labelledby="submission-heading">
+    <h2 id="submission-heading">Register a link</h2>
+    <form id="submission-form">
       <label for="submission-title">Name</label>
       <input id="submission-title" type="text" name="title" maxlength="40" autocomplete="off" required>
       <label for="submission-url">Link</label>
@@ -209,7 +219,6 @@
       </div>
     </form>
     <p id="submission-status" role="status" aria-live="polite"></p>
-    <p id="member-status" role="status" aria-live="polite"></p>
     <form method="dialog">
       <button class="member-secondary" type="submit">Close</button>
     </form>

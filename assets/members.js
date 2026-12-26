@@ -150,6 +150,8 @@ async function initializeMembers() {
   const save = form.querySelector('button[type="submit"]');
   const logout = document.querySelector('#member-signout');
   const status = document.querySelector('#member-status');
+  const submissionOpen = document.querySelector('#submission-open');
+  const submissionDialog = document.querySelector('#submission-dialog');
   const submissionForm = document.querySelector('#submission-form');
   const submissionTitle = document.querySelector('#submission-title');
   const submissionUrl = document.querySelector('#submission-url');
@@ -169,11 +171,12 @@ async function initializeMembers() {
   function renderProfile(profile) {
     signin.hidden = Boolean(profile);
     form.hidden = !profile;
-    submissionForm.hidden = !profile;
+    submissionOpen.hidden = !profile;
     email.textContent = profile?.email ?? '';
     nickname.value = profile?.nickname ?? '';
     accountButton.textContent = profile ? accountButton.dataset.profileLabel : signinLabel;
     if (!profile) {
+      if (submissionDialog.open) submissionDialog.close();
       submissionForm.reset();
       submissionStatus.textContent = '';
     }
@@ -230,6 +233,12 @@ async function initializeMembers() {
 
   accountButton.addEventListener('click', () => {
     if (!dialog.open) dialog.showModal();
+  });
+
+  submissionOpen.addEventListener('click', () => {
+    if (!member || submissionDialog.open) return;
+    submissionStatus.textContent = '';
+    submissionDialog.showModal();
   });
 
   google.addEventListener('click', async () => {

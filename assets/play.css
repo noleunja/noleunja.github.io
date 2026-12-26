@@ -40,10 +40,16 @@ button { cursor: pointer; }
 .brand-icon > span { display: grid; width: 24px; height: 24px; place-items: center; background: #fffaf0; border-radius: 51% 48% 48% 53%; transform: rotate(-9deg); }
 .brand-icon > span::after { content: ""; margin-left: 2px; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid #582d89; transform: rotate(9deg); }
 .nav-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.95rem; font-weight: 700; color: var(--muted); }
-.language-switch { display: flex; align-items: center; gap: 0.15rem; }
-.language-switch a { display: grid; min-width: 2rem; min-height: 44px; place-items: center; border-radius: 8px; color: var(--muted); font-size: 0.8rem; font-weight: 800; }
-.language-switch a:hover { color: var(--purple); text-decoration: underline; }
-.language-switch [aria-current="page"] { background: #f0e8fa; color: var(--purple); }
+.language-switch { position: relative; }
+.language-switch summary { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding-inline: 0.6rem; border-radius: 8px; color: var(--muted); font-size: 0.8rem; font-weight: 800; list-style: none; cursor: pointer; }
+.language-switch summary::-webkit-details-marker { display: none; }
+.language-switch summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
+.language-switch[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.language-switch summary:hover, .language-switch[open] summary { background: #f0e8fa; color: var(--purple); }
+.language-switch nav { position: absolute; inset-inline-end: 0; top: calc(100% + 4px); z-index: 20; display: grid; min-width: 9rem; padding: 0.3rem; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 10px 30px #2e243020; }
+.language-switch nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 0.75rem; border-radius: 8px; color: var(--ink); font-size: 0.9rem; font-weight: 700; }
+.language-switch nav a:hover { background: #f4edf8; color: var(--purple); }
+.language-switch nav [aria-current="page"] { background: #f0e8fa; color: var(--purple); }
 .nav-link:hover { color: var(--purple); }
 
 .top-actions { display: flex; align-items: center; gap: 0.65rem; }

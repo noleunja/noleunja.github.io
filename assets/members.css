@@ -25,8 +25,7 @@
   border-radius: 10px;
   color: var(--ink);
   background: white;
-}
-.member-dialog h3 { margin: 1.25rem 0 0.75rem; }
+}.member-dialog :is(input, select) + label { margin-top: 0.9rem; }
 .member-dialog small { display: block; margin-top: 0.4rem; color: var(--muted); }
 .member-email { overflow-wrap: anywhere; }
 .member-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
