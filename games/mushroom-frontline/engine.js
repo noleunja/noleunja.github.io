@@ -1,16 +1,16 @@
 export const FIELD_WIDTH = 1000;
 export const BASE_X = [75, 925];
 export const ALLY_HP = 950;
-export const BLAST_CHARGE = 24;
-export const FARM_COSTS = [120, 200, 320];
-export const INCOME = [25, 36, 50, 66];
+export const BLAST_CHARGE = 20;
+export const FARM_COSTS = [100, 180, 280];
+export const INCOME = [30, 40, 53, 68];
 
 export const MERCENARIES = [
-  { name: '돌격버섯', role: '근접 · 속도', cost: 60, wait: 2.6, hp: 99, damage: 27, rate: 0.78, speed: 71, range: 26, size: 1, glow: '#784155' },
-  { name: '방패버섯', role: '전열 · 방어', cost: 100, wait: 5.1, hp: 300, damage: 17, rate: 1, speed: 36, range: 31, size: 1.24, glow: '#4f6763' },
-  { name: '침버섯', role: '원거리', cost: 140, wait: 4.2, hp: 74, damage: 39, rate: 1.08, speed: 49, range: 116, size: .93, glow: '#526a4f' },
-  { name: '포탄버섯', role: '범위 공격', cost: 220, wait: 7.5, hp: 140, damage: 78, rate: 1.68, speed: 33, range: 91, size: 1.22, splash: 58, glow: '#79583d' },
-  { name: '치료버섯', role: '아군 회복', cost: 175, wait: 7, hp: 105, damage: 17, rate: 1.15, speed: 41, range: 76, size: 1.04, heal: 37, glow: '#61507f' }
+  { name: '돌격버섯', role: '근접 · 속도', cost: 55, wait: 2.6, hp: 99, damage: 27, rate: 0.78, speed: 71, range: 26, size: 1, glow: '#784155' },
+  { name: '방패버섯', role: '전열 · 방어', cost: 90, wait: 4.6, hp: 340, damage: 17, rate: 1, speed: 39, range: 31, size: 1.24, glow: '#4f6763' },
+  { name: '침버섯', role: '원거리', cost: 125, wait: 4.2, hp: 74, damage: 39, rate: 1.08, speed: 49, range: 116, size: .93, glow: '#526a4f' },
+  { name: '포탄버섯', role: '범위 공격', cost: 185, wait: 7, hp: 140, damage: 78, rate: 1.68, speed: 33, range: 91, size: 1.22, splash: 58, glow: '#79583d' },
+  { name: '치료버섯', role: '아군 회복', cost: 150, wait: 6.5, hp: 120, damage: 17, rate: 1.15, speed: 41, range: 76, size: 1.04, heal: 42, glow: '#61507f' }
 ];
 
 const ENEMIES = [
@@ -22,46 +22,46 @@ const ENEMIES = [
 
 export const STAGES = [
   {
-    name: '노을숲 입구', short: '노을숲', detail: '등불이 꺼지기 전에', hp: 1400, factor: 1,
+    name: '노을숲 입구', short: '노을숲', detail: '등불이 꺼지기 전에', hp: 1150, factor: .86, spawnSpacing: 2.55,
     waves: [
-      { at: 2, units: [0, 0, 1, 0, 2, 0, 1] },
-      { at: 18, units: [1, 0, 2, 0, 1, 0, 2, 0, 1] },
-      { at: 38, units: [3, 0, 1, 2, 0, 1, 0, 2, 1, 0] }
+      { at: 5, units: [0, 0, 1, 0, 2, 0] },
+      { at: 24, units: [1, 0, 2, 0, 1, 0, 2] },
+      { at: 40, units: [3, 0, 1, 2, 0, 1, 0, 2] }
+    ],
+    reinforcements: 9
+  },
+  {
+    name: '안개버섯 습지', short: '습지', detail: '안개 속 매복', hp: 1750, factor: 1, spawnSpacing: 2.2,
+    waves: [
+      { at: 3, units: [0, 2, 0, 1, 0, 2, 1, 0] },
+      { at: 23, units: [1, 2, 0, 2, 0, 1, 2, 0, 1] },
+      { at: 45, units: [3, 2, 1, 2, 0, 1, 2, 0, 2, 1] }
+    ],
+    reinforcements: 7.5
+  },
+  {
+    name: '검은뿌리 성역', short: '성역', detail: '그림자의 근원', hp: 2300, factor: 1.16, spawnSpacing: 2.12,
+    waves: [
+      { at: 2, units: [1, 0, 2, 0, 0, 2, 1, 0, 2] },
+      { at: 24, units: [1, 0, 2, 1, 2, 0, 1, 0, 2, 0, 1] },
+      { at: 46, units: [3, 1, 2, 0, 0, 1, 2, 0, 1, 2, 1, 0] }
     ],
     reinforcements: 6
-  },
-  {
-    name: '안개버섯 습지', short: '습지', detail: '안개 속 매복', hp: 2050, factor: 1.22,
-    waves: [
-      { at: 1.5, units: [0, 2, 0, 1, 0, 2, 1, 0, 2] },
-      { at: 16, units: [1, 1, 2, 0, 2, 0, 1, 2, 0, 0, 1] },
-      { at: 34, units: [3, 2, 1, 2, 0, 1, 2, 0, 2, 1, 0] }
-    ],
-    reinforcements: 4.7
-  },
-  {
-    name: '검은뿌리 성역', short: '성역', detail: '그림자의 근원', hp: 2900, factor: 1.27,
-    waves: [
-      { at: 1, units: [1, 0, 2, 0, 0, 2, 1, 0, 2, 1] },
-      { at: 17, units: [1, 0, 2, 1, 3, 0, 1, 0, 2, 0, 1] },
-      { at: 40, units: [3, 1, 2, 0, 0, 1, 2, 0, 1, 2, 1, 0, 2] }
-    ],
-    reinforcements: 4.6
   }
 ];
 
 export function createBattle(stageIndex = 0) {
   const stage = STAGES[stageIndex];
   const schedule = stage.waves.flatMap((wave, index) => wave.units.map((type, order) => ({
-    type, at: wave.at + order * (1.8 - stageIndex * .25), wave: index + 1
+    type, at: wave.at + order * stage.spawnSpacing, wave: index + 1
   }))).sort((a, b) => a.at - b.at);
 
   return {
     phase: 'ready', stageIndex, stage, schedule, nextSpawn: 0, wave: 0, time: 0,
     reinforcementsAt: schedule.at(-1).at + stage.reinforcements, reserve: 0,
     hp: [ALLY_HP, stage.hp], units: [], nextId: 1, effects: [],
-    energy: 220, farm: 0, cooldowns: MERCENARIES.map(() => 0),
-    blastAt: 19
+    energy: 300, farm: 0, cooldowns: MERCENARIES.map(() => 0),
+    blastAt: 12
   };
 }
 
@@ -206,7 +206,7 @@ export function step(battle, dt) {
     addUnit(battle, 1, entry.type);
   }
   if (battle.time >= battle.reinforcementsAt) {
-    const reserves = [0, 2, 1, 0, 2, 3];
+    const reserves = [0, 2, 1];
     addUnit(battle, 1, reserves[battle.reserve++ % reserves.length]);
     battle.reinforcementsAt += battle.stage.reinforcements;
   }
