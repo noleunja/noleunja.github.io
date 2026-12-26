@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181322">
+  <title>버섯전선 · 노른자 플레이</title>
+  <meta name="description" content="버섯 용병을 소환해 숲의 마지막 등불을 지키는 한 줄 전선 디펜스 게임.">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><canvas id="logo" width="44" height="44" aria-hidden="true"></canvas><strong>버섯전선</strong></div>
+    <div class="top-actions">
+      <a class="store-link" href="../../#catalog">노른자 플레이</a>
+      <button id="help" class="icon-button" type="button" aria-label="게임 방법" title="게임 방법">?</button>
+      <button id="sound" class="icon-button" type="button" aria-label="효과음 켜기" aria-pressed="false" title="효과음">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="sound-off" d="m16 9 5 6m0-6-5 6"/><path class="sound-on" d="M15 9a4 4 0 0 1 0 6m2.7-8.5a7.8 7.8 0 0 1 0 11"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="stage-heading" aria-label="전장 선택">
+      <div><div class="eyebrow" id="chapter"></div><h1 id="stage-title"></h1></div>
+      <div class="stage-nav" id="stage-nav" aria-label="스테이지"></div>
+    </section>
+    <section class="battle" id="battle" data-stage="0" aria-label="전투 화면">
+      <div class="landscape" aria-hidden="true"></div>
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="battle-hud">
+        <div class="base ally">
+          <div class="base-label"><span class="base-icon">◆</span> 등불 요새</div>
+          <div class="health" id="ally-health" role="meter" aria-label="등불 요새 체력"><i></i></div>
+          <div class="health-number" id="ally-hp"></div>
+        </div>
+        <div class="wave-hud">
+          <div id="clock">00:00</div>
+          <div class="wave-label" id="wave">대기 중</div>
+        </div>
+        <div class="base enemy">
+          <div class="base-label">그림자 성채 <span class="base-icon">◆</span></div>
+          <div class="health" id="enemy-health" role="meter" aria-label="그림자 성채 체력"><i></i></div>
+          <div class="health-number" id="enemy-hp"></div>
+        </div>
+      </div>
+      <div class="scene-message" id="scene-message">
+        <div class="scene-ornament" aria-hidden="true">✦</div>
+        <h2 id="scene-title">숲의 마지막 등불</h2>
+        <p id="scene-description">버섯 용병을 소환해 그림자 성채를 무너뜨려!</p>
+        <button class="start-button" type="button" id="start">전투 시작 <span aria-hidden="true">▶</span></button>
+      </div>
+      <p class="notice" id="notice" aria-live="polite"></p>
+    </section>
+    <div class="battle-strip">
+      <div class="strip-status"><span class="status-dot" aria-hidden="true"></span><span id="strip-state">출전 대기</span><span class="strip-divider"></span><span id="stage-detail"></span></div>
+      <div class="battle-actions">
+        <button type="button" class="subtle-button" id="pause" disabled aria-keyshortcuts="P"><span aria-hidden="true">Ⅱ</span> <span id="pause-label">일시정지</span></button>
+        <button type="button" class="subtle-button" id="restart"><span aria-hidden="true">↻</span> 재시작</button>
+      </div>
+    </div>
+    <section class="command" aria-label="부대 조작">
+      <div class="command-head">
+        <div class="roster-heading"><h2>용병 소환</h2><span class="keyboard-hint">키보드 1–5</span></div>
+        <div class="resource" aria-label="현재 포자"><span class="spore" aria-hidden="true"></span><strong id="energy"></strong><span class="resource-unit">포자</span><span id="income"></span></div>
+      </div>
+      <div class="command-grid">
+        <div id="roster" class="roster"></div>
+        <div class="support">
+          <button type="button" id="upgrade" class="support-button">
+            <span class="support-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11m0 5c0-4-2-7-7-8-1 4 2 8 7 8Zm0-3c0-4 2-7 7-8 1 4-2 8-7 8Z"/></svg></span>
+            <span class="support-info"><strong>포자 농장</strong><small id="farm-level">생성량 증가</small></span><span class="support-value" id="upgrade-cost"></span>
+          </button>
+          <button type="button" id="blast" class="support-button blast" aria-keyshortcuts="Space">
+            <span class="support-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 9-13h-6l1-7Z"/></svg></span>
+            <span class="support-info"><strong>등불 충격파</strong><small>모든 적에 피해</small></span><span class="support-value" id="blast-status"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <div class="dialog-content">
+    <div class="eyebrow">전투 안내</div><h2 id="help-title">등불을 지키는 법</h2>
+    <ol>
+      <li>시간이 지나면 <strong>포자</strong>가 모여. 용병 카드나 숫자 키 <kbd>1</kbd>–<kbd>5</kbd>로 소환해.</li>
+      <li>방패버섯으로 앞을 막고 침버섯과 포탄버섯으로 뒤에서 공격해. 치료버섯은 가까운 아군을 회복시켜.</li>
+      <li>포자 농장을 올리면 포자가 더 빨리 모여. 적이 쌓이면 등불 충격파 <kbd>Space</kbd>를 써 봐.</li>
+      <li>오른쪽 성채의 체력을 0으로 만들면 다음 전장이 열려. <kbd>P</kbd>로 전투를 멈출 수 있어.</li>
+    </ol>
+    <form method="dialog"><button class="start-button">확인</button></form>
+  </div>
+</dialog>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
