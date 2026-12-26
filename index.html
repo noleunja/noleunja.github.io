@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://play.noleunja.com/assets/yolk-arcade.webp">
   <link rel="canonical" href="https://play.noleunja.com/">
   <link rel="icon" href="./assets/play-icon.png">
-  <link rel="stylesheet" href="./assets/play.css?v=card-badge">
+  <link rel="stylesheet" href="./assets/play.css?v=catalog-controls">
   <script src="./assets/store.js" defer></script>
   <title>노른자 플레이</title>
 </head>
@@ -48,16 +48,16 @@
 
     <section class="catalog" id="catalog" aria-label="둘러보기">
       <div class="catalog-header">
+        <div class="filters" role="group" aria-label="카테고리" hidden>
+          <button type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button type="button" data-filter="game" aria-pressed="false">게임</button>
+          <button type="button" data-filter="app" aria-pressed="false">앱</button>
+          <button type="button" data-filter="service" aria-pressed="false">서비스</button>
+        </div>
         <label class="search" hidden>
           <span class="search-icon" aria-hidden="true"></span>
           <input type="search" id="catalog-search" aria-label="콘텐츠 검색" placeholder="검색" autocomplete="off" maxlength="100">
         </label>
-      </div>
-      <div class="filters" role="group" aria-label="카테고리" hidden>
-        <button type="button" data-filter="all" aria-pressed="true">전체</button>
-        <button type="button" data-filter="game" aria-pressed="false">게임</button>
-        <button type="button" data-filter="app" aria-pressed="false">앱</button>
-        <button type="button" data-filter="service" aria-pressed="false">서비스</button>
       </div>
 
       <p class="sr-only" id="catalog-status" role="status"></p>
