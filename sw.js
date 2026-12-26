@@ -20,6 +20,7 @@ const PLAY_ASSETS = [
   '/assets/play-pwa.js',
   '/assets/yolk-arcade.webp',
   '/assets/stamp-book.webp',
+  '/assets/chicken-tank.webp',
 ];
 
 async function playNetworkFirst(request, cacheKey, fallback) {
