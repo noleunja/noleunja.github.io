@@ -183,7 +183,6 @@ async function initializeMembers() {
   function renderProfile(profile) {
     signin.hidden = Boolean(profile);
     form.hidden = !profile;
-    submissionOpen.hidden = !profile;
     email.textContent = profile?.email ?? '';
     nickname.value = profile?.nickname ?? '';
     accountLabel.hidden = Boolean(profile);
@@ -362,6 +361,7 @@ async function initializeMembers() {
   });
 
   submissionOpen.addEventListener('click', () => {
+    setMenuOpen(false);
     if (!member || submissionDialog.open) return;
     submissionStatus.textContent = '';
     submissionDialog.showModal();
