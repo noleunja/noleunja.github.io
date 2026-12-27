@@ -34,6 +34,9 @@ sub { font-size: .7em; line-height: 0; }
 .tags [data-state=dec], #card-toxic { background: #b3261e; }
 #card-fire { background: #b8480b; }
 #card-temps, #card-eq { color: var(--soft); font-size: 14px; }
+.use { padding: 6px 10px; border-radius: 8px; background: #fff3b8; color: var(--ink); }
+.grid .use { margin-top: 4px; padding: 0; background: none; font-size: 13px; font-weight: 500; }
+.atom .use { margin-top: 4px; }
 #card-eq { font-weight: 600; color: var(--ink); }
 
 .dock { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(980px, calc(100vw - 24px)); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; padding: 12px 14px; border-radius: 14px; background: rgba(230, 240, 236, .96); box-shadow: 0 6px 24px rgba(20, 49, 44, .28); }
@@ -104,6 +107,8 @@ dialog h3 { margin: 16px 0 8px; }
   .card { top: auto; bottom: calc(var(--dock, 300px) + 8px); left: 12px; right: 12px; width: auto; max-height: 24vh; padding: 10px 12px; gap: 4px; }
   .card h2 { font-size: 20px; }
   .card h2 small { display: inline; font-size: 14px; }
+  .card .use { font-size: 13px; padding: 4px 8px; }
+  #card-temps { order: 1; }
   .tray button { height: 58px; }
   .atom { gap: 10px; padding: 6px 8px; font-size: 12px; line-height: 1.35; }
   .atom svg { width: 84px; height: 84px; }

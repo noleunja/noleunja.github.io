@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ELEMENTS, JOINS, KINDS, MAX_ITEMS, METHODS, MOLECULES, REACTIONS, SPLITS, SWAPS, QUESTS, USABLE, bonding, burning, canMix, combine, decompose, layout, roomState, sharing, shells, stateAt } from './chem.js';
+import { USES } from './uses.js';
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -332,7 +333,7 @@ let items = [];        // 플라스크 안: 원소 기호 또는 물질 id
 let made = [];         // 방금 만든 물질들. 있으면 items는 이 물질들과 같다
 let peek = null;       // 카드에 펼쳐 둔 원소
 let selected = 0, busy = false, temp = 25, tray = 'join', hintOn = false;
-let quest = null, shake = 0, lastEq = '';
+let quest = null, shake = 0, lastEq = '', lastUse = '';
 let fire = [];         // 발화점을 넘어 타고 있는 물질
 const tokens = [];     // 플라스크에 떠 있는 모형 { id, mesh, slot }
 
@@ -380,6 +381,7 @@ const electronText = (el) => {
 function drawCard(full = true) {
   const m = made[selected];
   $('card').hidden = !m && !peek;
+  $('card-use').hidden = !USES[m?.id];
   $('card-fire').hidden = !burning([m?.id ?? peek], temp).length;
   if (!m && !peek) return;
   if (!m) {
@@ -406,6 +408,7 @@ function drawCard(full = true) {
   $('card-toxic').hidden = !m.toxic;
   $('card-temps').textContent = m.sub !== undefined ? `승화점 ${m.sub}°C (고체에서 바로 기체로)` : [m.mp !== undefined && `녹는점 ${m.mp}°C`, m.bp !== undefined && `끓는점 ${m.bp}°C`, m.dec !== undefined && `분해 약 ${m.dec}°C`].filter(Boolean).join(' · ');
   if (m.ignite) $('card-temps').textContent += ` · 발화점 약 ${m.ignite}°C`;
+  $('card-use').innerHTML = `${lastUse && `<b>이 실험의 쓰임</b> ${lastUse}<br>`}<b>생활 속 쓰임</b> ${USES[m.id] ?? ''}`;
   $('card-fact').textContent = m.fact ?? `${electronText(m.id).shells} 있어요.`;
   $('card-eq').innerHTML = (MOLECULES[m.id] ? sharing(m) : bonding(m.id)) + (lastEq && `<br>${lastEq}`);
 }
@@ -441,10 +444,10 @@ function checkFire(fresh = false) {
   if (text) say(fresh ? text : `${$('message').innerHTML} ${text}`);
 }
 
-function setMade(list, eq) {
+function setMade(list, eq, use) {
   clearTokens();
   peek = null;
-  made = list; selected = 0; lastEq = eq;
+  made = list; selected = 0; lastEq = eq; lastUse = use;
   items = list.map((m) => m.id);
   const c = new THREE.Color();
   grain.forEach((g, i) => {
@@ -535,7 +538,7 @@ async function react(out) {
   const eq = reaction ? sub(reaction.eq) : '';
   const bang = products.some((m) => m.boom) || reaction?.fx === 'boom';
   const star = fresh.length ? '새 발견! ' : '';
-  setMade(products, eq);
+  setMade(products, eq, USES[reaction?.key] ?? '');
   if (bang) {
     explode(reaction?.flame);
     say(`${star}펑! ${reaction ? `${reaction.title}: ${reaction.note}` : `${iga(products[0].name)} 폭발했어요. ${products[0].fact}`}`);
@@ -746,7 +749,7 @@ $('table').addEventListener('click', (e) => {
 // 재료 선택 창 아래쪽 설명과 개수 버튼
 function openItem(id) {
   const m = MOLECULES[id], { name } = m ?? ELEMENTS[id];
-  $('atom').innerHTML = `${m ? `<div class="formula">${sub(id)}</div><div><h3>${name}</h3><p>${m.fact}</p>` : atomInfo(id)}<div class="puts">${[-10, -1, 1, 10].map((n) => `<button type="button" data-id="${id}" data-step="${n}" aria-label="${name} ${Math.abs(n)}개 ${n > 0 ? '넣기' : '빼기'}">${n > 0 ? '+' : '−'}${Math.abs(n)}</button>`).join('')}</div></div>`;
+  $('atom').innerHTML = `${m ? `<div class="formula">${sub(id)}</div><div><h3>${name}</h3><p>${m.fact}</p><p class="use"><b>생활 속 쓰임</b> ${USES[id]}</p>` : atomInfo(id)}<div class="puts">${[-10, -1, 1, 10].map((n) => `<button type="button" data-id="${id}" data-step="${n}" aria-label="${name} ${Math.abs(n)}개 ${n > 0 ? '넣기' : '빼기'}">${n > 0 ? '+' : '−'}${Math.abs(n)}</button>`).join('')}</div></div>`;
   document.querySelectorAll('#table [data-add]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.add === id));
 }
 function atomInfo(el) {
@@ -786,10 +789,10 @@ $('mute').addEventListener('click', () => { muted = !muted; save(); drawMute(); 
 $('open-book').addEventListener('click', () => {
   const dots = (id) => ['solid', 'liquid', 'gas'].map((s) => (found[id].includes(s) ? '●' : '○')).join('');
   $('book-molecules').innerHTML = Object.values(MOLECULES).map((m) => found[m.id]
-    ? `<button type="button" class="got" data-goal="${m.id}"><b>${sub(m.id)}</b><small>${m.name}</small><span class="dots" aria-label="본 상태: ${found[m.id].map((s) => STATE[s]).join(', ') || '없음'}">${dots(m.id)}</span></button>`
+    ? `<button type="button" class="got" data-goal="${m.id}"><b>${sub(m.id)}</b><small>${m.name}</small><span class="dots" aria-label="본 상태: ${found[m.id].map((s) => STATE[s]).join(', ') || '없음'}">${dots(m.id)}</span><span class="use">${USES[m.id]}</span></button>`
     : `<button type="button" data-goal="${m.id}"><b>?</b><small>${m.q}</small></button>`).join('');
   const cards = (rules) => rules.map((r) => done.includes(r.key)
-    ? `<button type="button" class="got" data-goal="${r.key}"><b>${r.title}</b><small>${sub(r.eq)}</small></button>`
+    ? `<button type="button" class="got" data-goal="${r.key}"><b>${r.title}</b><small>${sub(r.eq)}</small><span class="use">${USES[r.key]}</span></button>`
     : `<button type="button" data-goal="${r.key}"><b>?</b><small>${r.q}</small></button>`).join('');
   $('book-reactions').innerHTML = cards(Object.values(REACTIONS).filter((r) => !isSwap(r)));
   $('book-swaps').innerHTML = cards(Object.values(REACTIONS).filter(isSwap));
