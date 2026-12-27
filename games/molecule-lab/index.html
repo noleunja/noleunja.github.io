@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b9d3cb">
+  <title>분자 실험실 · 노른자 플레이</title>
+  <meta name="description" content="원소를 합쳐 분자를 만들고, 얼리고 끓이고 터뜨리며 배우는 3D 화학 게임.">
+  <link rel="canonical" href="https://play.noleunja.com/details/molecule-lab/">
+  <link rel="icon" href="/assets/play-icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"/games/valehaven/vendor/three.module.min.js"}}</script>
+  <script type="module" src="./game.js"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
+  <script src="/assets/analytics.js?v=consent"></script>
+</head>
+<body>
+  <canvas id="scene" aria-label="유리 플라스크와 분자 모형이 놓인 3D 실험대"></canvas>
+
+  <header class="bar">
+    <a href="/" aria-label="노른자 플레이로 돌아가기">←</a>
+    <h1>분자 실험실</h1>
+    <button id="mute" type="button" aria-pressed="false">소리 켜짐</button>
+    <button id="open-book" type="button">도감 <b id="count"></b></button>
+  </header>
+
+  <section class="quest" aria-label="다음 목표">
+    <p id="quest-text" aria-live="polite"></p>
+    <button id="hint" type="button">힌트</button>
+    <button id="skip" type="button">다른 목표</button>
+  </section>
+
+  <aside class="card" id="card" hidden>
+    <div class="tabs" id="tabs"></div>
+    <h2><span id="card-formula"></span> <small id="card-name"></small></h2>
+    <p class="tags"><b id="card-state"></b><b id="card-toxic">독성</b></p>
+    <p id="card-temps"></p>
+    <p id="card-fact"></p>
+    <p id="card-eq"></p>
+  </aside>
+
+  <section class="dock" id="dock" aria-label="실험 도구">
+    <p id="message" role="status">원소를 눌러 플라스크에 넣고, 합치기를 누르세요.</p>
+    <div class="row mix">
+      <div class="contents" id="contents" aria-label="플라스크 안"></div>
+      <button id="empty" type="button">비우기</button>
+      <button id="combine" type="button">합치기</button>
+    </div>
+    <div class="row heat">
+      <label for="temp">온도</label>
+      <input id="temp" type="range" min="0" max="100" step="0.5" value="50">
+      <output id="temp-out" for="temp"></output>
+      <button id="room" type="button">실온</button>
+    </div>
+    <div class="switch">
+      <button type="button" data-tray="elements" aria-pressed="true">원소</button>
+      <button type="button" data-tray="made" aria-pressed="false">만든 물질</button>
+    </div>
+    <div class="tray" id="tray"></div>
+  </section>
+
+  <dialog id="book" aria-labelledby="book-title">
+    <form method="dialog"><h2 id="book-title">도감</h2><button>닫기</button></form>
+    <p>점 세 개는 고체, 액체, 기체 상태를 본 기록이에요. 카드를 누르면 다음 목표가 돼요.</p>
+    <h3>물질</h3>
+    <div class="grid" id="book-molecules"></div>
+    <h3>반응</h3>
+    <div class="grid" id="book-reactions"></div>
+  </dialog>
+</body>
+</html>

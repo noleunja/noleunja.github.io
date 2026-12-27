@@ -1,0 +1,684 @@
+import * as THREE from 'three';
+import { ELEMENTS, MOLECULES, REACTIONS, QUESTS, canMix, combine, layout, stateAt } from './chem.js';
+
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sub = (f) => f.replace(/([A-Za-z)])(\d+)/g, '$1<sub>$2</sub>');
+const eul = (w) => { const n = w.replace(/ \(.*/, '').charCodeAt(w.replace(/ \(.*/, '').length - 1) - 0xac00; return w + (n % 28 ? '을' : '를'); };
+const iga = (w) => eul(w).replace(/을$/, '이').replace(/를$/, '가');
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const MAX_ITEMS = 24;
+const STATE = { solid: '고체', liquid: '액체', gas: '기체', dec: '분해' };
+
+// ---------- 저장 ----------
+const SAVE = 'molecule-lab-v1';
+let found = {}, done = [], muted = false;
+try {
+  const s = JSON.parse(localStorage.getItem(SAVE)) ?? {};
+  for (const [id, states] of Object.entries(s.found ?? {})) if (MOLECULES[id] && Array.isArray(states)) found[id] = states;
+  done = (s.done ?? []).filter((k) => REACTIONS[k]);
+  muted = !!s.muted;
+} catch {}
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ found, done, muted })); } catch {} };
+
+// ---------- 소리 ----------
+let audio;
+function tone({ f = 440, to = f, t = 0.2, type = 'sine', gain = 0.12, noise = false, delay = 0 }) {
+  if (muted) return;
+  audio ??= new AudioContext();
+  const at = audio.currentTime + delay, g = audio.createGain();
+  g.gain.setValueAtTime(gain, at);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + t);
+  g.connect(audio.destination);
+  let src;
+  if (noise) {
+    const buf = audio.createBuffer(1, audio.sampleRate * t, audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    src = audio.createBufferSource(); src.buffer = buf;
+    const low = audio.createBiquadFilter();
+    low.type = 'lowpass'; low.frequency.setValueAtTime(f, at); low.frequency.exponentialRampToValueAtTime(to, at + t);
+    src.connect(low).connect(g);
+  } else {
+    src = audio.createOscillator(); src.type = type;
+    src.frequency.setValueAtTime(f, at); src.frequency.exponentialRampToValueAtTime(to, at + t);
+    src.connect(g);
+  }
+  src.start(at); src.stop(at + t);
+}
+const sfx = {
+  drop: () => tone({ f: 900 + Math.random() * 300, to: 500, t: 0.12 }),
+  made: () => [523, 659, 784].forEach((f, i) => tone({ f, t: 0.35, delay: i * 0.08, type: 'triangle' })),
+  nope: () => tone({ f: 190, to: 130, t: 0.25, type: 'triangle' }),
+  fizz: () => tone({ f: 6000, to: 1500, t: 1.6, noise: true, gain: 0.1 }),
+  fire: () => tone({ f: 1400, to: 300, t: 1.2, noise: true, gain: 0.25 }),
+  boom: () => { tone({ f: 3000, to: 60, t: 1.8, noise: true, gain: 0.7 }); tone({ f: 120, to: 28, t: 0.9, gain: 0.6 }); tone({ f: 9000, to: 5000, t: 0.35, noise: true, gain: 0.2, delay: 0.05 }); },
+};
+
+// ---------- 장면 ----------
+const canvas = $('scene');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+catch (e) { $('message').textContent = '이 브라우저에서 3D 화면(WebGL)을 열 수 없어요. 다른 브라우저로 열어 주세요.'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#b9d3cb');
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
+
+const std = (color, roughness = 0.6, extra) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+function add(parent, geo, mat, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = !mat.transparent; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const tube = (r, h, r2 = r) => new THREE.CylinderGeometry(r2, r, h, 32);
+
+// 유리 반사용 환경: 밝은 방과 창문 두 개
+{
+  const room = new THREE.Scene();
+  room.add(new THREE.Mesh(box(20, 12, 20), new THREE.MeshBasicMaterial({ color: '#7f9a92', side: THREE.BackSide })));
+  for (const [x, y, z, w, h] of [[-9, 2, 2, 5, 7], [8, 3, 6, 3, 5], [0, 5.8, 0, 9, 3]]) {
+    const win = new THREE.Mesh(box(w, h, 0.1), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 9.4, 9.2) }));
+    win.position.set(x, y, z); win.lookAt(0, 0, 0); room.add(win);
+  }
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(room, 0.03).texture;
+  scene.environmentIntensity = 0.55;
+}
+scene.add(new THREE.HemisphereLight('#f2fff9', '#54685f', 0.9));
+const sun = new THREE.DirectionalLight('#fff0d6', 2.6);
+sun.position.set(-5, 8, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.bias = -0.0006;
+Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -4 });
+scene.add(sun);
+const glow = new THREE.PointLight('#ff9a3c', 0, 14);
+glow.position.set(0, 1.6, 1.2);
+scene.add(glow);
+
+function paint(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+// 벽 타일, 실험대, 주기율표, 시약 선반
+{
+  const tile = paint(128, 128, (g) => { g.fillStyle = '#a5c0b7'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#cfe2db'; g.fillRect(2, 2, 124, 124); });
+  tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(30, 14);
+  add(scene, new THREE.PlaneGeometry(30, 14), std('#fff', 0.35, { map: tile }), 0, 4, -4.5);
+  add(scene, box(30, 0.3, 8), std('#26383a', 0.38), 0, -0.15, -0.6);
+  add(scene, box(30, 3, 0.2), std('#d9d2c0', 0.7), 0, -1.8, 3.3);
+
+  const spot = { H: [0, 0], He: [17, 0], C: [13, 1], N: [14, 1], O: [15, 1], F: [16, 1], Na: [0, 2], Mg: [1, 2], S: [15, 2], Cl: [16, 2], K: [0, 3], Ca: [1, 3], Fe: [7, 3] };
+  const poster = paint(1024, 460, (g) => {
+    g.fillStyle = '#fbfaf2'; g.fillRect(0, 0, 1024, 460);
+    g.fillStyle = '#14312c'; g.font = '800 40px sans-serif'; g.fillText('원소 주기율표', 32, 58);
+    const cell = (x, y) => [32 + x * 53.4, 88 + y * 66, 50, 62];
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 18; x++) {
+      if ((y === 0 && x > 0 && x < 17) || ((y === 1 || y === 2) && x > 1 && x < 12)) continue;
+      g.fillStyle = '#dfe8e3'; g.fillRect(...cell(x, y));
+    }
+    for (const [el, [x, y]] of Object.entries(spot)) {
+      const c = cell(x, y);
+      g.fillStyle = ELEMENTS[el].color; g.fillRect(...c);
+      g.fillStyle = ['C', 'N', 'O', 'Na', 'K', 'Fe'].includes(el) ? '#fff' : '#14312c';
+      g.font = '700 26px sans-serif'; g.fillText(el, c[0] + 6, c[1] + 46);
+      g.font = '14px sans-serif'; g.fillText(ELEMENTS[el].n, c[0] + 6, c[1] + 18);
+    }
+  });
+  add(scene, box(5.2, 2.34, 0.05), std('#fff', 0.8, { map: poster, envMapIntensity: 0.3 }), 3.7, 3.5, -4.42);
+  add(scene, box(4.6, 0.12, 0.9), std('#a67a4b', 0.7), -3.9, 1.9, -4);
+  const bottle = new THREE.LatheGeometry([[0, 0], [0.26, 0], [0.28, 0.05], [0.28, 0.55], [0.12, 0.7], [0.12, 0.85]].map((p) => new THREE.Vector2(...p)), 24);
+  ['#8a4b1f', '#2f7fb5', '#8a4b1f', '#c9a227', '#3e8c5a', '#8a4b1f'].forEach((c, i) => {
+    const x = -5.75 + i * 0.74;
+    add(scene, bottle, std(c, 0.15), x, 1.96, -4);
+    add(scene, tube(0.14, 0.14), std('#1e2b2b', 0.5), x, 2.86, -4);
+    add(scene, tube(0.285, 0.26), std('#f5f2e6', 0.9), x, 2.24, -4);
+  });
+}
+
+// 삼발이와 버너
+const FLASK_Y = 1.25;
+{
+  const steel = std('#8d999b', 0.3, { metalness: 0.85 });
+  const ring = add(scene, new THREE.TorusGeometry(1.12, 0.045, 12, 64), steel, 0, FLASK_Y - 0.06, 0);
+  ring.rotation.x = Math.PI / 2;
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.094 + 0.5;
+    const leg = add(scene, tube(0.04, FLASK_Y), steel, Math.cos(a) * 1.2, FLASK_Y / 2 - 0.05, Math.sin(a) * 1.2);
+    leg.rotation.set(Math.sin(a) * 0.1, 0, -Math.cos(a) * 0.1);
+  }
+  for (let i = -4; i <= 4; i++) for (const turn of [0, 1]) {
+    const len = 2 * Math.sqrt(1.12 ** 2 - (i * 0.24) ** 2);
+    const wire = add(scene, box(len, 0.012, 0.012), steel, turn ? i * 0.24 : 0, FLASK_Y - 0.02, turn ? 0 : i * 0.24);
+    wire.rotation.y = turn * Math.PI / 2;
+  }
+  add(scene, tube(0.4, 0.1, 0.36), std('#33474a', 0.5), 0, 0.05, 0);
+  add(scene, tube(0.1, 0.5), steel, 0, 0.33, 0);
+}
+
+// 플라스크 (안쪽 반지름은 입자와 액체가 함께 쓴다)
+const NECK = 1.95, TOP = 2.7;
+const innerR = (y) => (y < NECK ? 1.2 - 0.85 * (y / NECK) : 0.33);
+const flask = new THREE.Group();
+flask.position.y = FLASK_Y;
+scene.add(flask);
+const glass = new THREE.MeshPhysicalMaterial({ color: '#dff3ef', roughness: 0.04, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, clearcoat: 1, envMapIntensity: 2.2 });
+{
+  const pts = [[0, 0], [1.16, 0], [1.25, 0.05], [1.26, 0.12], [0.42, NECK - 0.05], [0.38, NECK + 0.08], [0.38, TOP - 0.05], [0.46, TOP], [0.43, TOP + 0.03]];
+  const body = add(flask, new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), 64), glass);
+  body.renderOrder = 5;
+  const edge = add(flask, body.geometry, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 p=modelViewMatrix*vec4(position,1.); n=normalMatrix*normal; v=-p.xyz; gl_Position=projectionMatrix*p; }',
+    fragmentShader: 'varying vec3 n; varying vec3 v; void main(){ float f=1.-abs(dot(normalize(n),normalize(v))); gl_FragColor=vec4(mix(vec3(.93,1.,.98),vec3(.2,.42,.4),smoothstep(.8,1.,f)), pow(f,3.)*.75); }',
+  }));
+  edge.renderOrder = 6;
+  const rim = new THREE.MeshPhysicalMaterial({ color: '#f4fffc', roughness: 0.05, transparent: true, opacity: 0.6, envMapIntensity: 2 });
+  for (const [r, y] of [[0.44, TOP + 0.01], [1.22, 0.03]]) add(flask, new THREE.TorusGeometry(r, 0.022, 10, 64), rim, 0, y).rotation.x = Math.PI / 2;
+}
+const liquidMat = new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.55, roughness: 0.08, depthWrite: false, side: THREE.DoubleSide });
+const liquid = add(flask, new THREE.BufferGeometry(), liquidMat);
+liquid.renderOrder = 3;
+let level = 0, builtLevel = 0;
+function buildLiquid() {
+  if (Math.abs(level - builtLevel) < 0.004) return;
+  builtLevel = level;
+  liquid.geometry.dispose();
+  liquid.geometry = new THREE.LatheGeometry([[0, 0.03], [innerR(0) - 0.05, 0.03], [innerR(level) - 0.05, level], [0, level]].map((p) => new THREE.Vector2(...p)), 48);
+}
+
+// 물질 알갱이: 고체는 쌓여 떨고, 액체는 아래에서 흐르고, 기체는 가득 날아다닌다
+const GRAINS = 150, GR = 0.075;
+const grains = new THREE.InstancedMesh(new THREE.SphereGeometry(GR, 16, 12), std('#fff', 0.35), GRAINS);
+grains.castShadow = true; grains.frustumCulled = false; grains.visible = false;
+flask.add(grains);
+const heap = [];
+for (let y = 0; heap.length < GRAINS; y++) {
+  const row = [];
+  for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) {
+    const x = (i + (j & 1) / 2 + (y & 1) / 2) * GR * 2.05, z = j * GR * 1.78 + (y & 1) * GR * 0.6;
+    if (Math.hypot(x, z) < 0.62 - y * 0.085) row.push([x, GR + 0.03 + y * GR * 1.68, z]);
+  }
+  if (!row.length) break;
+  heap.push(...row);
+}
+const grain = Array.from({ length: GRAINS }, () => ({ p: new THREE.Vector3(0, 0.8, 0), v: new THREE.Vector3() }));
+
+// 연기·불꽃·김: 점 하나짜리 입자 묶음
+const PUFFS = 420;
+const puffs = { list: Array.from({ length: PUFFS }, () => ({ life: 0 })), next: 0 };
+{
+  const g = new THREE.BufferGeometry();
+  for (const [k, n] of [['position', 3], ['tint', 4], ['look', 2]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(PUFFS * n), n));
+  puffs.uniforms = { scale: { value: 1 } };
+  puffs.mesh = new THREE.Points(g, new THREE.ShaderMaterial({
+    uniforms: puffs.uniforms, transparent: true, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: 'attribute vec4 tint; attribute vec2 look; uniform float scale; varying vec4 c; varying float hot; void main(){ c=tint; hot=look.y; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_PointSize=look.x*scale/-p.z; }',
+    fragmentShader: 'varying vec4 c; varying float hot; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=c.a*smoothstep(1.,0.,d); gl_FragColor=vec4(c.rgb*a, a*(1.-hot)); }',
+  }));
+  puffs.mesh.frustumCulled = false; puffs.mesh.renderOrder = 8;
+  scene.add(puffs.mesh);
+}
+const tmpColor = new THREE.Color();
+function puff(x, y, z, o) {
+  const q = puffs.list[puffs.next = (puffs.next + 1) % PUFFS];
+  const { spread = 0.1, speed = 0.3, up = 0.5, size = 0.6, life = 1.5, color = '#ffffff', alpha = 0.3, hot = 0, grow = 1, drag = 0.5 } = o;
+  const r = () => Math.random() * 2 - 1;
+  tmpColor.set(color);
+  Object.assign(q, { x: x + r() * spread, y: y + r() * spread * 0.4, z: z + r() * spread, vx: r() * speed, vy: up + r() * speed * 0.6, vz: r() * speed, size, life, max: life, rgb: tmpColor.convertLinearToSRGB().toArray(), alpha, hot, grow, drag });
+}
+function stepPuffs(dt) {
+  const { position, tint, look } = puffs.mesh.geometry.attributes;
+  puffs.list.forEach((q, i) => {
+    if (q.life > 0) {
+      q.life -= dt;
+      const k = Math.exp(-q.drag * dt);
+      q.vx *= k; q.vy *= k; q.vz *= k;
+      q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
+      const f = Math.max(q.life / q.max, 0);
+      position.setXYZ(i, q.x, q.y, q.z);
+      tint.setXYZW(i, ...q.rgb, q.alpha * Math.min(1, (1 - f) * 8) * f);
+      look.setXY(i, q.size * (1 + q.grow * (1 - f)), q.hot);
+    } else look.setX(i, 0);
+  });
+  position.needsUpdate = tint.needsUpdate = look.needsUpdate = true;
+}
+
+const shards = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.17), new THREE.MeshPhysicalMaterial({ color: '#dff6f1', roughness: 0.05, transparent: true, opacity: 0.6, envMapIntensity: 2 }), 60);
+shards.visible = false; shards.frustumCulled = false;
+scene.add(shards);
+const shard = Array.from({ length: 60 }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), s: new THREE.Vector3() }));
+
+// ---------- 공·막대 모형 ----------
+const ballGeo = new THREE.SphereGeometry(1, 32, 24), stickGeo = new THREE.CylinderGeometry(0.065, 0.065, 1, 14);
+const stickMat = std('#cfd6d3', 0.45);
+const ballMats = Object.fromEntries(Object.entries(ELEMENTS).map(([e, d]) => [e, new THREE.MeshPhysicalMaterial({ color: d.color, roughness: d.metal ? 0.3 : 0.38, metalness: d.metal ? 0.35 : 0, clearcoat: 0.6 })]));
+const labelMats = Object.fromEntries(Object.keys(ELEMENTS).map((e) => [e, new THREE.SpriteMaterial({ map: paint(128, 128, (g) => {
+  g.font = '800 68px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 12; g.strokeStyle = 'rgba(12,32,28,.85)'; g.strokeText(e, 64, 68); g.fillStyle = '#fff'; g.fillText(e, 64, 68);
+}) })]));
+function ball(parent, el, p, k = 1) {
+  const m = add(parent, ballGeo, ballMats[el], ...p);
+  m.scale.setScalar(ELEMENTS[el].r * k);
+  return m;
+}
+const layouts = new Map();
+function model(id) {
+  const g = new THREE.Group();
+  if (ELEMENTS[id]) {
+    ball(g, id, [0, 0, 0]);
+    const s = new THREE.Sprite(labelMats[id]); s.scale.setScalar(0.62); g.add(s); g.userData.label = s;
+    g.userData.size = 0.45;
+    return g;
+  }
+  if (!layouts.has(id)) layouts.set(id, layout(MOLECULES[id]));
+  const { atoms, bonds } = layouts.get(id);
+  for (const a of atoms) ball(g, a.el, a.p, bonds.length ? 0.85 : 1);
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const b of bonds) {
+    if (!b.o) continue; // 이온 결합은 전자를 나누지 않으므로 막대를 그리지 않는다
+    const A = new THREE.Vector3(...atoms[b.a].p), B = new THREE.Vector3(...atoms[b.b].p), dir = B.clone().sub(A);
+    const side = new THREE.Vector3().crossVectors(dir, Math.abs(dir.z) < 0.8 * dir.length() ? new THREE.Vector3(0, 0, 1) : up).normalize();
+    for (let k = 0; k < b.o; k++) {
+      const s = add(g, stickGeo, stickMat);
+      s.position.copy(A).add(B).multiplyScalar(0.5).addScaledVector(side, (k - (b.o - 1) / 2) * 0.17);
+      s.quaternion.setFromUnitVectors(up, dir.clone().normalize());
+      s.scale.y = dir.length();
+    }
+  }
+  g.userData.size = Math.max(...atoms.map((a) => Math.hypot(...a.p) + ELEMENTS[a.el].r));
+  return g;
+}
+const stand = new THREE.Group();
+stand.position.set(2.75, 0, 0.3);
+scene.add(stand);
+add(stand, tube(0.62, 0.16, 0.56), std('#f2f0e4', 0.6), 0, 0.08, 0);
+const show = new THREE.Group();
+show.position.y = 1.62; show.rotation.x = 0.35;
+stand.add(show);
+function showModel(id) {
+  show.clear();
+  if (!id) return;
+  const m = model(id);
+  m.scale.setScalar(Math.min(1.25 / m.userData.size, 1));
+  show.add(m);
+  show.scale.setScalar(calm ? 1 : 0.01);
+}
+
+// ---------- 게임 상태 ----------
+let items = [];        // 플라스크 안: 원소 기호 또는 물질 id
+let made = [];         // 방금 만든 물질들. 있으면 items는 이 물질들과 같다
+let selected = 0, busy = false, temp = 25, tray = 'elements', hintOn = false;
+let quest = null, shake = 0, lastEq = '';
+const tokens = [];     // 플라스크에 떠 있는 모형 { id, mesh, slot }
+
+// 100°C 안팎을 세밀하게, 양 끝은 넓게
+const toTemp = (v) => { const u = (v - 50) / 50; return Math.round(u < 0 ? 25 - 290 * (-u) ** 1.6 : 25 + 1475 * u ** 2); };
+const say = (html) => { $('message').innerHTML = html; };
+const isDone = (k) => (MOLECULES[k] ? !!found[k] : done.includes(k));
+const states = () => made.map((m) => stateAt(m, temp));
+
+function nextQuest(after = null) {
+  const start = after === null ? 0 : QUESTS.indexOf(after) + 1;
+  quest = [...QUESTS.slice(start), ...QUESTS.slice(0, start)].find((k) => !isDone(k)) ?? null;
+  hintOn = false;
+}
+function drawQuest() {
+  const total = QUESTS.filter(isDone).length;
+  $('count').textContent = `${total}/${QUESTS.length}`;
+  $('hint').hidden = $('skip').hidden = !quest;
+  if (!quest) { $('quest-text').textContent = '모든 물질과 반응을 찾았어요! 이제 진짜 화학자예요.'; return; }
+  const m = MOLECULES[quest], r = REACTIONS[quest];
+  const recipe = m ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.minT ? `, ${r.minT}°C 이상` : ''}`;
+  $('quest-text').innerHTML = (m ?? r).q + (hintOn ? `<br>→ ${recipe}` : '');
+}
+function drawContents() {
+  const counts = new Map();
+  for (const i of items) counts.set(i, (counts.get(i) ?? 0) + 1);
+  $('contents').innerHTML = [...counts].map(([id, n]) => `<button type="button" data-remove="${id}" aria-label="${(ELEMENTS[id] ?? MOLECULES[id]).name} 하나 빼기">${sub(id)}${n > 1 ? ` ×${n}` : ''} <i aria-hidden="true">−</i></button>`).join('');
+  $('combine').disabled = busy || !items.length;
+  $('empty').disabled = busy || !items.length;
+}
+function drawTray() {
+  document.querySelectorAll('[data-tray]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tray === tray));
+  const list = Object.keys(found);
+  $('tray').innerHTML = tray === 'elements'
+    ? Object.entries(ELEMENTS).map(([e, d]) => `<button type="button" data-add="${e}" style="--c:${d.color}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('')
+    : list.map((id) => `<button class="made" type="button" data-add="${id}" style="--c:${MOLECULES[id].color}"><b>${sub(id)}</b><small>${MOLECULES[id].name}</small></button>`).join('') || '<p>아직 만든 물질이 없어요. 만든 물질은 여기에서 다시 꺼내 서로 섞을 수 있어요.</p>';
+}
+function drawCard(full = true) {
+  const m = made[selected];
+  $('card').hidden = !m;
+  if (!m) return;
+  const s = stateAt(m, temp);
+  $('card-state').textContent = STATE[s];
+  $('card-state').dataset.state = s;
+  if (!full) return;
+  $('tabs').innerHTML = made.length > 1 ? made.map((x, i) => `<button type="button" data-tab="${i}" aria-pressed="${i === selected}">${sub(x.id)}</button>`).join('') : '';
+  $('card-formula').innerHTML = sub(m.id);
+  $('card-name').textContent = m.name;
+  $('card-toxic').hidden = !m.toxic;
+  $('card-temps').textContent = m.sub !== undefined ? `승화점 ${m.sub}°C (고체에서 바로 기체로)` : [m.mp !== undefined && `녹는점 ${m.mp}°C`, m.bp !== undefined && `끓는점 ${m.bp}°C`, m.dec !== undefined && `분해 약 ${m.dec}°C`].filter(Boolean).join(' · ');
+  $('card-fact').textContent = m.fact;
+  $('card-eq').innerHTML = lastEq;
+}
+function recordStates() {
+  let changed = false;
+  for (const m of made) {
+    const s = stateAt(m, temp);
+    if (s === 'dec' || !found[m.id] || found[m.id].includes(s)) continue;
+    found[m.id].push(s); changed = true;
+  }
+  if (changed) save();
+}
+function clearTokens() { for (const t of tokens.splice(0)) flask.remove(t.mesh); }
+function addToken(id) {
+  const mesh = model(id), small = ELEMENTS[id] ? 0.6 : 0.42 / mesh.userData.size;
+  mesh.scale.setScalar(small);
+  mesh.position.set(0, TOP + 1.3, 0);
+  flask.add(mesh);
+  tokens.push({ id, mesh, seed: Math.random() * 9 });
+}
+function reset() {
+  items = []; made = []; selected = 0; lastEq = '';
+  clearTokens(); showModel(null); grains.visible = false;
+}
+function draw() { drawContents(); drawCard(); drawQuest(); }
+
+function setMade(list, eq) {
+  clearTokens();
+  made = list; selected = 0; lastEq = eq;
+  items = list.map((m) => m.id);
+  const c = new THREE.Color();
+  grain.forEach((g, i) => {
+    g.p.set((Math.random() - 0.5) * 0.7, 0.4 + Math.random() * 0.8, (Math.random() - 0.5) * 0.7);
+    g.v.randomDirection().multiplyScalar(1.5);
+    grains.setColorAt(i, c.set(list[i % list.length].color));
+  });
+  grains.instanceColor.needsUpdate = true;
+  grains.visible = true;
+  showModel(list[0].id);
+  recordStates();
+}
+
+function put(id) {
+  if (busy) return;
+  // 만든 물질과 반응할 짝이 아니면 새 실험으로 본다
+  if (made.length && !made.some((m) => canMix(m.id, id))) reset();
+  if (items.length >= MAX_ITEMS) { say(`플라스크가 가득 찼어요. 최대 ${MAX_ITEMS}개까지 넣을 수 있어요.`); sfx.nope(); return; }
+  if (made.length) {
+    const keep = items.slice();
+    made = []; selected = 0; lastEq = ''; grains.visible = false; showModel(null);
+    keep.forEach(addToken);
+  }
+  items.push(id);
+  addToken(id); sfx.drop();
+  const d = ELEMENTS[id] ?? MOLECULES[id];
+  say(`${eul(d.name)} 넣었어요.`);
+  draw();
+}
+function remove(id) {
+  if (busy) return;
+  items.splice(items.indexOf(id), 1);
+  if (made.length) { const rest = items; reset(); items = rest; items.forEach(addToken); }
+  else { const i = tokens.findIndex((t) => t.id === id); flask.remove(tokens[i].mesh); tokens.splice(i, 1); }
+  draw();
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let gather = 0;
+async function mix() {
+  if (busy || !items.length) return;
+  const out = combine(items, temp);
+  if (out.type === 'none') { say(out.text); sfx.nope(); if (!calm) shake = Math.max(shake, 0.12); return; }
+  if (out.type === 'cold') { say(`두 물질이 섞였지만 아직 조용해요. ${out.reaction.minT}°C 넘게 가열해 보세요.`); sfx.nope(); return; }
+  busy = true; gather = 1; drawContents();
+  await wait(calm ? 150 : 550);
+  gather = 0;
+  const { products, reaction } = out;
+  const fresh = [...products.map((m) => m.id), reaction?.key].filter((k) => k && !isDone(k));
+  for (const m of products) found[m.id] ??= [];
+  if (reaction && !done.includes(reaction.key)) done.push(reaction.key);
+  const eq = reaction ? sub(reaction.eq) : '';
+  const bang = products.some((m) => m.boom) || reaction?.fx === 'boom';
+  const star = fresh.length ? '새 발견! ' : '';
+  setMade(products, eq);
+  if (bang) {
+    explode(reaction?.flame);
+    say(`${star}펑! ${reaction ? `${reaction.title}: ${reaction.note}` : `${iga(products[0].name)} 폭발했어요. ${products[0].fact}`}`);
+  } else {
+    const fx = reaction?.fx;
+    if (fx === 'fire') burst(reaction.flame ?? '#ffa030'); else if (fx === 'fizz' || fx === 'smoke') foam(fx); else if (fx === 'warm') steam();
+    (fx === 'fire' ? sfx.fire : fx === 'fizz' ? sfx.fizz : sfx.made)();
+    say(star + (reaction ? `${reaction.title}: ${reaction.note}` : `${out.amount > 1 ? `${products[0].name} ${out.amount}개를` : eul(products[0].name)} 만들었어요. 온도를 바꿔 상태를 살펴보세요.`));
+  }
+  save();
+  if (!quest || isDone(quest)) nextQuest(quest);
+  drawTray(); draw();
+  if (bang) {
+    await wait(2300);
+    level = 0;
+    if (!reaction) { items = []; grains.visible = false; } // 반응 뒤 남은 물질은 새 플라스크에 담아 준다
+    flask.visible = true; flask.position.y = FLASK_Y + (calm ? 0 : 3.5);
+  }
+  busy = false; drawContents();
+}
+
+// ---------- 효과 ----------
+function burst(color) {
+  glow.color.set(color); glow.intensity = calm ? 25 : 90;
+  for (let i = 0; i < 60; i++) puff(0, FLASK_Y + 1.6 + Math.random() * 1.6, 0, { spread: 0.25, speed: 0.6, up: 1.6, size: 0.9, life: 0.5 + Math.random() * 0.9, color: pick([color, '#ffd27a']), alpha: 0.6, hot: 1 });
+  for (let i = 0; i < 20; i++) puff(0, FLASK_Y + TOP, 0, { spread: 0.2, up: 1.1, size: 1.2, life: 2.5, color: '#eef0ee', alpha: 0.3, grow: 2 });
+}
+function foam(kind) {
+  for (let i = 0; i < 150; i++) setTimeout(() => puff(0, FLASK_Y + TOP - (kind === 'fizz' ? 0.1 : 0.5), 0, kind === 'fizz'
+    ? { spread: 0.18, speed: 0.55, up: 0.9 - Math.random() * 1.6, size: 0.42, life: 1.5, color: '#ffffff', alpha: 0.9, grow: 0.3 }
+    : { spread: 0.25, speed: 0.35, up: 0.8, size: 1.1, life: 2.6, color: '#ffffff', alpha: 0.5, grow: 2 }), i * 10);
+}
+function steam() {
+  glow.color.set('#ffb469'); glow.intensity = 16;
+  for (let i = 0; i < 40; i++) setTimeout(() => puff(0, FLASK_Y + TOP, 0, { spread: 0.2, speed: 0.2, up: 0.9, size: 0.8, life: 2, alpha: 0.3, grow: 2 }), i * 30);
+}
+function explode(color = '#ff8a2a') {
+  sfx.boom();
+  if (!calm) shake = 1;
+  glow.color.set(color); glow.intensity = calm ? 40 : 320;
+  flask.visible = false; shards.visible = true;
+  for (const s of shard) {
+    s.p.set(0, FLASK_Y + 0.8, 0).add(new THREE.Vector3().randomDirection().multiplyScalar(0.6));
+    s.v.randomDirection().multiplyScalar(3 + Math.random() * 5); s.v.y = Math.abs(s.v.y) + 1.5;
+    s.s.set(0.4 + Math.random(), 0.4 + Math.random(), 0.15);
+  }
+  const y = FLASK_Y + 1;
+  for (let i = 0; i < 130; i++) puff(0, y, 0, { spread: 0.4, speed: 5.5, up: 1.4, size: 1.5, life: 0.4 + Math.random() * 0.7, color: pick([color, color, '#ffdf8a', '#ff5a1c']), alpha: 0.24, hot: 1, drag: 3.5, grow: 1.2 });
+  for (let i = 0; i < 70; i++) puff(0, y, 0, { spread: 0.9, speed: 3.2, up: 2, size: 1.3, life: 1.2 + Math.random() * 1.8, color: pick(['#7b8280', '#a3a9a5', '#5c6361']), alpha: 0.28, drag: 1.8, grow: 1.6 });
+  for (let i = 0; i < 90; i++) puff(0, y, 0, { spread: 0.2, speed: 9, up: 3, size: 0.13, life: 0.6 + Math.random(), color: '#ffd06a', alpha: 1, hot: 1, drag: 1.2, grow: 0 });
+}
+
+// ---------- 매 프레임 ----------
+const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1), V = new THREE.Vector3();
+let emit = 0, yaw = 0, pitch = 0, clock = 0;
+
+function stepGrains(dt) {
+  if (!grains.visible) { level += (0 - level) * Math.min(1, dt * 6); return; }
+  const st = states();
+  const wet = st.filter((s) => s === 'liquid').length / st.length;
+  level += ((wet ? 0.45 + wet * 0.45 : 0) - level) * Math.min(1, dt * 2.5);
+  const heat = THREE.MathUtils.clamp((temp + 273) / 300, 0.15, 3);
+  const slot = {};
+  grain.forEach((g, i) => {
+    const s = st[i % st.length];
+    if (s === 'solid') {
+      const n = slot.n = (slot.n ?? -1) + 1, h = heap[n % heap.length], k = Math.min(1, dt * 5), j = calm ? 0 : 0.006 * heat;
+      g.p.x += (h[0] - g.p.x) * k + (Math.random() - 0.5) * j;
+      g.p.y += (h[1] + Math.floor(n / heap.length) * 0.02 - g.p.y) * k + (Math.random() - 0.5) * j;
+      g.p.z += (h[2] - g.p.z) * k + (Math.random() - 0.5) * j;
+      g.v.set(0, 0, 0);
+    } else {
+      const fluid = s === 'liquid', max = fluid ? 0.5 * Math.sqrt(heat) : 1.7 * Math.sqrt(heat);
+      V.randomDirection().multiplyScalar(dt * (fluid ? 5 : 7));
+      g.v.add(V);
+      if (g.v.length() > max) g.v.setLength(max);
+      if (!fluid && g.v.length() < max * 0.6) g.v.setLength(max * 0.6);
+      const top = fluid ? Math.max(level - GR, 0.12) : TOP - 0.1;
+      if (fluid && g.p.y > top + 0.05) g.v.y = -2.2;
+      g.p.addScaledVector(g.v, calm ? dt * 0.3 : dt);
+      if (g.p.y < GR + 0.03) { g.p.y = GR + 0.03; g.v.y = Math.abs(g.v.y); }
+      if (g.p.y > top && !(fluid && g.p.y > top + 0.05)) { g.p.y = top; g.v.y = -Math.abs(g.v.y); }
+    }
+    const lim = innerR(Math.min(Math.max(g.p.y, 0), TOP)) - GR - 0.05, r = Math.hypot(g.p.x, g.p.z);
+    if (r > lim) {
+      const nx = g.p.x / r, nz = g.p.z / r, out = g.v.x * nx + g.v.z * nz;
+      g.p.x = nx * lim; g.p.z = nz * lim;
+      if (out > 0) { g.v.x -= 2 * out * nx; g.v.z -= 2 * out * nz; g.v.y -= out * 0.5; }
+    }
+    grains.setMatrixAt(i, M4.makeTranslation(g.p));
+  });
+  grains.instanceMatrix.needsUpdate = true;
+  const wetOne = made.find((m, i) => st[i] === 'liquid');
+  if (wetOne) liquidMat.color.lerp(tmpColor.set(wetOne.color), Math.min(1, dt * 4));
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.04, (now - clock) / 1000 || 0.016);
+  clock = now;
+  const t = now / 1000;
+
+  // 넣은 원자들은 병목을 지나 떨어져 둥둥 떠 있다가, 합칠 때 가운데로 모인다
+  tokens.forEach((k, i) => {
+    const y = 0.32 + (i / Math.max(tokens.length, 5)) * 1.0, r = (innerR(y) - 0.38) * Math.sqrt(((i * 0.618) % 1) * 0.8 + 0.2), a = i * 2.4 + (calm ? 0 : t * 0.15);
+    V.set(Math.cos(a) * r, y + (calm ? 0 : Math.sin(t * 1.6 + k.seed) * 0.05), Math.sin(a) * r);
+    if (gather) V.set(Math.cos(t * 14 + i) * 0.12, 0.8, Math.sin(t * 14 + i) * 0.12);
+    const p = k.mesh.position;
+    if (p.y > NECK && !gather) V.set(0, 0.9, 0);
+    p.lerp(V, 1 - Math.exp(-dt * (gather ? 12 : p.y > NECK ? 9 : 5)));
+    if (MOLECULES[k.id] && !calm) k.mesh.rotation.y += dt * 0.7;
+    // 기호를 공 앞면에 붙여야 앞뒤로 겹친 원자의 글자가 비치지 않는다
+    k.mesh.userData.label?.position.copy(camera.position).sub(k.mesh.getWorldPosition(V)).setLength(ELEMENTS[k.id].r * 1.15);
+  });
+  stepGrains(dt);
+  buildLiquid();
+  liquid.visible = level > 0.05;
+  if (flask.position.y > FLASK_Y) flask.position.y = Math.max(FLASK_Y, flask.position.y - dt * 7);
+
+  // 버너 불꽃, 냉기, 새어 나오는 기체
+  emit += dt * 60;
+  while (emit >= 1) {
+    emit--;
+    if (temp > 40 && !(busy && !flask.visible)) {
+      const h = Math.min(1, (temp - 40) / 700);
+      puff(0, 0.62, 0, { spread: 0.05 + h * 0.05, speed: 0.1, up: 0.9 + h * 0.9, size: 0.3 + h * 0.4, life: 0.4 + h * 0.15, color: h > 0.35 ? '#5aa2ff' : '#ff9b38', alpha: 0.7, hot: 1, grow: -0.6, drag: 0 });
+    }
+    if (temp < 0 && Math.random() < 0.35) {
+      const a = Math.random() * 6.28;
+      puff(Math.cos(a) * 1.25, FLASK_Y + 0.2, Math.sin(a) * 1.25, { speed: 0.12, up: -0.35, size: 1, life: 2.2, color: '#eefaff', alpha: 0.22, grow: 1 });
+    }
+    if (made.length && flask.visible && Math.random() < 0.22) {
+      const m = pick(made), s = stateAt(m, temp);
+      if (s === 'gas' || s === 'dec') puff(0, FLASK_Y + (Math.random() < 0.5 ? TOP : 1.2), 0, { spread: 0.22, speed: 0.12, up: 0.45, size: 0.9, life: 2.4, color: s === 'dec' ? '#59503f' : m.color, alpha: s === 'dec' ? 0.4 : 0.22, grow: 1.6 });
+    }
+  }
+  stepPuffs(dt);
+  const frost = THREE.MathUtils.clamp(-temp / 150, 0, 1);
+  glass.color.set('#dff3ef').lerp(tmpColor.set('#ffffff'), frost);
+  glass.opacity = 0.2 + frost * 0.22; glass.roughness = 0.04 + frost * 0.5;
+  glow.intensity *= Math.exp(-dt * 3.2);
+
+  if (shards.visible) {
+    shard.forEach((s, i) => {
+      if (s.p.y > 0.04) { s.v.y -= 12 * dt; s.p.addScaledVector(s.v, dt); s.r.x += dt * 7; s.r.y += dt * 5; } else s.p.y = 0.04;
+      shards.setMatrixAt(i, M4.compose(s.p, Q.setFromEuler(s.r), s.s));
+    });
+    shards.instanceMatrix.needsUpdate = true;
+    if (!busy) shards.visible = false;
+  }
+
+  show.scale.lerp(ONE, Math.min(1, dt * 7));
+  if (!calm) show.rotation.y += dt * 0.45;
+  shake *= Math.exp(-dt * 3.5);
+  const j = () => (Math.random() - 0.5) * shake * 0.35;
+  camera.position.set(FOCUS.x + Math.sin(yaw) * Math.cos(pitch) * dist + j(), FOCUS.y + Math.sin(pitch) * dist + j(), Math.cos(yaw) * Math.cos(pitch) * dist);
+  camera.lookAt(FOCUS.x + j(), FOCUS.y, 0);
+  renderer.render(scene, camera);
+}
+
+// 화면을 가리는 패널을 뺀 빈 영역 한가운데에 실험대를 맞춘다
+const FOCUS = new THREE.Vector3(1.2, 2.1, 0), VIEW = { w: 6, h: 4.5 };
+let dist = 12;
+pitch = 0.12;
+function resize() {
+  const w = innerWidth, h = innerHeight, dock = $('dock').offsetHeight + 12, phone = w <= 760;
+  document.documentElement.style.setProperty('--dock', `${$('dock').offsetHeight}px`);
+  const top = phone ? 125 : 130, right = phone ? 0 : 332, below = phone ? dock + h * 0.17 : dock;
+  const fw = Math.max(w - right, 200), fh = Math.max(h - top - below, 120), k = 2 * Math.tan((camera.fov * Math.PI) / 360);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  dist = Math.max((VIEW.h * h) / fh / k, (VIEW.w * h) / fw / k);
+  camera.setViewOffset(w, h, right / 2, (below - top) / 2, w, h);
+  puffs.uniforms.scale.value = (h * renderer.getPixelRatio()) / k;
+}
+new ResizeObserver(resize).observe($('dock'));
+addEventListener('resize', resize);
+
+// ---------- 입력 ----------
+canvas.addEventListener('pointerdown', (e) => canvas.setPointerCapture(e.pointerId));
+canvas.addEventListener('pointermove', (e) => {
+  if (!canvas.hasPointerCapture(e.pointerId)) return;
+  yaw = THREE.MathUtils.clamp(yaw - e.movementX * 0.005, -0.7, 0.7);
+  pitch = THREE.MathUtils.clamp(pitch + e.movementY * 0.004, 0.02, 0.7);
+});
+$('tray').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) put(b.dataset.add); });
+$('contents').addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b) remove(b.dataset.remove); });
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { selected = +b.dataset.tab; showModel(made[selected].id); drawCard(); } });
+document.querySelector('.switch').addEventListener('click', (e) => { const b = e.target.closest('[data-tray]'); if (b) { tray = b.dataset.tray; drawTray(); } });
+$('combine').addEventListener('click', mix);
+$('empty').addEventListener('click', () => { if (busy) return; reset(); say('플라스크를 비웠어요.'); draw(); });
+function heatTo() {
+  const before = states();
+  temp = toTemp(+$('temp').value);
+  $('temp-out').textContent = `${temp}°C`;
+  $('temp').setAttribute('aria-valuetext', `${temp}도`);
+  const after = states();
+  made.forEach((m, i) => {
+    if (before[i] === after[i]) return;
+    const pair = `${before[i]}>${after[i]}`;
+    const word = { 'solid>liquid': '녹아서 액체가 됐어요 (융해)', 'liquid>solid': '얼어서 고체가 됐어요 (응고)', 'liquid>gas': '끓어서 기체가 됐어요 (기화)', 'gas>liquid': '식어서 액체가 됐어요 (액화)', 'solid>gas': m.sub !== undefined ? '고체에서 바로 기체가 됐어요 (승화)' : '녹고 끓어서 기체가 됐어요', 'gas>solid': m.sub !== undefined ? '기체에서 바로 고체가 됐어요 (승화)' : '식고 얼어서 고체가 됐어요' }[pair] ?? (after[i] === 'dec' ? '너무 뜨거워서 다른 물질로 분해돼요' : '다시 온전한 상태로 보여 드려요');
+    say(`${m.name}: ${word}.`);
+  });
+  recordStates();
+  drawCard(false);
+  // 섞어 둔 물질이 반응 온도에 닿으면 저절로 반응한다
+  if (!made.length && !busy) { const out = combine(items, temp); if (out.reaction?.minT && out.type === 'reaction') mix(); }
+}
+$('temp').addEventListener('input', heatTo);
+$('room').addEventListener('click', () => { $('temp').value = 50; heatTo(); });
+$('hint').addEventListener('click', () => { hintOn = !hintOn; drawQuest(); });
+$('skip').addEventListener('click', () => { nextQuest(quest); drawQuest(); });
+const drawMute = () => { $('mute').textContent = muted ? '소리 꺼짐' : '소리 켜짐'; $('mute').setAttribute('aria-pressed', muted); };
+$('mute').addEventListener('click', () => { muted = !muted; save(); drawMute(); });
+$('open-book').addEventListener('click', () => {
+  const dots = (id) => ['solid', 'liquid', 'gas'].map((s) => (found[id].includes(s) ? '●' : '○')).join('');
+  $('book-molecules').innerHTML = Object.values(MOLECULES).map((m) => found[m.id]
+    ? `<button type="button" class="got" data-goal="${m.id}"><b>${sub(m.id)}</b><small>${m.name}</small><span class="dots" aria-label="본 상태: ${found[m.id].map((s) => STATE[s]).join(', ') || '없음'}">${dots(m.id)}</span></button>`
+    : `<button type="button" data-goal="${m.id}"><b>?</b><small>${m.q}</small></button>`).join('');
+  $('book-reactions').innerHTML = Object.values(REACTIONS).map((r) => done.includes(r.key)
+    ? `<button type="button" class="got" data-goal="${r.key}"><b>${r.title}</b><small>${sub(r.eq)}</small></button>`
+    : `<button type="button" data-goal="${r.key}"><b>?</b><small>${r.q}</small></button>`).join('');
+  $('book').showModal();
+});
+$('book').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-goal]');
+  if (!b || isDone(b.dataset.goal)) return;
+  quest = b.dataset.goal; hintOn = false; drawQuest(); $('book').close();
+});
+
+nextQuest();
+drawMute(); drawTray(); draw(); heatTo(); resize();
+requestAnimationFrame(frame);
