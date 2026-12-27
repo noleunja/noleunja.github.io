@@ -1,8 +1,8 @@
 import {
   ALLY_HP, FARM_COSTS, INCOME, MERCENARIES, STAGES, createBattle,
   summon, improveFarm, blast, step
-} from './engine.js';
-import { mercenaryArt, renderBattle } from './art.js';
+} from './engine.js?v=campaign-13';
+import { mercenaryArt, renderBattle } from './art.js?v=campaign-13';
 
 const byId = id => document.getElementById(id);
 const ui = Object.fromEntries([
@@ -93,30 +93,21 @@ const logo = ui.logo.getContext('2d');
 logo.imageSmoothingEnabled = false;
 logo.drawImage(mercenaryArt[0], 1, 1, 41, 41);
 
-function stageMenu() {
-  const tabs = STAGES.map((stage, index) => {
-    const tab = document.createElement('button');
-    tab.type = 'button';
-    tab.disabled = index > unlocked;
-    tab.textContent = '0' + (index + 1) + ' ' + stage.short;
-    tab.setAttribute('aria-current', index === battle.stageIndex);
-    if (tab.disabled) {
-      tab.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 12 13" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3.4 5V3.8a2.6 2.6 0 0 1 5.2 0V5M2 5h8v6.6H2z"/></svg>');
-      tab.setAttribute('aria-label', stage.name + ', 이전 전장 클리어 후 잠금 해제');
-    }
-    tab.addEventListener('click', () => {
-      if (index !== battle.stageIndex) reset(index);
-    });
-    return tab;
-  });
-  ui['stage-nav'].replaceChildren(...tabs);
+function stageNumber(index) {
+  return String(index + 1).padStart(2, '0');
 }
 
-const INTRO = [
-  ['숲의 마지막 등불', '방패버섯을 먼저 보내고 침버섯으로 뒤를 받쳐 봐.'],
-  ['안개 속에 숨어든 그림자', '원거리 적이 많아. 방패버섯을 앞세워 전열을 만들어 봐.'],
-  ['검은뿌리의 심장', '초반에 포자 농장을 올리고, 적이 모이면 충격파를 써 봐.']
-];
+function stageMenu() {
+  const options = STAGES.map((stage, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.disabled = index > unlocked;
+    option.textContent = stageNumber(index) + ' · ' + stage.name + (option.disabled ? ' (잠김)' : '');
+    return option;
+  });
+  ui['stage-nav'].replaceChildren(...options);
+  ui['stage-nav'].value = String(battle.stageIndex);
+}
 
 function showScene(title, description, action) {
   ui['scene-message'].hidden = false;
@@ -133,19 +124,22 @@ function updateScene() {
   ui['strip-state'].textContent = { ready: '출전 대기', running: '교전 중', paused: '일시정지', won: '전장 확보', lost: '요새 함락' }[phase];
   ui.pause.disabled = phase !== 'running' && phase !== 'paused';
   ui['pause-label'].textContent = phase === 'paused' ? '계속' : '일시정지';
-  if (phase === 'ready') showScene(...INTRO[battle.stageIndex], '전투 시작');
+  if (phase === 'ready') showScene(battle.stage.intro ?? battle.stage.detail, battle.stage.tip, '전투 시작');
   else if (phase === 'paused') showScene('일시정지', '준비되면 전투를 이어가자.', '계속하기');
   else if (phase === 'running') ui['scene-message'].hidden = true;
   else if (phase === 'won') {
     const next = STAGES[battle.stageIndex + 1];
-    showScene(next ? '전장 확보!' : '숲을 지켜냈어!', next ? next.name + ' 전장이 열렸어.' : '세 전장의 그림자 성채를 모두 무너뜨렸어.', next ? '다음 전장' : '다시 플레이');
+    showScene(next ? '전장 확보!' : '숲을 지켜냈어!', next ? next.name + ' 전장이 열렸어.' : '그림자 성채 ' + STAGES.length + '곳을 모두 무너뜨렸어.', next ? '다음 전장' : '다시 플레이');
   } else showScene('등불이 꺼졌어', '방패버섯으로 버티면서 화력을 쌓아 봐.', '다시 도전');
 }
 
 function reset(stageIndex = battle.stageIndex) {
   battle = createBattle(stageIndex);
-  ui.battle.dataset.stage = String(stageIndex);
-  ui.chapter.textContent = 'STAGE 0' + (stageIndex + 1);
+  const [hue, saturation] = battle.stage.palette ?? [0, 1];
+  ui.battle.dataset.terrain = battle.stage.terrain ?? 'woods';
+  ui.battle.style.setProperty('--stage-hue', hue + 'deg');
+  ui.battle.style.setProperty('--stage-saturation', saturation);
+  ui.chapter.textContent = 'STAGE ' + stageNumber(stageIndex) + ' / ' + STAGES.length;
   ui['stage-title'].textContent = battle.stage.name;
   ui['stage-detail'].textContent = battle.stage.detail;
   notify('');
@@ -211,7 +205,7 @@ function updateHud() {
   const minutes = String(Math.floor(elapsed / 60)).padStart(2, '0');
   const seconds = String(elapsed % 60).padStart(2, '0');
   setText(ui.clock, minutes + ':' + seconds);
-  setText(ui.wave, battle.wave ? '웨이브 ' + battle.wave + ' / 3' : (started ? '접근 중' : '대기 중'));
+  setText(ui.wave, battle.wave ? '웨이브 ' + battle.wave + ' / ' + battle.stage.waves.length : (started ? '접근 중' : '대기 중'));
   setText(ui.energy, String(Math.floor(battle.energy)));
   setText(ui.income, '+' + INCOME[battle.farm] + '/초');
   for (const [index, { button, timer }] of cards.entries()) {
@@ -239,6 +233,10 @@ ui.start.addEventListener('click', () => {
     launch();
   }
 });
+ui['stage-nav'].addEventListener('change', () => {
+  const index = Number(ui['stage-nav'].value);
+  if (index <= unlocked && STAGES[index] && index !== battle.stageIndex) reset(index);
+});
 ui.pause.addEventListener('click', togglePause);
 ui.restart.addEventListener('click', () => reset());
 ui.upgrade.addEventListener('click', () => {
@@ -265,7 +263,7 @@ ui['help-dialog'].addEventListener('close', () => {
   pauseFromHelp = false;
 });
 document.addEventListener('keydown', event => {
-  if (event.repeat || event.altKey || event.metaKey || event.ctrlKey || ui['help-dialog'].open) return;
+  if (event.repeat || event.altKey || event.metaKey || event.ctrlKey || ui['help-dialog'].open || event.target === ui['stage-nav']) return;
   if (event.key === 'p' || event.key === 'P' || event.code === 'KeyP') {
     event.preventDefault();
     togglePause();
@@ -289,7 +287,10 @@ function frame(now) {
   const previous = battle.phase;
   const wave = battle.wave;
   step(battle, delta);
-  if (battle.wave !== wave) notify(battle.wave === 3 ? '마지막 웨이브! 우두머리 접근 중' : '웨이브 ' + battle.wave + ' 시작');
+  if (battle.wave !== wave) {
+    const message = battle.wave === battle.stage.waves.length ? '마지막 웨이브!' : '웨이브 ' + battle.wave + ' 시작';
+    notify(message);
+  }
   if (previous !== battle.phase) {
     if (battle.phase === 'won') {
       unlocked = Math.max(unlocked, Math.min(STAGES.length - 1, battle.stageIndex + 1));
@@ -309,6 +310,6 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-reset(0);
+reset(unlocked);
 soundButton();
 requestAnimationFrame(frame);

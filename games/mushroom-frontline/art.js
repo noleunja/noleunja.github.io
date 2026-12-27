@@ -1,4 +1,4 @@
-import { BASE_X, FIELD_WIDTH } from './engine.js';
+import { BASE_X, FIELD_WIDTH } from './engine.js?v=campaign-13';
 
 const INK = '#281929';
 const PALETTES = [
