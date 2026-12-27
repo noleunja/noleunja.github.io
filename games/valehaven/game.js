@@ -30,6 +30,7 @@ import {
   resolveCollision,
   xpForLevel,
 } from './shared.js';
+import { buildProceduralEnvMap } from './textures.js';
 import { buildWorld } from './world.js';
 
 const SAVE_KEY = 'valehaven_save_v1';
@@ -111,9 +112,10 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
+renderer.toneMappingExposure = 1.02;
 
 const scene = new THREE.Scene();
+scene.environment = buildProceduralEnvMap(renderer);
 const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.4, 380);
 const world = buildWorld(scene);
 
