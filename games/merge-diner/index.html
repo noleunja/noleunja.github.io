@@ -8,8 +8,9 @@
   <title>달그락 식당 · 노른자 플레이</title>
   <link rel="icon" href="../../assets/play-icon.png">
   <link rel="stylesheet" href="../../assets/play.css">
-  <link rel="stylesheet" href="./game.css?v=fit-screen">
-  <script type="module" src="./game.js?v=fit-screen"></script>
+  <link rel="stylesheet" href="./game.css?v=ranking">
+  <script type="module" src="./game.js?v=ranking"></script>
+  <script type="module" src="/assets/ranking.js?v=unit"></script>
   <link rel="manifest" href="/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js?v=language-menu" defer></script>
@@ -35,6 +36,11 @@
       <div class="grid" id="grid" role="group" aria-label="조리대" aria-describedby="game-instructions"></div>
       <div class="game-overlay" id="overlay">
         <p class="game-result" id="result" role="status"></p>
+        <form class="ranking-form" id="ranking-form" hidden>
+          <label class="sr-only" for="ranking-name">순위에 남길 이름</label>
+          <input id="ranking-name" maxlength="24" autocomplete="nickname" enterkeyhint="done">
+          <button type="submit">순위 등록</button>
+        </form>
         <button id="start" class="feature-action" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="start-label">영업 시작</span></button>
       </div>
     </div>
@@ -43,6 +49,11 @@
       <button type="button" id="trash" disabled>버리기</button>
     </div>
     <p class="game-status" id="status" role="status"></p>
+    <section class="ranking" aria-labelledby="ranking-title">
+      <h2 id="ranking-title">순위</h2>
+      <ol id="ranking-list" data-game="merge-diner" data-unit="원"></ol>
+      <p class="ranking-status" id="ranking-status" role="status">순위를 불러오고 있어요.</p>
+    </section>
     <noscript><p>게임을 플레이하려면 JavaScript를 켜 주세요.</p></noscript>
   </main>
 </body>

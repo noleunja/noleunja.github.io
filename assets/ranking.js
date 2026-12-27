@@ -7,6 +7,7 @@ const list = document.querySelector('#ranking-list');
 const status = document.querySelector('#ranking-status');
 const start = document.querySelector('#start');
 const game = list.dataset.game;
+const unit = list.dataset.unit ?? '점';
 const fallbackName = randomNickname('ko');
 let memberNickname = '';
 let pendingScore = 0;
@@ -50,7 +51,7 @@ async function loadRanking() {
       name.className = 'rank-name';
       name.textContent = entry.get('name');
       score.className = 'rank-score';
-      score.textContent = `${entry.get('score')}점`;
+      score.textContent = `${entry.get('score').toLocaleString('ko-KR')}${unit}`;
       item.classList.toggle('mine', entry.id === myEntryId);
       item.append(name, score);
       return item;

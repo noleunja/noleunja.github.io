@@ -157,6 +157,8 @@ function endGame() {
   say('');
   render();
   start.focus();
+  // ranking.js offers to post the score.
+  document.dispatchEvent(new CustomEvent('game:end', { detail: { score } }));
 }
 
 function startGame() {
