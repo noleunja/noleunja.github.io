@@ -204,8 +204,8 @@ const countIn = (formula) => {
 };
 export { countIn };
 
-// 합성 방법. by가 없는 반응은 섞기만 해도 일어난다
-export const JOINS = { mix: '그냥 섞기', heat: '가열하기', spark: '불꽃 튀기기', light: '빛 쪼이기', catalyst: '촉매 넣기' };
+// 합성 방법. by가 없는 반응은 섞기만 해도 일어난다. by의 heat는 버튼 없이 온도가 minT를 넘으면 일어난다
+export const JOINS = { mix: '그냥 섞기', spark: '불꽃 튀기기', light: '빛 쪼이기', catalyst: '촉매 넣기' };
 // 반응물과 생성물은 화학 반응식에서 읽는다. minT: 가열이나 촉매로 반응이 시작되는 대략의 온도(°C)
 // 한 물질끼리 이어지는 반응은 물질 id와 겹치지 않게 +를 앞에 붙인다
 const keyFor = (ids) => (ids.length === 1 ? `+${ids[0]}` : ids.slice().sort().join('+'));
@@ -377,9 +377,9 @@ export function combine(items, temp, how = 'mix') {
   const reaction = REACTIONS[keyFor(kinds)];
   if (reaction) {
     const { by, minT = -Infinity } = reaction, hot = temp >= minT, cold = (text) => ({ type: 'cold', reaction, text });
-    if (by && how === 'mix' && !(by.includes('heat') && hot)) return cold('섞였지만 아직 조용해요. 반응을 시작할 에너지나 촉매가 필요해요. 다른 방법을 골라 보세요.');
+    if (by && how === 'mix' && !(by.includes('heat') && hot)) return cold(by.includes('heat') ? `섞였지만 아직 조용해요. 온도를 ${minT}°C 넘게 올려 보세요.` : '섞였지만 아직 조용해요. 반응을 시작할 에너지나 촉매가 필요해요. 다른 방법을 골라 보세요.');
     if (by && how !== 'mix' && !by.includes(how)) return cold(`${JOINS[how]}: 이 방법으로는 반응이 시작되지 않아요. 다른 방법을 골라 보세요.`);
-    if (by && (how === 'heat' || how === 'catalyst') && !hot) return cold(`${JOINS[how]}: 온도가 모자라요. ${minT}°C 넘게 올려 보세요.`);
+    if (by && how === 'catalyst' && !hot) return cold(`${JOINS[how]}: 온도가 모자라요. ${minT}°C 넘게 올려 보세요.`);
     return { type: 'reaction', reaction, minT: reaction.minT, products: reaction.to.map((x) => substance(x.id)) };
   }
   if (kinds.some((k) => MOLECULES[k])) return { type: 'none', text: kinds.length > 1 ? '섞였지만 반응하지 않아요. 다른 짝을 찾아보세요.' : '한 가지 물질뿐이에요. 온도를 바꾸거나 다른 물질을 섞어 보세요.' };

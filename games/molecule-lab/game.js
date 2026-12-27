@@ -352,7 +352,7 @@ function drawQuest() {
   $('hint').hidden = $('skip').hidden = !quest;
   if (!quest) { $('quest-text').textContent = '모든 물질과 반응을 찾았어요! 이제 진짜 화학자예요.'; return; }
   const m = MOLECULES[quest], r = RULES[m?.via ?? quest];
-  const recipe = m && !m.via ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') + (m.alloy ? `, ${m.mp}°C 이상` : '') : r.how ? `${METHODS[r.how]} 분해${r.minT > 25 ? `, ${r.minT}°C 이상` : r.how === 'electric' ? ', 액체 상태에서' : ''}` : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.by ? `, ${r.by.map((h) => JOINS[h]).join(' 또는 ')}${r.minT ? ` (${r.minT}°C 이상)` : ''}` : ''}`;
+  const recipe = m && !m.via ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') + (m.alloy ? `, ${m.mp}°C 이상` : '') : r.how ? `${METHODS[r.how]} 분해${r.minT > 25 ? `, ${r.minT}°C 이상` : r.how === 'electric' ? ', 액체 상태에서' : ''}` : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.by ? `, ${r.by.map((h) => JOINS[h] ?? '온도 올리기').join(' 또는 ')}${r.minT ? ` (${r.minT}°C 이상)` : ''}` : ''}`;
   $('quest-text').innerHTML = (m ?? r).q + (hintOn ? `<br>→ ${recipe}` : '');
 }
 function drawContents() {
@@ -366,7 +366,7 @@ function drawTray() {
   document.querySelectorAll('[data-tray]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tray === tray));
   const tools = (attr, rows) => rows.map(([k, name, what, c]) => `<button class="made" type="button" data-${attr}="${k}" style="--c:${c}"><b>${name}</b><small>${what}</small></button>`).join('');
   $('tray').innerHTML = tray === 'split' ? tools('split', [['heat', '가열 분해', '필요한 온도까지 올려요', '#d8431f'], ['electric', '전기 분해', '액체에 전기를 흘려요', '#2d7fd0'], ['light', '빛 쪼이기', '강한 빛을 비춰요', '#f3cc2b'], ['atoms', '원자로 쪼개기', '상상 실험: 모든 결합을 끊어요', '#7b45cf']])
-    : tools('join', [['mix', JOINS.mix, '한데 넣고 기다려요', '#7fae8d'], ['heat', JOINS.heat, '필요한 온도까지 올려요', '#d8431f'], ['spark', JOINS.spark, '번개처럼 순간 에너지를 줘요', '#2d7fd0'], ['light', JOINS.light, '강한 빛을 비춰요', '#f3cc2b'], ['catalyst', JOINS.catalyst, '반응을 쉽게 해 줘요', '#7b45cf']]);
+    : tools('join', [['mix', JOINS.mix, '한데 넣고 기다려요', '#7fae8d'], ['spark', JOINS.spark, '번개처럼 순간 에너지를 줘요', '#2d7fd0'], ['light', JOINS.light, '강한 빛을 비춰요', '#f3cc2b'], ['catalyst', JOINS.catalyst, '반응을 쉽게 해 줘요', '#7b45cf']]);
 }
 function drawShelf() {
   $('shelf').innerHTML = Object.keys(found).map((id) => `<button type="button" data-add="${id}" style="--c:${MOLECULES[id].color}"><b>${sub(id)}</b><small>${MOLECULES[id].name}</small></button>`).join('') || '<p>아직 만든 물질이 없어요. 원소를 넣고 합치면 여기에 모여요.</p>';
@@ -499,8 +499,6 @@ function heatUpTo(t) { $('temp').value = Math.ceil((50 + 50 * Math.sqrt((t - 25)
 function mix(how) {
   if (busy) return;
   if (!items.length) { say('플라스크가 비었어요. 조합에서 원소나 만든 물질을 넣으세요.'); sfx.nope(); return; }
-  const need = how === 'heat' && combine(items, 1500, 'heat').minT;
-  if (need && temp < need) { heatUpTo(need); return; }
   const out = combine(items, temp, how);
   if (how === 'spark') { sfx.zap(); burst('#7fd0ff'); }
   if (how === 'light') { glow.color.set('#fff3b0'); glow.intensity = calm ? 25 : 120; }
@@ -732,6 +730,7 @@ $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-t
 document.querySelector('.switch').addEventListener('click', (e) => { const b = e.target.closest('[data-tray]'); if (b) { tray = b.dataset.tray; drawTray(); } });
 $('periodic').innerHTML = Object.entries(ELEMENTS).map(([e, d]) => `<button type="button" data-add="${e}" class="${USABLE.has(e) ? 'usable' : ''}" style="--c:${d.color};--period:${d.at[1] + (d.at[1] > 6 ? 2 : 1)};--group:${d.at[0] + 1}" aria-label="${d.n}번 ${d.name} ${e} 넣기${USABLE.has(e) ? ', 물질을 만들 수 있음' : ''}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('');
 $('open-table').addEventListener('click', () => { drawShelf(); drawContents(); openItem(peek ?? 'O'); $('table').showModal(); });
+$('table').addEventListener('close', heatTo); // 이미 뜨거울 때 넣은 재료도 창을 닫으면 반응한다
 $('table').addEventListener('click', (e) => {
   const add = e.target.closest('[data-add]'), step = e.target.closest('[data-step]'), tab = e.target.closest('[data-shelf]');
   if (add) { put(add.dataset.add); openItem(add.dataset.add); }
@@ -769,7 +768,7 @@ function heatTo() {
   drawCard(false);
   // 섞어 둔 물질이 반응 온도에 닿으면 저절로 반응한다
   if (!busy) { const out = decompose(items, temp, 'heat'); if (out.type === 'reaction') { react(out); return; } }
-  if ((!made.length || new Set(items).size === 1) && !busy) { const out = combine(items, temp); if (out.minT) mix('mix'); }
+  if (!busy) { const out = combine(items, temp); if (out.minT) mix('mix'); }
   if (!busy) checkFire($('message').innerHTML === told);
 }
 $('temp').addEventListener('input', heatTo);
