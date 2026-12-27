@@ -213,7 +213,7 @@ button { cursor: pointer; }
 .art-submission { background: radial-gradient(ellipse at 50% 90%, #f3e8ff, #ddc8fa 75%); }
 .art-submission img { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; background: white; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1); }
 .art-submission img.card-thumb,
-.entry-art > img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; box-shadow: none; }
+.entry-art > img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; box-shadow: none; scale: none; }
 .art-chicken-tank { background: #d7c8f3 url("./chicken-tank.webp") center / cover no-repeat; }
 .art-stamp-book { background: #f3c49f url("./stamp-book.webp") center / cover no-repeat; }
 .art-calculator { background: radial-gradient(ellipse at 50% 95%, #dbf4c7, #b7dfb2 80%); }
