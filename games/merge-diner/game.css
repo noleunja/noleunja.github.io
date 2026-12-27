@@ -1,0 +1,52 @@
+.game { --wood: #5a3424; --tomato: #c63d24; width: min(480px, calc(100% - 36px)); margin: clamp(1rem, 4vw, 2rem) auto 2.5rem; }
+.game h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 3rem); line-height: 1.15; letter-spacing: -0.085em; }
+.game-instructions { margin: 0.6rem 0 1.1rem; color: var(--muted); word-break: keep-all; }
+.scoreboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0 0 0.75rem; }
+.scoreboard div { border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem 0.3rem; background: white; text-align: center; }
+.scoreboard dt { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+.scoreboard dd { margin: 0; color: var(--tomato); font: 800 clamp(1.05rem, 5vw, 1.5rem)/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.unit { padding-left: 0.15rem; font-size: 0.73rem; }
+
+.board { position: relative; overflow: hidden; padding: 0 0.7rem 0.7rem; border-radius: 19px; background: #f3d3a0; }
+
+/* Order tickets hang from the rail above the counter. */
+.orders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0 -0.7rem 0.7rem; padding: 0 0.7rem; border-top: 10px solid var(--wood); list-style: none; }
+.ticket { display: grid; position: relative; width: 100%; justify-items: center; padding: 0.5rem 0.2rem 0.45rem; border: 0; border-radius: 0 0 12px 12px; background: #fffdf8; box-shadow: 0 3px 0 #d6ac70; color: #3b2418; font: inherit; cursor: pointer; touch-action: manipulation; }
+.ticket-guest { position: absolute; top: 0.3rem; left: 0.4rem; font-size: 1rem; }
+.ticket-dish { font-size: 2rem; line-height: 1.2; }
+.ticket-name { font-size: 0.8rem; font-weight: 700; }
+.ticket-pay { color: #9a4a1c; font-size: 0.76rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ticket.ready { background: #fff1a6; box-shadow: 0 3px 0 #dc9f2c; }
+.ticket.ready .ticket-pay { color: #1f6b34; }
+
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cell { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 12px; background: #fbe6c2; box-shadow: inset 0 3px 0 #dfb679; font-size: clamp(1.5rem, 8.5vw, 2.4rem); line-height: 1; cursor: pointer; }
+.cell, .ticket-dish, .ticket-guest, .drag-ghost { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.cell[data-chain="0"], .cell[data-chain="1"], .cell[data-chain="2"] { box-shadow: 0 3px 0 #c99d5f; }
+.cell[data-chain="0"] { background: #ffffff; }
+.cell[data-chain="1"] { background: #ffeeb0; }
+.cell[data-chain="2"] { background: #dcf2c6; }
+.cell:not([data-level=""])::after { content: attr(data-level); position: absolute; right: 3px; bottom: 3px; min-width: 1.05rem; border-radius: 999px; background: var(--wood); color: white; font: 800 0.66rem/1.05rem system-ui, sans-serif; }
+.cell.selected { outline: 3px solid var(--tomato); outline-offset: 1px; translate: 0 -3px; }
+.cell.dragging { opacity: 0.35; }
+.cell.pop { animation: pop 240ms ease-out; }
+.cell:focus-visible, .ticket:focus-visible { outline-offset: 1px; }
+@keyframes pop { from { scale: 0.55; } 60% { scale: 1.14; } to { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .cell.pop { animation: none; } }
+.drag-ghost { position: fixed; top: 0; left: 0; z-index: 10; margin: -2.6rem 0 0 -1.4rem; font-size: 2.8rem; line-height: 1; pointer-events: none; filter: drop-shadow(0 6px 5px #0005); }
+
+.game-overlay { display: grid; position: absolute; inset: 0; gap: 0.6rem; justify-items: center; align-content: center; padding: 1rem; text-align: center; background: #3b2418d9; }
+.game-overlay .feature-action { border: 0; background: #ffdf76; color: #261b3a; }
+.game-overlay .feature-action:hover { background: #fff0aa; }
+.game-overlay .play-triangle { border-left-color: #261b3a; }
+.game-overlay .feature-action:focus-visible { outline-color: #fff1bd; }
+.game-result { margin: 0; color: #fff6e4; font-weight: 800; word-break: keep-all; }
+.game-result:empty { display: none; }
+
+/* Stays reachable on short phones, where the counter fills the screen. */
+.game-controls { display: flex; position: sticky; bottom: 0; gap: 0.6rem; padding: 0.75rem 0 0.6rem; background: var(--page); }
+.game-controls button { min-height: 48px; flex: 1; padding: 0.55rem; border: 1px solid #e3cba6; border-radius: 12px; background: #fbf1df; color: var(--wood); font: inherit; font-weight: 800; touch-action: manipulation; }
+.game-controls .primary { flex: 2; border-color: var(--tomato); background: var(--tomato); color: white; }
+.game-controls button:disabled { cursor: default; opacity: 0.5; }
+.game-controls button:not(:disabled):hover { filter: brightness(1.06); }
+.game-status { min-height: 1.5em; margin: 0; color: var(--muted); font-size: 0.92rem; text-align: center; }

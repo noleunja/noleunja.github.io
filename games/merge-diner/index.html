@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf7">
+  <meta name="description" content="같은 음식을 합쳐 요리를 완성하고 120초 동안 손님 주문을 내보내는 노른자 플레이 머지 게임.">
+  <title>달그락 식당 · 노른자 플레이</title>
+  <link rel="icon" href="../../assets/play-icon.png">
+  <link rel="stylesheet" href="../../assets/play.css">
+  <link rel="stylesheet" href="./game.css?v=open">
+  <script type="module" src="./game.js?v=open"></script>
+  <link rel="manifest" href="/play.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/play-app-180.png">
+  <script src="/assets/play-pwa.js?v=language-menu" defer></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
+  <script src="/assets/analytics.js?v=consent"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="../../"><span class="brand-icon" aria-hidden="true"><span></span></span><span>노른자<span class="brand-play"> 플레이</span></span></a>
+    </div>
+  </header>
+  <main class="game">
+    <h1>달그락 식당</h1>
+    <p class="game-instructions" id="game-instructions">같은 음식 두 개를 합치면 더 근사한 요리가 돼요. 120초 동안 주문받은 요리를 만들어 주문서를 눌러 내보내요.</p>
+    <dl class="scoreboard">
+      <div><dt>남은 시간</dt><dd><span id="time">120</span><span class="unit">초</span></dd></div>
+      <div><dt>매출</dt><dd><span id="score">0</span><span class="unit">원</span></dd></div>
+      <div><dt>최고 매출</dt><dd><span id="best">0</span><span class="unit">원</span></dd></div>
+    </dl>
+    <div class="board">
+      <ul class="orders" id="orders" aria-label="주문서"></ul>
+      <div class="grid" id="grid" role="group" aria-label="조리대" aria-describedby="game-instructions"></div>
+      <div class="game-overlay" id="overlay">
+        <p class="game-result" id="result" role="status"></p>
+        <button id="start" class="feature-action" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="start-label">영업 시작</span></button>
+      </div>
+    </div>
+    <div class="game-controls">
+      <button type="button" id="spawn" class="primary" disabled>재료 꺼내기</button>
+      <button type="button" id="trash" disabled>버리기</button>
+    </div>
+    <p class="game-status" id="status" role="status"></p>
+    <noscript><p>게임을 플레이하려면 JavaScript를 켜 주세요.</p></noscript>
+  </main>
+</body>
+</html>
