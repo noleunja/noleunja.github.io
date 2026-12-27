@@ -62,7 +62,9 @@ function start() {
   overlay.hidden = true;
   showNext();
   scoreText.textContent = 0;
-  canvas.focus();
+  // On phones the title would push the box off screen; bring the scoreboard to the top.
+  document.querySelector('.scoreboard').scrollIntoView({ block: 'start' });
+  canvas.focus({ preventScroll: true });
 }
 
 function release() {

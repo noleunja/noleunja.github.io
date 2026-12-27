@@ -168,6 +168,8 @@ function startGame() {
   for (let count = 0; count < 6; count++) spawn(board);
   orders = [0, 1, 2].map(order);
   overlay.hidden = true;
+  // On phones the title would push the counter off screen; bring the scoreboard to the top.
+  document.querySelector('.scoreboard').scrollIntoView({ block: 'start' });
   timer = setInterval(() => {
     timeLeft -= 1;
     if (timeLeft <= 0) endGame();

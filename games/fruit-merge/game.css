@@ -35,3 +35,6 @@
 .rank-score { color: var(--purple); font-weight: 800; font-variant-numeric: tabular-nums; }
 .ranking-status { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
 .ranking-status:empty { display: none; }
+/* Fit the whole box under the scoreboard on short screens (box is 2:3). */
+.scoreboard { scroll-margin-top: 8px; }
+.board { max-width: calc((100vh - 110px) / 1.5); max-width: calc((100dvh - 110px) / 1.5); margin-inline: auto; }

@@ -50,3 +50,8 @@
 .game-controls button:disabled { cursor: default; opacity: 0.5; }
 .game-controls button:not(:disabled):hover { filter: brightness(1.06); }
 .game-status { min-height: 1.5em; margin: 0; color: var(--muted); font-size: 0.92rem; text-align: center; }
+/* Fit tickets, counter and buttons under the scoreboard on short screens. */
+.scoreboard { scroll-margin-top: 8px; }
+.board, .game-controls { max-width: calc((100vh - 230px) / 1.4); max-width: calc((100dvh - 230px) / 1.4); margin-inline: auto; }
+/* Leaves enough page below the title for the scoreboard to scroll to the top on phones. */
+@media (max-width: 600px) { .game { min-height: calc(100vh + 10rem); min-height: calc(100dvh + 10rem); } }
