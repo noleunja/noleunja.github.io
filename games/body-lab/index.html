@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef3f4">
+<title>인체 실험실 · 노른자 플레이</title>
+<meta name="description" content="3D 인체를 계통별로 분해하고, 물, 산소, 온도를 바꿔 장기와 세포의 변화를 실험해 보세요.">
+<link rel="canonical" href="https://play.noleunja.com/details/body-lab/">
+<link rel="icon" href="/assets/play-icon.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
+<script src="/assets/analytics.js?v=consent"></script>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <a href="/">← 노른자 플레이</a>
+  <h1>인체 실험실</h1>
+  <nav id="modes" aria-label="보기 방식">
+    <button type="button" data-mode="explore" aria-pressed="true">분해하기</button>
+    <button type="button" data-mode="lab" aria-pressed="false">실험하기</button>
+    <button type="button" data-mode="mission" aria-pressed="false">미션</button>
+  </nav>
+</header>
+<main>
+  <section id="stage" aria-label="3D 인체">
+    <div id="labels" aria-hidden="true"></div>
+    <p id="status" role="status">인체 모델을 불러오는 중</p>
+    <button type="button" id="home" title="처음 위치로 돌아가기">시점 초기화</button>
+  </section>
+
+  <section id="left" aria-label="계통과 장기">
+    <h2>계통</h2>
+    <div id="systems"></div>
+    <article id="organ" aria-live="polite">
+      <h2 id="organName">부위를 눌러 보세요</h2>
+      <p id="organMeta">몸의 어느 부위든 누르면 하는 일과 세포를 볼 수 있습니다.</p>
+      <div id="organBody" hidden>
+        <p id="organFn"></p>
+        <button type="button" id="solo" aria-pressed="false">이 부위만 보기</button>
+        <div id="organLoad"><span>받는 부담</span><meter min="0" max="1" low="0.35" high="0.65" optimum="0"></meter><output></output></div>
+        <ul id="organFx" class="fx"></ul>
+        <h3 id="cellName"></h3>
+        <canvas id="cell" role="img"></canvas>
+        <ul id="cellFx" class="fx"></ul>
+      </div>
+    </article>
+  </section>
+
+  <section id="right" aria-label="조작판">
+    <div data-for="explore">
+      <h2>분해</h2>
+      <label class="slider"><span>부위 떼어 내기 <output id="explodeOut">0%</output></span><input type="range" id="explode" min="0" max="100" value="0"></label>
+      <button type="button" id="lineup" aria-pressed="false">계통별로 나란히 펼치기</button>
+      <label class="check"><input type="checkbox" id="half" checked> 근육은 오른쪽 절반만 보기</label>
+      <fieldset><legend>생식기관</legend><label><input type="radio" name="sex" value="female"> 여성</label><label><input type="radio" name="sex" value="male" checked> 남성</label></fieldset>
+      <p class="note">끌어서 돌리고, 휠이나 두 손가락으로 확대합니다. 오른쪽 버튼이나 두 손가락으로 끌면 옮겨집니다.</p>
+    </div>
+    <div data-for="mission" hidden>
+      <h2>미션 <span id="score"></span></h2>
+      <ol id="missions"></ol>
+      <article id="mission" aria-live="polite" hidden><h3></h3><p id="brief"></p><progress max="2" value="0" aria-label="목표 유지 시간"></progress><details><summary>힌트</summary><p id="hint"></p></details><div id="why" hidden><strong>성공했습니다</strong><p></p><button type="button" id="next">다음 미션</button></div></article>
+    </div>
+    <div data-for="lab mission" hidden>
+      <h2 class="lab-only">조건 바꾸기</h2>
+      <div id="presets" class="lab-only"></div>
+      <div id="controls"></div>
+      <div id="state"><strong id="condition"></strong><canvas id="ecg" width="600" height="80" aria-hidden="true"></canvas></div>
+      <dl id="vitals"></dl>
+      <h2>가장 영향받는 곳</h2>
+      <ol id="ranking"></ol>
+      <p class="note">쉬고 있는 70 kg 성인을 단순하게 계산한 학습용 모형입니다. 기온은 얇은 옷으로 두 시간 머문 결과를 보여 줍니다. 진단이나 응급 처치에 쓰지 마세요.</p>
+    </div>
+    <footer class="note">
+      계통 구성과 쪽수: 『인체』(스티브 파커, 사이언스북스). 그림과 글은 새로 만들었습니다.<br>
+      3D 모델: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">BodyParts3D</a>, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>. 분류하고 단순화했으며, 폐 표면, 척수와 말초신경, 림프계, 갑상샘, 여성 생식기관은 직접 만들어 더했습니다.
+    </footer>
+  </section>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
