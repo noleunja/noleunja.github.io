@@ -1,19 +1,82 @@
 // 물질 데이터와 반응 규칙. 화면 코드 없이 node로 테스트한다.
-export const ELEMENTS = {
-  H: { n: 1, name: '수소', color: '#f4f7f8', r: 0.3, val: 1 },
-  He: { n: 2, name: '헬륨', color: '#bfeef0', r: 0.3, val: 8 },
-  C: { n: 6, name: '탄소', color: '#3d4449', r: 0.42, val: 4 },
-  N: { n: 7, name: '질소', color: '#3f63e6', r: 0.41, val: 5 },
-  O: { n: 8, name: '산소', color: '#e23b30', r: 0.4, val: 6 },
-  F: { n: 9, name: '플루오린', color: '#a6e35a', r: 0.38, val: 7 },
-  Na: { n: 11, name: '나트륨', color: '#a862e8', r: 0.52, val: 1, metal: true },
-  Mg: { n: 12, name: '마그네슘', color: '#7fae8d', r: 0.5, val: 2, metal: true },
-  S: { n: 16, name: '황', color: '#f3cc2b', r: 0.47, val: 6 },
-  Cl: { n: 17, name: '염소', color: '#35bd4f', r: 0.46, val: 7 },
-  K: { n: 19, name: '칼륨', color: '#7b45cf', r: 0.56, val: 1, metal: true },
-  Ca: { n: 20, name: '칼슘', color: '#aeb6ba', r: 0.54, val: 2, metal: true },
-  Fe: { n: 26, name: '철', color: '#c96a35', r: 0.5, val: 8, metal: true },
+// 원자 번호 순서
+const SYMBOLS = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+const NAMES = '수소 헬륨 리튬 베릴륨 붕소 탄소 질소 산소 플루오린 네온 나트륨 마그네슘 알루미늄 규소 인 황 염소 아르곤 칼륨 칼슘 스칸듐 타이타늄 바나듐 크로뮴 망가니즈 철 코발트 니켈 구리 아연 갈륨 저마늄 비소 셀레늄 브로민 크립톤 루비듐 스트론튬 이트륨 지르코늄 나이오븀 몰리브데넘 테크네튬 루테늄 로듐 팔라듐 은 카드뮴 인듐 주석 안티모니 텔루륨 아이오딘 제논 세슘 바륨 란타넘 세륨 프라세오디뮴 네오디뮴 프로메튬 사마륨 유로퓸 가돌리늄 터븀 디스프로슘 홀뮴 어븀 툴륨 이터븀 루테튬 하프늄 탄탈럼 텅스텐 레늄 오스뮴 이리듐 백금 금 수은 탈륨 납 비스무트 폴로늄 아스타틴 라돈 프랑슘 라듐 악티늄 토륨 프로트악티늄 우라늄 넵투늄 플루토늄 아메리슘 퀴륨 버클륨 캘리포늄 아인슈타이늄 페르뮴 멘델레븀 노벨륨 로렌슘 러더포듐 더브늄 시보귬 보륨 하슘 마이트너륨 다름슈타튬 뢴트게늄 코페르니슘 니호늄 플레로븀 모스코븀 리버모륨 테네신 오가네손'.split(' ');
+export const KINDS = {
+  metal: { name: '금속', color: '#9fb0bd' },
+  metalloid: { name: '준금속', color: '#6fb3a6' },
+  nonmetal: { name: '비금속', color: '#f0a35c' },
+  halogen: { name: '할로젠', color: '#8fcf5a' },
+  noble: { name: '비활성 기체', color: '#bfeef0' },
+  heavy: { name: '초중원소', color: '#b9a6c9' },
 };
+const KIND_OF = { metalloid: 'B Si Ge As Sb Te', nonmetal: 'H C N O P S Se', halogen: 'F Cl Br I At', noble: 'He Ne Ar Kr Xe Rn' };
+const kindOf = (el, n) => (n >= 104 ? 'heavy' : Object.keys(KIND_OF).find((k) => KIND_OF[k].split(' ').includes(el)) ?? 'metal');
+// 주기율표 칸 [열, 행]. 란타넘족과 악티늄족은 아래 두 줄로 뺀다
+function place(n) {
+  if (n >= 57 && n <= 71) return [n - 55, 7];
+  if (n >= 89 && n <= 103) return [n - 87, 8];
+  const starts = [1, 3, 11, 19, 37, 55, 87], row = starts.findLastIndex((s) => n >= s), i = n - starts[row];
+  return [row === 0 ? i * 17 : i < 2 || row === 3 || row === 4 ? i : row < 3 ? i + 10 : i - 14, row];
+}
+// 물질을 이루는 원소의 모형용 색·반지름·원자가 전자 수
+const DETAIL = {
+  H: { color: '#f4f7f8', r: 0.3, val: 1 },
+  He: { color: '#bfeef0', r: 0.3, val: 8 },
+  C: { color: '#3d4449', r: 0.42, val: 4 },
+  N: { color: '#3f63e6', r: 0.41, val: 5 },
+  O: { color: '#e23b30', r: 0.4, val: 6 },
+  F: { color: '#a6e35a', r: 0.38, val: 7 },
+  Na: { color: '#a862e8', r: 0.52, val: 1 },
+  Mg: { color: '#7fae8d', r: 0.5, val: 2 },
+  S: { color: '#f3cc2b', r: 0.47, val: 6 },
+  Cl: { color: '#35bd4f', r: 0.46, val: 7 },
+  K: { color: '#7b45cf', r: 0.56, val: 1 },
+  Ca: { color: '#aeb6ba', r: 0.54, val: 2 },
+  Fe: { color: '#c96a35', r: 0.5, val: 8 },
+};
+Object.assign(DETAIL, { Cu: { color: '#c9773f' }, Au: { color: '#e8b923' } });
+export const ELEMENTS = Object.fromEntries(SYMBOLS.map((el, i) => {
+  const n = i + 1, kind = kindOf(el, n);
+  return [el, { n, name: NAMES[i], kind, metal: kind === 'metal', color: KINDS[kind].color, r: 0.5, at: place(n), ...DETAIL[el] }];
+}));
+// 실온(25°C)에서의 상태. 초중원소는 너무 빨리 붕괴해서 확인되지 않았다
+export function roomState({ n, kind }) {
+  if (kind === 'heavy') return null;
+  if (n === 35 || n === 80) return 'liquid';
+  return kind === 'noble' || [1, 7, 8, 9, 17].includes(n) ? 'gas' : 'solid';
+}
+
+// 쌓음 원리로 채운 뒤, 실제 배치가 다른 원소만 전자를 옮긴다. [껍질에서, 껍질로, 개수]는 바깥 껍질 기준 거리
+const ORDER = '1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f 5d 6p 7s 5f 6d 7p'.split(' ');
+const ROOM = { s: 2, p: 6, d: 10, f: 14 };
+const MOVES = { Pd: [0, 1, 2], Th: [2, 1, 2], Lr: [1, 0, 1] };
+for (const el of ['Cr', 'Cu', 'Nb', 'Mo', 'Ru', 'Rh', 'Ag', 'Pt', 'Au']) MOVES[el] = [0, 1, 1];
+for (const el of ['La', 'Ce', 'Gd', 'Ac', 'Pa', 'U', 'Np', 'Cm']) MOVES[el] = [2, 1, 1];
+export function shells(el) {
+  let left = ELEMENTS[el].n;
+  const out = [];
+  for (const o of ORDER) {
+    const k = Math.min(left, ROOM[o[1]]), i = o[0] - 1;
+    if (!k) break;
+    out[i] = (out[i] ?? 0) + k; left -= k;
+  }
+  const last = out.length - 1, [from, to, k] = MOVES[el] ?? [0, 0, 0];
+  out[last - from] -= k; out[last - to] += k;
+  return out.filter(Boolean);
+}
+// 바깥 전자 수로 본 결합 방법
+export function bonding(el) {
+  const { n, kind, at: [col, row] } = ELEMENTS[el], outer = shells(el).at(-1);
+  if (kind === 'heavy') return '너무 빨리 사라져서 어떻게 결합하는지는 대부분 이론으로만 예측해요.';
+  if (kind === 'noble') return '바깥 껍질이 이미 안정해서 거의 결합하지 않아요.';
+  if (n === 1) return '첫 껍질은 2개면 가득 차요. 1개가 모자라서 결합을 1개 해요.';
+  if (n === 5) return '바깥 전자 3개를 하나씩 나누어 보통 결합을 3개 해요.';
+  if (kind !== 'metal') return `8개를 채우려면 ${8 - outer}개가 모자라요. 그래서 보통 결합을 ${8 - outer}개 해요.${row > 1 && outer > 4 ? ' 더 많이 할 때도 있어요.' : ''}`;
+  if (col < 2 || n === 13) return `바깥 전자 ${outer}개를 내주고 +${outer} 이온이 되기 쉬워요. 전자를 받을 짝을 찾아요.`;
+  if (col > 11 && row < 7) return `바깥 전자 ${outer}개 가운데 일부나 전부를 써서 결합해요.`;
+  return '바깥 전자와 함께 안쪽 껍질의 전자도 쓸 수 있어서, 결합에 쓰는 전자 수가 여러 가지일 수 있어요.';
+}
 
 // s: SMILES 축약형. C·N·O는 빈 자리를 수소로 채우고, [대괄호]는 채우지 않는다. ~ 는 이온 결합.
 // mp/bp 녹는점/끓는점, sub 승화점, dec 분해 온도 (1기압, °C)
@@ -139,7 +202,14 @@ export function parse(s) {
 const tally = (els) => els.reduce((c, e) => ((c[e] = (c[e] ?? 0) + 1), c), {});
 const keyOf = (counts) => Object.keys(counts).sort().map((e) => e + counts[e]).join('');
 for (const m of Object.values(MOLECULES)) m.counts = tally(parse(m.s).atoms.map((a) => a.el));
+export const USABLE = new Set(Object.values(MOLECULES).flatMap((m) => Object.keys(m.counts)));
 const BY_COUNTS = new Map(Object.values(MOLECULES).map((m) => [keyOf(m.counts), m]));
+
+// 모형의 결합선으로 센 전자: 막대 하나가 전자 2개(한 쌍)
+export function sharing(m) {
+  const { bonds } = parse(m.s), pairs = bonds.reduce((n, b) => n + b.o, 0);
+  return [bonds.some((b) => !b.o) && '이온 결합: 전자를 주고받아 +와 −가 되어 끌어당겨요.', pairs && `공유 결합: 전자 ${pairs}쌍(${pairs * 2}개)을 함께 나눠 가져요.`].filter(Boolean).join(' ');
+}
 
 export function stateAt(m, t) {
   if (m.sub !== undefined) return t < m.sub ? 'solid' : 'gas';
@@ -149,7 +219,8 @@ export function stateAt(m, t) {
 }
 
 function nearHint(counts) {
-  const els = Object.keys(counts);
+  const els = Object.keys(counts), idle = els.filter((e) => !USABLE.has(e));
+  if (idle.length) return `${idle.map((e) => `${ELEMENTS[e].name}(${e})`).join(', ')}: 이 원소가 들어간 물질은 아직 이 실험실에 없어요.`;
   const label = (e, n) => `${ELEMENTS[e].name} ${Math.abs(n)}개`;
   let best = null;
   for (const m of Object.values(MOLECULES)) {
@@ -175,8 +246,9 @@ export function combine(items, temp) {
     return { type: 'reaction', reaction, products: reaction.to.map((x) => MOLECULES[x.id]) };
   }
   if (kinds.some((k) => MOLECULES[k])) return { type: 'none', text: kinds.length > 1 ? '섞였지만 반응하지 않아요. 다른 짝을 찾아보세요.' : '한 가지 물질뿐이에요. 온도를 바꾸거나 다른 물질을 섞어 보세요.' };
-  if (kinds.includes('He')) return { type: 'none', text: '헬륨은 비활성 기체예요. 전자가 꽉 차 있어서 누구와도 결합하지 않아요.' };
-  if (items.length < 2) return { type: 'none', text: '원자가 하나뿐이에요. 결합하려면 원자가 더 필요해요.' };
+  const noble = kinds.find((k) => ELEMENTS[k].kind === 'noble');
+  if (noble) return { type: 'none', text: `${ELEMENTS[noble].name}: 비활성 기체예요. 바깥 전자가 꽉 차 있어서 다른 원자와 거의 결합하지 않아요.` };
+  if (!items.length || (items.length < 2 && USABLE.has(items[0]))) return { type: 'none', text: '원자가 하나뿐이에요. 결합하려면 원자가 더 필요해요.' };
   const counts = tally(items);
   for (let d = 1; d <= Math.min(...Object.values(counts)); d++) { // 정확히 맞는 분자가 먼저
     if (Object.values(counts).some((n) => n % d)) continue;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ELEMENTS, MOLECULES, REACTIONS, QUESTS, canMix, combine, layout, stateAt } from './chem.js';
+import { ELEMENTS, KINDS, MOLECULES, REACTIONS, QUESTS, USABLE, bonding, canMix, combine, layout, roomState, sharing, shells, stateAt } from './chem.js';
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,24 +113,18 @@ function paint(w, h, draw) {
   add(scene, box(30, 0.3, 8), std('#26383a', 0.38), 0, -0.15, -0.6);
   add(scene, box(30, 3, 0.2), std('#d9d2c0', 0.7), 0, -1.8, 3.3);
 
-  const spot = { H: [0, 0], He: [17, 0], C: [13, 1], N: [14, 1], O: [15, 1], F: [16, 1], Na: [0, 2], Mg: [1, 2], S: [15, 2], Cl: [16, 2], K: [0, 3], Ca: [1, 3], Fe: [7, 3] };
-  const poster = paint(1024, 460, (g) => {
-    g.fillStyle = '#fbfaf2'; g.fillRect(0, 0, 1024, 460);
-    g.fillStyle = '#14312c'; g.font = '800 40px sans-serif'; g.fillText('원소 주기율표', 32, 58);
-    const cell = (x, y) => [32 + x * 53.4, 88 + y * 66, 50, 62];
-    for (let y = 0; y < 5; y++) for (let x = 0; x < 18; x++) {
-      if ((y === 0 && x > 0 && x < 17) || ((y === 1 || y === 2) && x > 1 && x < 12)) continue;
-      g.fillStyle = '#dfe8e3'; g.fillRect(...cell(x, y));
-    }
-    for (const [el, [x, y]] of Object.entries(spot)) {
-      const c = cell(x, y);
-      g.fillStyle = ELEMENTS[el].color; g.fillRect(...c);
-      g.fillStyle = ['C', 'N', 'O', 'Na', 'K', 'Fe'].includes(el) ? '#fff' : '#14312c';
-      g.font = '700 26px sans-serif'; g.fillText(el, c[0] + 6, c[1] + 46);
-      g.font = '14px sans-serif'; g.fillText(ELEMENTS[el].n, c[0] + 6, c[1] + 18);
+  const poster = paint(1024, 640, (g) => {
+    g.fillStyle = '#fbfaf2'; g.fillRect(0, 0, 1024, 640);
+    g.fillStyle = '#14312c'; g.font = '800 40px sans-serif'; g.fillText('원소 주기율표', 150, 62);
+    for (const [el, d] of Object.entries(ELEMENTS)) {
+      const x = 32 + d.at[0] * 53.4, y = 30 + d.at[1] * 63 + (d.at[1] > 6 ? 18 : 0);
+      g.fillStyle = d.color; g.fillRect(x, y, 50, 59);
+      g.fillStyle = new THREE.Color(d.color).getHSL({}).l < 0.3 ? '#fff' : '#14312c';
+      g.font = '700 24px sans-serif'; g.fillText(el, x + 6, y + 44);
+      g.font = '13px sans-serif'; g.fillText(d.n, x + 6, y + 16);
     }
   });
-  add(scene, box(5.2, 2.34, 0.05), std('#fff', 0.8, { map: poster, envMapIntensity: 0.3 }), 3.7, 3.5, -4.42);
+  add(scene, box(5.2, 3.25, 0.05), std('#fff', 0.8, { map: poster, envMapIntensity: 0.3 }), 3.7, 3.2, -4.42);
   add(scene, box(4.6, 0.12, 0.9), std('#a67a4b', 0.7), -3.9, 1.9, -4);
   const bottle = new THREE.LatheGeometry([[0, 0], [0.26, 0], [0.28, 0.05], [0.28, 0.55], [0.12, 0.7], [0.12, 0.85]].map((p) => new THREE.Vector2(...p)), 24);
   ['#8a4b1f', '#2f7fb5', '#8a4b1f', '#c9a227', '#3e8c5a', '#8a4b1f'].forEach((c, i) => {
@@ -258,13 +252,15 @@ const shard = Array.from({ length: 60 }, () => ({ p: new THREE.Vector3(), v: new
 // ---------- 공·막대 모형 ----------
 const ballGeo = new THREE.SphereGeometry(1, 32, 24), stickGeo = new THREE.CylinderGeometry(0.065, 0.065, 1, 14);
 const stickMat = std('#cfd6d3', 0.45);
-const ballMats = Object.fromEntries(Object.entries(ELEMENTS).map(([e, d]) => [e, new THREE.MeshPhysicalMaterial({ color: d.color, roughness: d.metal ? 0.3 : 0.38, metalness: d.metal ? 0.35 : 0, clearcoat: 0.6 })]));
-const labelMats = Object.fromEntries(Object.keys(ELEMENTS).map((e) => [e, new THREE.SpriteMaterial({ map: paint(128, 128, (g) => {
+// 원소가 118개라서 재질과 글자 그림은 처음 쓸 때 만든다
+const lazy = (make) => { const made = {}; return (el) => (made[el] ??= make(el)); };
+const ballMat = lazy((el) => { const d = ELEMENTS[el]; return new THREE.MeshPhysicalMaterial({ color: d.color, roughness: d.metal ? 0.3 : 0.38, metalness: d.metal ? 0.35 : 0, clearcoat: 0.6 }); });
+const labelMat = lazy((el) => new THREE.SpriteMaterial({ map: paint(128, 128, (g) => {
   g.font = '800 68px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineWidth = 12; g.strokeStyle = 'rgba(12,32,28,.85)'; g.strokeText(e, 64, 68); g.fillStyle = '#fff'; g.fillText(e, 64, 68);
-}) })]));
+  g.lineWidth = 12; g.strokeStyle = 'rgba(12,32,28,.85)'; g.strokeText(el, 64, 68); g.fillStyle = '#fff'; g.fillText(el, 64, 68);
+}) }));
 function ball(parent, el, p, k = 1) {
-  const m = add(parent, ballGeo, ballMats[el], ...p);
+  const m = add(parent, ballGeo, ballMat(el), ...p);
   m.scale.setScalar(ELEMENTS[el].r * k);
   return m;
 }
@@ -273,7 +269,7 @@ function model(id) {
   const g = new THREE.Group();
   if (ELEMENTS[id]) {
     ball(g, id, [0, 0, 0]);
-    const s = new THREE.Sprite(labelMats[id]); s.scale.setScalar(0.62); g.add(s); g.userData.label = s;
+    const s = new THREE.Sprite(labelMat(id)); s.scale.setScalar(0.62); g.add(s); g.userData.label = s;
     g.userData.size = 0.45;
     return g;
   }
@@ -295,6 +291,23 @@ function model(id) {
   g.userData.size = Math.max(...atoms.map((a) => Math.hypot(...a.p) + ELEMENTS[a.el].r));
   return g;
 }
+// 전자 껍질 모형: 가운데 원자핵, 고리마다 전자. 바깥 껍질 전자는 주황색
+const electronGeo = new THREE.SphereGeometry(0.055, 14, 10), orbitMat = std('#5f7f78', 0.5);
+const electronMats = [std('#2d7fd0', 0.35), std('#f0641e', 0.35, { emissive: '#7a2400' })];
+const atomModel = lazy((el) => {
+  const g = new THREE.Group(), counts = shells(el), gap = Math.min(0.4, 0.95 / counts.length);
+  add(g, ballGeo, ballMat(el)).scale.setScalar(0.27);
+  const s = new THREE.Sprite(labelMat(el)); s.scale.setScalar(0.42); s.position.y = 0.3; g.add(s);
+  g.userData.shells = counts.map((n, i) => {
+    const shell = new THREE.Group(), r = 0.3 + gap * (i + 1);
+    add(shell, new THREE.TorusGeometry(r, 0.013, 8, 80), orbitMat).rotation.x = Math.PI / 2;
+    for (let k = 0; k < n; k++) add(shell, electronGeo, electronMats[+(i === counts.length - 1)], Math.cos((k / n) * Math.PI * 2) * r, 0, Math.sin((k / n) * Math.PI * 2) * r);
+    g.add(shell);
+    return shell;
+  });
+  g.userData.size = 1.25;
+  return g;
+});
 const stand = new THREE.Group();
 stand.position.set(2.75, 0, 0.3);
 scene.add(stand);
@@ -305,7 +318,8 @@ stand.add(show);
 function showModel(id) {
   show.clear();
   if (!id) return;
-  const m = model(id);
+  const m = ELEMENTS[id] ? atomModel(id) : model(id);
+  show.rotation.x = ELEMENTS[id] ? 0.95 : 0.35; // 전자 고리는 위에서 비스듬히 봐야 겹치지 않는다
   m.scale.setScalar(Math.min(1.25 / m.userData.size, 1));
   show.add(m);
   show.scale.setScalar(calm ? 1 : 0.01);
@@ -314,6 +328,7 @@ function showModel(id) {
 // ---------- 게임 상태 ----------
 let items = [];        // 플라스크 안: 원소 기호 또는 물질 id
 let made = [];         // 방금 만든 물질들. 있으면 items는 이 물질들과 같다
+let peek = null;       // 카드에 펼쳐 둔 원소
 let selected = 0, busy = false, temp = 25, tray = 'elements', hintOn = false;
 let quest = null, shake = 0, lastEq = '';
 const tokens = [];     // 플라스크에 떠 있는 모형 { id, mesh, slot }
@@ -349,13 +364,31 @@ function drawTray() {
   document.querySelectorAll('[data-tray]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tray === tray));
   const list = Object.keys(found);
   $('tray').innerHTML = tray === 'elements'
-    ? Object.entries(ELEMENTS).map(([e, d]) => `<button type="button" data-add="${e}" style="--c:${d.color}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('')
+    ? Object.entries(ELEMENTS).filter(([e]) => USABLE.has(e) || e === 'He').map(([e, d]) => `<button type="button" data-add="${e}" style="--c:${d.color}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('')
     : list.map((id) => `<button class="made" type="button" data-add="${id}" style="--c:${MOLECULES[id].color}"><b>${sub(id)}</b><small>${MOLECULES[id].name}</small></button>`).join('') || '<p>아직 만든 물질이 없어요. 만든 물질은 여기에서 다시 꺼내 서로 섞을 수 있어요.</p>';
 }
+const electronText = (el) => {
+  const s = shells(el), n = ELEMENTS[el].n;
+  return { total: `전자 ${n}개 (양성자도 ${n}개)`, shells: `안쪽 껍질부터 ${s.join(' · ')}개, 가장 바깥 껍질에 ${s.at(-1)}개`, bond: bonding(el) };
+};
 function drawCard(full = true) {
   const m = made[selected];
-  $('card').hidden = !m;
-  if (!m) return;
+  $('card').hidden = !m && !peek;
+  if (!m && !peek) return;
+  if (!m) {
+    if (!full) return;
+    const d = ELEMENTS[peek], t = electronText(peek), room = roomState(d);
+    $('tabs').innerHTML = '';
+    $('card-formula').textContent = peek;
+    $('card-name').textContent = `${d.name}, ${KINDS[d.kind].name}`;
+    $('card-state').textContent = room ? `실온에서 ${STATE[room]}` : '실온 상태 모름';
+    $('card-state').dataset.state = room ?? '';
+    $('card-toxic').hidden = true;
+    $('card-temps').textContent = t.total;
+    $('card-fact').textContent = `${t.shells} 있어요.`;
+    $('card-eq').textContent = t.bond;
+    return;
+  }
   const s = stateAt(m, temp);
   $('card-state').textContent = STATE[s];
   $('card-state').dataset.state = s;
@@ -366,7 +399,7 @@ function drawCard(full = true) {
   $('card-toxic').hidden = !m.toxic;
   $('card-temps').textContent = m.sub !== undefined ? `승화점 ${m.sub}°C (고체에서 바로 기체로)` : [m.mp !== undefined && `녹는점 ${m.mp}°C`, m.bp !== undefined && `끓는점 ${m.bp}°C`, m.dec !== undefined && `분해 약 ${m.dec}°C`].filter(Boolean).join(' · ');
   $('card-fact').textContent = m.fact;
-  $('card-eq').innerHTML = lastEq;
+  $('card-eq').innerHTML = sharing(m) + (lastEq && `<br>${lastEq}`);
 }
 function recordStates() {
   let changed = false;
@@ -386,13 +419,14 @@ function addToken(id) {
   tokens.push({ id, mesh, seed: Math.random() * 9 });
 }
 function reset() {
-  items = []; made = []; selected = 0; lastEq = '';
+  items = []; made = []; selected = 0; lastEq = ''; peek = null;
   clearTokens(); showModel(null); grains.visible = false;
 }
 function draw() { drawContents(); drawCard(); drawQuest(); }
 
 function setMade(list, eq) {
   clearTokens();
+  peek = null;
   made = list; selected = 0; lastEq = eq;
   items = list.map((m) => m.id);
   const c = new THREE.Color();
@@ -419,8 +453,9 @@ function put(id) {
   }
   items.push(id);
   addToken(id); sfx.drop();
+  if (ELEMENTS[id] && peek !== id) showModel(peek = id);
   const d = ELEMENTS[id] ?? MOLECULES[id];
-  say(`${eul(d.name)} 넣었어요.`);
+  say(`${eul(d.name)} 넣었어요.${d.kind ? ` ${bonding(id)}` : ''}`);
   draw();
 }
 function remove(id) {
@@ -428,6 +463,7 @@ function remove(id) {
   items.splice(items.indexOf(id), 1);
   if (made.length) { const rest = items; reset(); items = rest; items.forEach(addToken); }
   else { const i = tokens.findIndex((t) => t.id === id); flask.remove(tokens[i].mesh); tokens.splice(i, 1); }
+  if (!items.length) { peek = null; showModel(null); }
   draw();
 }
 
@@ -602,6 +638,7 @@ function frame(now) {
 
   show.scale.lerp(ONE, Math.min(1, dt * 7));
   if (!calm) show.rotation.y += dt * 0.45;
+  if (!calm) show.children[0]?.userData.shells?.forEach((s, i) => { s.rotation.y += dt * (0.9 / (i + 1)); });
   shake *= Math.exp(-dt * 3.5);
   const j = () => (Math.random() - 0.5) * shake * 0.35;
   camera.position.set(FOCUS.x + Math.sin(yaw) * Math.cos(pitch) * dist + j(), FOCUS.y + Math.sin(pitch) * dist + j(), Math.cos(yaw) * Math.cos(pitch) * dist);
@@ -638,6 +675,21 @@ $('tray').addEventListener('click', (e) => { const b = e.target.closest('[data-a
 $('contents').addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b) remove(b.dataset.remove); });
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { selected = +b.dataset.tab; showModel(made[selected].id); drawCard(); } });
 document.querySelector('.switch').addEventListener('click', (e) => { const b = e.target.closest('[data-tray]'); if (b) { tray = b.dataset.tray; drawTray(); } });
+$('periodic').innerHTML = Object.entries(ELEMENTS).map(([e, d]) => `<button type="button" data-add="${e}" class="${USABLE.has(e) ? 'usable' : ''}" style="--c:${d.color};grid-area:${d.at[1] + (d.at[1] > 6 ? 2 : 1)}/${d.at[0] + 1}" aria-label="${d.n}번 ${d.name} ${e}${USABLE.has(e) ? ', 물질을 만들 수 있음' : ''}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('');
+$('open-table').addEventListener('click', () => { openAtom(peek ?? 'O'); $('table').showModal(); });
+$('periodic').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) { openAtom(b.dataset.add); $('atom').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } });
+$('atom').addEventListener('click', (e) => { const b = e.target.closest('[data-put]'); if (b) { $('table').close(); put(b.dataset.put); } });
+function openAtom(el) {
+  const d = ELEMENTS[el], counts = shells(el), t = electronText(el), gap = 72 / counts.length;
+  const rings = counts.map((n, i) => {
+    const r = 22 + gap * (i + 1), last = i === counts.length - 1;
+    return `<circle r="${r}" class="orbit"/>` + Array.from({ length: n }, (_, k) => `<circle cx="${(Math.sin((k / n) * 6.2832) * r).toFixed(1)}" cy="${(-Math.cos((k / n) * 6.2832) * r).toFixed(1)}" r="${n > 18 ? 2.4 : 3.6}" class="${last ? 'outer' : 'inner'}"/>`).join('');
+  }).join('');
+  $('atom').innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="18" fill="${d.color}" stroke="#14312c"/>${rings}<text y="5" text-anchor="middle">${el}</text></svg>
+    <div><h3>${d.n}번 ${d.name} (${el})</h3><p><b>${t.total}</b></p><p>${t.shells} 있어요.</p><p>${t.bond}</p><button type="button" data-put="${el}">플라스크에 넣기</button></div>`;
+  $('periodic').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
+  $('periodic').querySelector(`[data-add=${el}]`).setAttribute('aria-pressed', 'true');
+}
 $('combine').addEventListener('click', mix);
 $('empty').addEventListener('click', () => { if (busy) return; reset(); say('플라스크를 비웠어요.'); draw(); });
 function heatTo() {
