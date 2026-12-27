@@ -113,3 +113,7 @@
 
 .entry-ai { display: inline-flex; gap: 0.3rem; align-items: center; margin-left: 0.5rem; padding-left: 0.6rem; border-left: 1px solid var(--line); color: var(--ink); vertical-align: middle; }
 .entry-ai img { display: block; width: 16px; height: 16px; }
+
+
+.card-creator .creator-ai { display: inline-flex; align-items: center; gap: 0.32rem; margin-inline-start: 0.55rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.card-creator .creator-ai .entry-ai-icon { width: 1.05rem; height: 1.05rem; font-size: 0.68rem; }
