@@ -1,0 +1,28 @@
+.episode{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65em 1.4em;border:1px solid #676486;border-radius:50px;font-size:clamp(14px,3.7cqw,18px);color:#f3ecff}
+header .episode{margin-top:5%}
+.next{margin:0 auto 12%;background:#ffdd59;border:none;color:#211531;font-weight:850;font-size:clamp(16px,4.4cqw,22px)}
+.episode:hover{background:white;color:#211531}
+.shift .b{left:4%;top:8%}
+.shift .back{left:auto;right:6%;top:2%}
+.notice{margin:10% auto 0}
+.notice .sfx{top:9%;right:9%}
+.fit{width:85%;margin:6% auto 0}
+.fit .sfx{bottom:8%;right:3%;color:white}
+.idea .b{top:17%;right:2.5%}
+.trap{margin:8% auto 0}
+.trap .sfx{bottom:7%;right:10%;font-size:1.13em;color:#a5ffff}
+.press{margin:3% auto;width:70%}
+.press .sfx{bottom:10%;right:-8%;font-size:1.7em}
+.send .sfx{bottom:8%;right:6%;color:#9dffff}
+.five{margin:10% auto 0}
+.five .sfx{bottom:4%;right:6%}
+.fleet{margin:0 auto 13%}
+.fleet .b{left:3%;top:9%}
+.demand{width:88%;margin:13% auto 5%}
+.demand .b{left:3%;top:-12%}
+.mew .sfx{bottom:8%;right:7%;color:#fff;-webkit-text-stroke-color:#d31560;text-shadow:0 .12em #8e1158;font-size:1.9em}
+.wait{font-size:1.15em;letter-spacing:.12em;padding:19% 0 17%;color:#d1cce4}
+.royal .b{left:5%;top:6%}
+.outro p{margin:7% auto 0}
+.outro{padding-bottom:10%}
+article .caption em{font-style:normal;color:#ffd649}
