@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ELEMENTS, KINDS, MOLECULES, REACTIONS, QUESTS, USABLE, bonding, canMix, combine, layout, roomState, sharing, shells, stateAt } from './chem.js';
+import { ELEMENTS, KINDS, METHODS, MOLECULES, REACTIONS, SPLITS, QUESTS, USABLE, bonding, canMix, combine, decompose, layout, roomState, sharing, shells, stateAt } from './chem.js';
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8,6 +8,7 @@ const eul = (w) => { const n = w.replace(/ \(.*/, '').charCodeAt(w.replace(/ \(.
 const iga = (w) => eul(w).replace(/을$/, '이').replace(/를$/, '가');
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const MAX_ITEMS = 24;
+const RULES = { ...REACTIONS, ...SPLITS };
 const STATE = { solid: '고체', liquid: '액체', gas: '기체', dec: '분해' };
 
 // ---------- 저장 ----------
@@ -16,7 +17,7 @@ let found = {}, done = [], muted = false;
 try {
   const s = JSON.parse(localStorage.getItem(SAVE)) ?? {};
   for (const [id, states] of Object.entries(s.found ?? {})) if (MOLECULES[id] && Array.isArray(states)) found[id] = states;
-  done = (s.done ?? []).filter((k) => REACTIONS[k]);
+  done = (s.done ?? []).filter((k) => RULES[k]);
   muted = !!s.muted;
 } catch {}
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ found, done, muted })); } catch {} };
@@ -49,6 +50,7 @@ const sfx = {
   drop: () => tone({ f: 900 + Math.random() * 300, to: 500, t: 0.12 }),
   made: () => [523, 659, 784].forEach((f, i) => tone({ f, t: 0.35, delay: i * 0.08, type: 'triangle' })),
   nope: () => tone({ f: 190, to: 130, t: 0.25, type: 'triangle' }),
+  zap: () => { tone({ f: 1800, to: 90, t: 0.4, type: 'sawtooth', gain: 0.08 }); tone({ f: 7000, to: 2000, t: 0.5, noise: true, gain: 0.15 }); },
   fizz: () => tone({ f: 6000, to: 1500, t: 1.6, noise: true, gain: 0.1 }),
   fire: () => tone({ f: 1400, to: 300, t: 1.2, noise: true, gain: 0.25 }),
   boom: () => { tone({ f: 3000, to: 60, t: 1.8, noise: true, gain: 0.7 }); tone({ f: 120, to: 28, t: 0.9, gain: 0.6 }); tone({ f: 9000, to: 5000, t: 0.35, noise: true, gain: 0.2, delay: 0.05 }); },
@@ -349,8 +351,8 @@ function drawQuest() {
   $('count').textContent = `${total}/${QUESTS.length}`;
   $('hint').hidden = $('skip').hidden = !quest;
   if (!quest) { $('quest-text').textContent = '모든 물질과 반응을 찾았어요! 이제 진짜 화학자예요.'; return; }
-  const m = MOLECULES[quest], r = REACTIONS[quest];
-  const recipe = m ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.minT ? `, ${r.minT}°C 이상` : ''}`;
+  const m = MOLECULES[quest], r = RULES[quest];
+  const recipe = m ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') : r.how ? `${METHODS[r.how]} 분해${r.minT > 25 ? `, ${r.minT}°C 이상` : r.how === 'electric' ? ', 액체 상태에서' : ''}` : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.minT ? `, ${r.minT}°C 이상` : ''}`;
   $('quest-text').innerHTML = (m ?? r).q + (hintOn ? `<br>→ ${recipe}` : '');
 }
 function drawContents() {
@@ -363,7 +365,10 @@ function drawContents() {
 function drawTray() {
   document.querySelectorAll('[data-tray]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tray === tray));
   const list = Object.keys(found);
-  $('tray').innerHTML = tray === 'elements'
+  $('tray').classList.toggle('elements', tray === 'elements');
+  $('tray').innerHTML = tray === 'split'
+    ? [['heat', '가열 분해', '필요한 온도까지 올려요', '#d8431f'], ['electric', '전기 분해', '액체에 전기를 흘려요', '#2d7fd0'], ['light', '빛 쪼이기', '강한 빛을 비춰요', '#f3cc2b'], ['atoms', '원자로 쪼개기', '상상 실험: 모든 결합을 끊어요', '#7b45cf']].map(([k, name, what, c]) => `<button class="made" type="button" data-split="${k}" style="--c:${c}"><b>${name}</b><small>${what}</small></button>`).join('')
+    : tray === 'elements'
     ? Object.entries(ELEMENTS).filter(([e]) => USABLE.has(e) || e === 'He').map(([e, d]) => `<button type="button" data-add="${e}" style="--c:${d.color}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('')
     : list.map((id) => `<button class="made" type="button" data-add="${id}" style="--c:${MOLECULES[id].color}"><b>${sub(id)}</b><small>${MOLECULES[id].name}</small></button>`).join('') || '<p>아직 만든 물질이 없어요. 만든 물질은 여기에서 다시 꺼내 서로 섞을 수 있어요.</p>';
 }
@@ -398,8 +403,8 @@ function drawCard(full = true) {
   $('card-name').textContent = m.name;
   $('card-toxic').hidden = !m.toxic;
   $('card-temps').textContent = m.sub !== undefined ? `승화점 ${m.sub}°C (고체에서 바로 기체로)` : [m.mp !== undefined && `녹는점 ${m.mp}°C`, m.bp !== undefined && `끓는점 ${m.bp}°C`, m.dec !== undefined && `분해 약 ${m.dec}°C`].filter(Boolean).join(' · ');
-  $('card-fact').textContent = m.fact;
-  $('card-eq').innerHTML = sharing(m) + (lastEq && `<br>${lastEq}`);
+  $('card-fact').textContent = m.fact ?? `${electronText(m.id).shells} 있어요.`;
+  $('card-eq').innerHTML = (m.s ? sharing(m) : bonding(m.id)) + (lastEq && `<br>${lastEq}`);
 }
 function recordStates() {
   let changed = false;
@@ -469,17 +474,37 @@ function remove(id) {
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let gather = 0;
-async function mix() {
+async function gatherUp() {
+  busy = true; gather = 1; drawContents();
+  await wait(calm ? 150 : 550);
+  gather = 0;
+}
+function mix() {
   if (busy || !items.length) return;
   const out = combine(items, temp);
   if (out.type === 'none') { say(out.text); sfx.nope(); if (!calm) shake = Math.max(shake, 0.12); return; }
   if (out.type === 'cold') { say(`두 물질이 섞였지만 아직 조용해요. ${out.reaction.minT}°C 넘게 가열해 보세요.`); sfx.nope(); return; }
-  busy = true; gather = 1; drawContents();
-  await wait(calm ? 150 : 550);
-  gather = 0;
-  const { products, reaction } = out;
-  const fresh = [...products.map((m) => m.id), reaction?.key].filter((k) => k && !isDone(k));
-  for (const m of products) found[m.id] ??= [];
+  return react(out);
+}
+async function split(how) {
+  if (busy) return;
+  // 가열 분해는 필요한 온도까지 온도계를 올려 준다. 온도가 닿으면 heatTo가 반응을 시작한다
+  const need = how === 'heat' && decompose(items, 1500, 'heat').reaction?.minT;
+  if (need && temp < need) { $('temp').value = Math.ceil((50 + 50 * Math.sqrt((need - 25) / 1475)) * 2) / 2; heatTo(); return; }
+  const out = decompose(items, temp, how);
+  if (out.type === 'none') { say(out.text); sfx.nope(); return; }
+  if (out.type === 'reaction') return react(out);
+  reset();
+  items = out.atoms; items.forEach(addToken);
+  sfx.zap(); burst('#9fd8ff');
+  say(`${eul(out.m.name)} 원자 ${items.length}개로 쪼갰어요. 결합을 모두 끊으려면 큰 에너지가 필요해요. 이 원자들로 다시 합쳐 보세요.`);
+  draw();
+}
+async function react(out) {
+  await gatherUp();
+  const { products, reaction } = out, known = products.filter((m) => MOLECULES[m.id]); // 홑원소 물질은 도감에 없다
+  const fresh = [...known.map((m) => m.id), reaction?.key].filter((k) => k && !isDone(k));
+  for (const m of known) found[m.id] ??= [];
   if (reaction && !done.includes(reaction.key)) done.push(reaction.key);
   const eq = reaction ? sub(reaction.eq) : '';
   const bang = products.some((m) => m.boom) || reaction?.fx === 'boom';
@@ -490,7 +515,7 @@ async function mix() {
     say(`${star}펑! ${reaction ? `${reaction.title}: ${reaction.note}` : `${iga(products[0].name)} 폭발했어요. ${products[0].fact}`}`);
   } else {
     const fx = reaction?.fx;
-    if (fx === 'fire') burst(reaction.flame ?? '#ffa030'); else if (fx === 'fizz' || fx === 'smoke') foam(fx); else if (fx === 'warm') steam();
+    if (fx === 'spark') { burst('#7fd0ff'); sfx.zap(); } else if (fx === 'glow') { glow.color.set('#fff3b0'); glow.intensity = calm ? 25 : 120; } else if (fx === 'fire') burst(reaction.flame ?? '#ffa030'); else if (fx === 'fizz' || fx === 'smoke') foam(fx); else if (fx === 'warm') steam();
     (fx === 'fire' ? sfx.fire : fx === 'fizz' ? sfx.fizz : sfx.made)();
     say(star + (reaction ? `${reaction.title}: ${reaction.note}` : `${out.amount > 1 ? `${products[0].name} ${out.amount}개를` : eul(products[0].name)} 만들었어요. 온도를 바꿔 상태를 살펴보세요.`));
   }
@@ -671,7 +696,7 @@ canvas.addEventListener('pointermove', (e) => {
   yaw = THREE.MathUtils.clamp(yaw - e.movementX * 0.005, -0.7, 0.7);
   pitch = THREE.MathUtils.clamp(pitch + e.movementY * 0.004, 0.02, 0.7);
 });
-$('tray').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) put(b.dataset.add); });
+$('tray').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) put(b.dataset.add); const s = e.target.closest('[data-split]'); if (s) split(s.dataset.split); });
 $('contents').addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b) remove(b.dataset.remove); });
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { selected = +b.dataset.tab; showModel(made[selected].id); drawCard(); } });
 document.querySelector('.switch').addEventListener('click', (e) => { const b = e.target.closest('[data-tray]'); if (b) { tray = b.dataset.tray; drawTray(); } });
@@ -707,6 +732,7 @@ function heatTo() {
   recordStates();
   drawCard(false);
   // 섞어 둔 물질이 반응 온도에 닿으면 저절로 반응한다
+  if (!busy) { const out = decompose(items, temp, 'heat'); if (out.type === 'reaction') { react(out); return; } }
   if (!made.length && !busy) { const out = combine(items, temp); if (out.reaction?.minT && out.type === 'reaction') mix(); }
 }
 $('temp').addEventListener('input', heatTo);
@@ -720,9 +746,11 @@ $('open-book').addEventListener('click', () => {
   $('book-molecules').innerHTML = Object.values(MOLECULES).map((m) => found[m.id]
     ? `<button type="button" class="got" data-goal="${m.id}"><b>${sub(m.id)}</b><small>${m.name}</small><span class="dots" aria-label="본 상태: ${found[m.id].map((s) => STATE[s]).join(', ') || '없음'}">${dots(m.id)}</span></button>`
     : `<button type="button" data-goal="${m.id}"><b>?</b><small>${m.q}</small></button>`).join('');
-  $('book-reactions').innerHTML = Object.values(REACTIONS).map((r) => done.includes(r.key)
+  const cards = (rules) => Object.values(rules).map((r) => done.includes(r.key)
     ? `<button type="button" class="got" data-goal="${r.key}"><b>${r.title}</b><small>${sub(r.eq)}</small></button>`
     : `<button type="button" data-goal="${r.key}"><b>?</b><small>${r.q}</small></button>`).join('');
+  $('book-reactions').innerHTML = cards(REACTIONS);
+  $('book-splits').innerHTML = cards(SPLITS);
   $('book').showModal();
 });
 $('book').addEventListener('click', (e) => {
