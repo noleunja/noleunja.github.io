@@ -635,7 +635,7 @@ let iceAgeGoal = 0;
 const countryName = new Intl.DisplayNames([lang], { type: 'region' });
 async function startHistory() {
   swap(U.iceAgeMap, 'textures/ice_age.webp').catch(() => stamp('history', t('noHistory')));
-  const { ERAS, EVENTS, LINKS } = await import('./history.js?v=place'); // the query keeps a cached older file from being paired with this page
+  const { ERAS, EVENTS, LINKS } = await import('./history.js?v=234'); // the query keeps a cached older file from being paired with this page
   const button = (text, onclick) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick });
   const labels = EVENTS.map((ev, i) => Object.assign(label(ev.title[li], toVec(ev.lat, ev.lon), 'event'), { open: () => open(i) }));
   labels.forEach((L, i) => { L.sub.textContent = yearText(EVENTS[i]); });
