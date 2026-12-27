@@ -1,5 +1,6 @@
 import { firebaseConfig } from './firebase-web-config.js';
 
+// Member detail pages only: the owner sees a delete button.
 const button = document.querySelector('.entry-delete[data-submission-id]');
 const copy = {
   ko: { confirm: '이 서비스를 삭제할까요? 되돌릴 수 없어요.', failed: '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.' },

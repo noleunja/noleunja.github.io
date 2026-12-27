@@ -2,3 +2,4 @@
 /docs/
 /firestore.rules
 /firebase.json
+*.mjs

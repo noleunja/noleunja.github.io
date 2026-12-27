@@ -87,6 +87,7 @@ function generateNickname() {
   return randomNickname(language);
 }
 
+// Only links to a game, app or web service itself.
 const linkShape = /^https:\/\/[^/?#@:%\s]+(:[0-9]+)?([/?#]\S*)?$/u;
 const blockedHosts = /^https:\/\/([^/?#]*\.)?(docs\.google\.com|drive\.google\.com|sheets\.google\.com|slides\.google\.com|forms\.gle|photos\.google\.com|photos\.app\.goo\.gl|usercontent\.google\.com|googleusercontent\.com|youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|instagram\.com|imgur\.com|dropbox\.com|onedrive\.live\.com|1drv\.ms)\.?(:[0-9]+)?([/?#].*)?$/u;
 const blockedFiles = /^https:\/\/[^/?#]+\/[^?#]*\.(png|jpe?g|gif|webp|svg|bmp|ico|heic|avif|tiff?|mp4|mov|webm|avi|mkv|m4v|mp3|wav|m4a|ogg|pdf|docx?|xlsx?|pptx?|hwp|csv|zip)([?#].*)?$/u;

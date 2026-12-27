@@ -853,18 +853,7 @@ html, body {
   color: #e6dfd2;
 }
 
-.help-note {
-  font-size: 12px;
-  color: var(--muted);
-  margin: 0;
-  padding: 10px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.3);
-}
 
-.help-note code {
-  color: var(--gold-bright);
-}
 
 /* Death Overlay */
 .death-overlay {

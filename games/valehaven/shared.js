@@ -8,7 +8,7 @@ export const BRIDGE_HALF_WIDTH = 4.6;
 
 export const SPAWN_POINT = { x: 0, z: 12.2 };
 
-// Deterministic pseudo-random helper for identical world layout on server & client.
+// Deterministic pseudo-random helper for identical world layout.
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
