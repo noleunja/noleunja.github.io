@@ -18,10 +18,10 @@ export function glass(color, { strength = 0.75, base = 0.05, amp = 0 } = {}) {
   });
 }
 
-const solid = (color, roughness = 0.45) => new THREE.MeshStandardMaterial({ color, roughness });
-const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
-const ball = (r, mat, x, y, z) => mesh(new THREE.SphereGeometry(r, 40, 28), mat, x, y, z);
-const tube = (pts, r, mat) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 48, r, 10), mat);
+export const solid = (color, roughness = 0.45) => new THREE.MeshStandardMaterial({ color, roughness });
+export const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
+export const ball = (r, mat, x, y, z) => mesh(new THREE.SphereGeometry(r, 40, 28), mat, x, y, z);
+export const tube = (pts, r, mat) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 48, r, 10), mat);
 const lerp = THREE.MathUtils.lerp, rnd = THREE.MathUtils.randFloatSpread;
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
 

@@ -33,12 +33,21 @@
   <section id="left" aria-label="계통과 장기">
     <h2>계통</h2>
     <div id="systems"></div>
-    <article id="organ" aria-live="polite">
-      <h2 id="organName">부위를 눌러 보세요</h2>
+    <article id="organ">
+      <h2 id="organName" aria-live="polite">부위를 눌러 보세요</h2>
       <p id="organMeta">몸의 어느 부위든 누르면 하는 일과 세포를 볼 수 있습니다.</p>
       <div id="organBody" hidden>
         <p id="organFn"></p>
-        <button type="button" id="solo" aria-pressed="false">이 부위만 보기</button>
+        <div class="chips"><button type="button" id="structure" aria-pressed="false">구조와 작동 보기</button><button type="button" id="solo" aria-pressed="false">이 부위만 보기</button></div>
+        <section id="anatomy" aria-label="구조와 작동" hidden>
+          <p id="anatomyIntro"></p>
+          <div id="anatomyControls"></div>
+          <p id="anatomySay" aria-live="polite"></p>
+          <h3>작동 순서 <button type="button" id="play" aria-pressed="false">순서대로 재생</button></h3>
+          <ol id="steps" class="cards"></ol>
+          <h3>구조</h3>
+          <ul id="parts" class="cards"></ul>
+        </section>
         <div id="organLoad"><span>받는 부담</span><meter min="0" max="1" low="0.35" high="0.65" optimum="0"></meter><output></output></div>
         <ul id="organFx" class="fx"></ul>
         <h3 id="cellName"></h3>
@@ -56,6 +65,9 @@
       <label class="check"><input type="checkbox" id="half" checked> 근육은 오른쪽 절반만 보기</label>
       <fieldset><legend>생식기관</legend><label><input type="radio" name="sex" value="female"> 여성</label><label><input type="radio" name="sex" value="male" checked> 남성</label></fieldset>
       <p class="note">끌어서 돌리고, 휠이나 두 손가락으로 확대합니다. 오른쪽 버튼이나 두 손가락으로 끌면 옮겨집니다.</p>
+      <h2>구조와 작동</h2>
+      <p class="note">장기를 고르면 속 구조와 일하는 순서를 볼 수 있습니다.</p>
+      <div id="views"></div>
     </div>
     <div data-for="mission" hidden>
       <h2>미션 <span id="score"></span></h2>

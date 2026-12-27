@@ -6,6 +6,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SYSTEMS, ORGANS, CELLS, FACTOR_NAMES, pieceName } from './data.js';
 import { body, condition, load, altitude, NORMAL, RANGE, FACTORS, MISSIONS } from './sim.js';
 import { glass, createCellView } from './cells.js';
+import { ANATOMY, viewOf } from './anatomy.js';
+import { createAnatomyView, earPiece } from './models.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp;
@@ -14,7 +16,7 @@ const FACTOR_COLORS = { water: '#8a6a35', oxygen: '#5b3f8f', cold: '#2f7fb8', he
 const COLORS = { // organ colours where they differ from the system's
   'v-vein': '#3f5f9e', 'v-lung': '#6d63b0', 'v-gut': '#7a4b86', 'v-heart': '#d8902f', heart: '#a93338', cerebrum: '#e3b9a8', cerebellum: '#cf9a86', brainstem: '#dcc08f', deepbrain: '#c98f9e', eye: '#f2efe9',
   lung: '#e7a3a0', airway: '#e6d3c0', larynx: '#d9cdb4', diaphragm: '#b65a50', liver: '#7f3326', gallbladder: '#4f7d3a', stomach: '#d98d78', pancreas: '#e0b36e', largebowel: '#b9785a', smallbowel: '#dd9f86', mouth: '#cf6d6d', esophagus: '#c98274',
-  spleen: '#7d3350', thymus: '#d8b98a', kidney: '#8d3a30', bladder: '#dcb65c', 'm-back': '#8f3a31', 'm-thigh': '#9d4238', 'm-calf': '#963c33', 'm-head': '#a54a3e', 'm-chest': '#a04136', 'm-abdomen': '#973d33', 'm-arm': '#9b3f35', 'm-forearm': '#a24639', male: '#c98f8f', female: '#cf7f93', thyroid: '#b8543f', adrenal: '#e09a35',
+  spleen: '#7d3350', thymus: '#d8b98a', kidney: '#8d3a30', bladder: '#dcb65c', 'm-back': '#8f3a31', 'm-thigh': '#9d4238', 'm-calf': '#963c33', 'm-head': '#a54a3e', 'm-chest': '#a04136', 'm-abdomen': '#973d33', 'm-arm': '#9b3f35', 'm-forearm': '#a24639', male: '#c98f8f', female: '#cf7f93', thyroid: '#b8543f', ear: '#c98fb4', adrenal: '#e09a35',
 };
 // How far each system moves out when the body comes apart: [sideways, forward]. Outer layers travel further.
 const PUSH = { skeletal: [1.5, 1.4], muscular: [2.3, 2.8], nervous: [1.1, 0.9], endocrine: [1.2, 2.2], circulatory: [0.7, 0.8], respiratory: [2.4, 1.6], lymph: [2.2, 2], digestive: [1.6, 5], urinary: [2.6, -2.2], reproductive: [1.8, 3], skin: [0, 0] };
@@ -45,7 +47,7 @@ const shown = new Set(Object.keys(SYSTEMS).filter((s) => s !== 'skin'));
 const target = { ...NORMAL }, current = { ...NORMAL };
 let vitals = body(current);
 const pieces = [], groups = {};
-let done;
+let done, anatomy = null;
 try { done = new Set(JSON.parse(localStorage.getItem('body-lab-missions')) ?? []); } catch { done = new Set(); }
 
 // ---- organ materials: one per group. Vessels also widen or narrow away from the heart and carry a pulse wave.
@@ -89,6 +91,15 @@ loader.loadAsync('body.glb').then((gltf) => {
     pieces.push(piece);
     groups[g].pieces.push(piece);
   }
+  groups.ear = { mat: materialFor('ear'), base: new THREE.Color(COLORS.ear), pieces: [] };
+  for (const side of [1, -1]) {
+    const rest = new THREE.Vector3(side * 0.42, 15.12, 0.72), pivot = new THREE.Group(), mesh = new THREE.Mesh(earPiece(side), groups.ear.mat);
+    pivot.position.copy(rest); pivot.add(mesh); scene.add(pivot);
+    const box = new THREE.Box3().setFromObject(pivot), piece = { g: 'ear', n: `${side > 0 ? 'Left' : 'Right'} ear`, sys: 'nervous', mesh, pivot, rest, box, radius: 0.3, offset: new THREE.Vector3(), goal: new THREE.Vector3() };
+    mesh.userData.piece = piece; pieces.push(piece); groups.ear.pieces.push(piece);
+  }
+  anatomy = createAnatomyView({ renderer, stage, environment: scene.environment, groups, still, onPick: (id) => { focusPart(id); $(`part-${id}`).scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); } });
+  for (const b of $('views').querySelectorAll('button')) b.disabled = false;
   groups.skin.glass = glass('#6fa6bd', { strength: 0.6, base: 0.03 });
   groups.skin.solid = groups.skin.mat;
   $('status').hidden = true;
@@ -115,6 +126,7 @@ function visible(p) {
   return true;
 }
 function arrange() {
+  closeView();
   const e = state.lineup ? 0 : state.explode;
   for (const p of pieces) {
     const [side, front] = PUSH[p.sys];
@@ -166,7 +178,9 @@ renderer.domElement.addEventListener('pointerdown', (e) => { press = [e.clientX,
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!press || Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 6) return;
   const r = renderer.domElement.getBoundingClientRect();
-  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera);
+  const at = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
+  if (anatomy?.id) return anatomy.pick(at.x, at.y);
+  ray.setFromCamera(at, camera);
   const hit = ray.intersectObjects(pieces.filter((p) => p.pivot.visible && p.mesh.material !== groups.skin.glass).map((p) => p.mesh), false)[0];
   if (!hit) return;
   select(hit.object.userData.piece);
@@ -189,8 +203,54 @@ function select(piece) {
   cellView ??= createCellView($('cell'));
   cellView.show(organ.cell);
   drawEffects(true);
-  if (state.solo) focusSolo();
+  if (state.solo) focusSolo(); else if (anatomy.id && anatomy.id !== viewOf(piece.g)) openView(viewOf(piece.g));
 }
+
+// ---- structure view: a labelled model of one organ takes the place of the body
+const settings = {};
+let playing = 0;
+function openView(id) {
+  const view = ANATOMY[id];
+  closeView();
+  for (const [k, [, , , value]] of Object.entries(view.controls ?? {})) settings[k] = value;
+  anatomy.open(id, settings, vitals);
+  controls.enabled = false;
+  stage.classList.add('viewing');
+  $('structure').setAttribute('aria-pressed', true); $('structure').textContent = '몸으로 돌아가기';
+  $('anatomy').hidden = false;
+  $('organName').textContent = view.name;
+  $('anatomyIntro').textContent = view.intro + (view.live ? ' 실험하기에서 조건을 바꾸면 이 모형도 함께 변합니다.' : '');
+  $('anatomyControls').replaceChildren(...Object.entries(view.controls ?? {}).map(([k, [name, min, max, value, unit]]) => {
+    const { label, input, out } = slider(name), show = () => { settings[k] = +input.value; out.textContent = view.format?.[k]?.(settings[k]) ?? input.value + unit; input.setAttribute('aria-valuetext', out.textContent); $('anatomySay').textContent = view.say(settings); };
+    Object.assign(input, { min, max, step: 1, value }); input.oninput = show; show();
+    return label;
+  }));
+  $('anatomySay').hidden = !view.say;
+  $('steps').replaceChildren(...view.steps.map(([title, text], i) => { const li = document.createElement('li'), b = button('', () => { play(false); focusStep(i); }), strong = document.createElement('strong'); strong.textContent = title; b.append(strong, text); li.append(b); return li; }));
+  $('parts').replaceChildren(...Object.entries(view.parts).map(([part, [name, text]]) => { const li = document.createElement('li'), b = button('', () => focusPart(part)), strong = document.createElement('strong'); b.id = `part-${part}`; strong.textContent = name; b.append(strong, text); li.append(b); return li; }));
+}
+function closeView() {
+  if (!anatomy?.id) return;
+  play(false); anatomy.close(); controls.enabled = true; stage.classList.remove('viewing');
+  $('structure').setAttribute('aria-pressed', false); $('structure').textContent = '구조와 작동 보기'; $('anatomy').hidden = true;
+  $('organName').textContent = pieceName(state.piece);
+}
+function mark(stepIndex, part) {
+  [...$('steps').children].forEach((li, i) => press2(li.firstChild, i === stepIndex));
+  for (const li of $('parts').children) press2(li.firstChild, li.firstChild.id === `part-${part}`);
+}
+function focusPart(part) { play(false); mark(-1, part); anatomy.light([part]); }
+function focusStep(i) { mark(i); anatomy.light(ANATOMY[anatomy.id].steps[i][2]); $('steps').children[i].scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); }
+function play(on) {
+  clearTimeout(playing); playing = 0;
+  $('play').textContent = on ? '멈추기' : '순서대로 재생'; press2($('play'), on);
+  if (!on) return;
+  const { steps } = ANATOMY[anatomy.id];
+  const next = (i) => { if (i === steps.length) return play(false); focusStep(i); playing = setTimeout(next, 2500 + steps[i][1].length * 75, i + 1); }; // time to read each step
+  next(0);
+}
+$('play').onclick = () => play(!playing);
+$('structure').onclick = () => { if (anatomy.id) return closeView(); if (state.solo) setSolo(false); openView(viewOf(state.piece.g)); };
 function frameBox(list, margin, instant) {
   const box = new THREE.Box3();
   for (const p of list) box.union(p.box.clone().translate(p.goal));
@@ -208,6 +268,20 @@ function setSolo(on) { state.solo = on; $('solo').setAttribute('aria-pressed', o
 const press2 = (el, on) => el.setAttribute('aria-pressed', on);
 const button = (text, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = onclick; return b; };
 
+for (const group of new Set(Object.values(ANATOMY).map((a) => a.group))) {
+  const h = document.createElement('h3'), row = document.createElement('div');
+  h.textContent = group; row.className = 'chips';
+  for (const [id, a] of Object.entries(ANATOMY)) if (a.group === group) {
+    const b = button(a.name, () => {
+      if (state.lineup) setLineup(false); if (state.solo) setSolo(false);
+      if (id === 'male' || id === 'female') document.querySelector(`[name=sex][value=${id}]`).click();
+      select(groups[a.organs[0]].pieces[0]); if (anatomy.id !== id) openView(id);
+      if (matchMedia('(max-width: 960px)').matches) $('organ').scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+    });
+    b.disabled = true; row.append(b);
+  }
+  $('views').append(h, row);
+}
 for (const [id, s] of Object.entries(SYSTEMS)) {
   const b = button('', () => { if (state.lineup) setLineup(false); if (state.solo) setSolo(false); shown.has(id) ? shown.delete(id) : shown.add(id); press2(b, shown.has(id)); arrange(); });
   b.append(document.createElement('i'), s.name);
@@ -230,8 +304,15 @@ $('explode').onchange = () => (state.solo ? focusSolo() : resetView(false));
 $('half').onchange = (e) => { state.half = e.target.checked; arrange(); };
 for (const r of document.querySelectorAll('[name=sex]')) r.onchange = () => { state.sex = r.value; if (state.piece && !visible(state.piece) && state.solo) setSolo(false); arrange(); };
 $('solo').onclick = () => { if (state.lineup) setLineup(false); setSolo(!state.solo); };
-$('home').onclick = () => { if (state.solo) setSolo(false); resetView(); };
+$('home').onclick = () => { if (anatomy?.id) return anatomy.reset(); if (state.solo) setSolo(false); resetView(); };
 
+function slider(name) {
+  const label = document.createElement('label'), out = document.createElement('output');
+  label.className = 'slider';
+  label.innerHTML = '<span></span><input type="range">';
+  label.firstChild.append(name, out);
+  return { label, input: label.lastChild, out };
+}
 const SLIDERS = {
   water: ['물 부족', 0.5, (v) => (v ? `체중의 ${v}%를 잃음` : '충분함')],
   oxygen: ['들이마시는 산소', 0.5, (v) => `${v}% · 해발 ${(Math.round(altitude(v) / 100) * 100).toLocaleString('ko')} m와 비슷`],
@@ -241,11 +322,7 @@ const SLIDERS = {
 };
 const inputs = {};
 for (const [k, [name, step, format]] of Object.entries(SLIDERS)) {
-  const label = document.createElement('label');
-  label.className = 'slider';
-  label.innerHTML = '<span></span><input type="range">';
-  const out = document.createElement('output'), input = label.lastChild;
-  label.firstChild.append(name, out);
+  const { label, input, out } = slider(name);
   Object.assign(input, { min: RANGE[k][0], max: RANGE[k][1], step });
   input.oninput = () => { target[k] = +input.value; show(); };
   const show = () => { out.textContent = format(target[k]); input.setAttribute('aria-valuetext', out.textContent); };
@@ -408,7 +485,7 @@ function frame() {
     v3.copy(slot(el.dataset.sys)).add(MIDDLE); v3.y += 9.5; v3.project(camera);
     el.style.transform = `translate(${(v3.x + 1) / 2 * stage.clientWidth}px, ${(1 - v3.y) / 2 * stage.clientHeight}px) translate(-50%, -50%)`;
   }
-  renderer.render(scene, camera);
+  if (anatomy?.id) anatomy.render(dt, { vitals, beat, atrial, breath, beatPhase, breathPhase }, settings); else renderer.render(scene, camera);
 
   checkMission(dt);
   if (state.mode !== 'explore') drawEcg(dt, beatPhase, vitals);

@@ -76,6 +76,31 @@ fieldset label { display: flex; align-items: center; gap: 6px; }
 #why { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 #why strong { color: #2e7d4f; }
 a { color: #235f8f; }
+button:disabled { opacity: .5; cursor: default; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+#views h3 { margin: 10px 0 5px; color: var(--soft); font-size: 12.5px; }
+#views button { min-height: 32px; padding: 2px 10px; }
+#right .note { margin: 0 0 14px; }
+#anatomy { margin-top: 14px; }
+#anatomy h3 { display: flex; align-items: center; justify-content: space-between; }
+#play { font-size: 12.5px; font-weight: 500; }
+#anatomySay { padding: 8px 12px; border-radius: 8px; background: var(--tint); }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.cards button { width: 100%; padding: 7px 11px; text-align: left; }
+.cards strong { display: block; }
+.cards button[aria-pressed="true"] { background: #fff3da; border-color: #c98412; color: var(--ink); }
+#steps { counter-reset: step; }
+#steps strong::before { counter-increment: step; content: counter(step) ". "; color: var(--red); }
+#callouts { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+#callouts svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#callouts polyline { fill: none; stroke: #6d7f87; stroke-width: 1; }
+#callouts circle { fill: #fff; stroke: #1c2a31; stroke-width: 1.5; }
+#callouts .on { stroke: #b06a00; stroke-width: 2.2; }
+#callouts button { position: absolute; width: var(--w); min-height: 0; padding: 4px 6px; border: 0; background: none; transform: translateY(-50%); font-size: 13px; line-height: 1.3; font-weight: 650; pointer-events: auto; }
+#callouts button:hover { text-decoration: underline; }
+#callouts button.left { left: 0; text-align: right; }
+#callouts button.right { right: 0; text-align: left; }
+#callouts button.on { color: #8f5200; }
 @media (max-width: 960px) {
   body { height: auto; min-height: 100dvh; display: block; }
   header { flex-wrap: wrap; gap: 6px 14px; padding: 8px 12px; }
@@ -87,6 +112,8 @@ a { color: #235f8f; }
   main { display: flex; flex-direction: column; }
   #right { order: 1; padding-bottom: 0; } #left { order: 2; }
   #organ { scroll-margin-top: 50dvh; }
+  #steps button, #parts button { scroll-margin-top: calc(50dvh + 8px); }
+  #callouts button { font-size: 11.5px; padding: 3px 4px; }
   #systems { grid-template-columns: repeat(3, 1fr); }
   #systems button, #presets button { min-height: 40px; }
 }
