@@ -6,6 +6,7 @@ const nameInput = document.querySelector('#ranking-name');
 const list = document.querySelector('#ranking-list');
 const status = document.querySelector('#ranking-status');
 const start = document.querySelector('#start');
+const game = list.dataset.game;
 const fallbackName = randomNickname('ko');
 let memberNickname = '';
 let pendingScore = 0;
@@ -23,7 +24,7 @@ const membersApp = core.initializeApp(firebaseConfig, 'noleunja-play-members');
 const membersAuth = authentication.getAuth(membersApp);
 const scoresApp = core.initializeApp(firebaseConfig, 'noleunja-play-scores');
 const scoresAuth = authentication.getAuth(scoresApp);
-const entriesIn = (db) => firestore.collection(db, 'playScores', 'yolk-catch', 'entries');
+const entriesIn = (db) => firestore.collection(db, 'playScores', game, 'entries');
 
 authentication.onAuthStateChanged(membersAuth, async (user) => {
   memberNickname = '';
@@ -60,7 +61,8 @@ async function loadRanking() {
   }
 }
 
-document.addEventListener('yolkcatch:end', (event) => {
+// Each game dispatches game:end with its final score.
+document.addEventListener('game:end', (event) => {
   pendingScore = event.detail.score;
   form.hidden = pendingScore < 1;
   if (!form.hidden) nameInput.focus({ preventScroll: true });

@@ -108,7 +108,7 @@ function endGame() {
   left.disabled = true;
   right.disabled = true;
   // ranking.js offers to post the score.
-  document.dispatchEvent(new CustomEvent('yolkcatch:end', { detail: { score } }));
+  document.dispatchEvent(new CustomEvent('game:end', { detail: { score } }));
 }
 
 function frame(now) {

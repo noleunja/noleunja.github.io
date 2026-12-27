@@ -8,8 +8,9 @@
   <title>과일 합치기 · 노른자 플레이</title>
   <link rel="icon" href="/assets/play-icon.png">
   <link rel="stylesheet" href="/assets/play.css">
-  <link rel="stylesheet" href="./game.css">
-  <script type="module" src="./game.js"></script>
+  <link rel="stylesheet" href="./game.css?v=ranking">
+  <script type="module" src="./game.js?v=ranking"></script>
+  <script type="module" src="/assets/ranking.js?v=shared"></script>
   <link rel="manifest" href="/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js?v=language-menu" defer></script>
@@ -33,11 +34,21 @@
       <canvas id="field" width="400" height="600" tabindex="0" aria-label="과일이 쌓이는 상자" aria-describedby="game-instructions"></canvas>
       <div class="game-overlay" id="overlay">
         <p class="game-result" id="result" role="status" data-over="게임 끝! 점수"></p>
+        <form class="ranking-form" id="ranking-form" hidden>
+          <label class="sr-only" for="ranking-name">순위에 남길 이름</label>
+          <input id="ranking-name" maxlength="24" autocomplete="nickname" enterkeyhint="done">
+          <button type="submit">순위 등록</button>
+        </form>
         <button id="start" class="feature-action" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="start-label" data-again="다시 하기">게임 시작</span></button>
       </div>
     </div>
     <p class="game-instructions" id="game-instructions">과일을 떨어뜨려 같은 과일끼리 합치면 더 큰 과일이 돼요. 과일이 점선 위로 2초 넘게 쌓이면 끝나요. 화면을 눌러 위치를 정하고 손을 떼면 떨어져요. 키보드는 ←→로 옮기고 스페이스로 떨어뜨려요.</p>
     <p class="fruit-order" aria-label="과일 크기 순서">🍒 🍓 🍇 🍊 🍋 🍎 🍐 🍑 🍍 🍈 🍉</p>
+    <section class="ranking" aria-labelledby="ranking-title">
+      <h2 id="ranking-title">순위</h2>
+      <ol id="ranking-list" data-game="fruit-merge"></ol>
+      <p class="ranking-status" id="ranking-status" role="status">순위를 불러오고 있어요.</p>
+    </section>
     <noscript><p>게임을 플레이하려면 JavaScript를 켜 주세요.</p></noscript>
   </main>
 </body>

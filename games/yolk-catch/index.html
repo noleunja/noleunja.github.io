@@ -9,8 +9,8 @@
   <link rel="icon" href="../../assets/play-icon.png">
   <link rel="stylesheet" href="../../assets/play.css">
   <link rel="stylesheet" href="./game.css?v=ranking">
-  <script src="./game.js?v=ranking" defer></script>
-  <script type="module" src="./ranking.js?v=member-post"></script>
+  <script src="./game.js?v=shared-ranking" defer></script>
+  <script type="module" src="/assets/ranking.js?v=shared"></script>
   <link rel="manifest" href="/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js?v=language-menu" defer></script>
@@ -49,7 +49,7 @@
     </div>
     <section class="ranking" aria-labelledby="ranking-title">
       <h2 id="ranking-title">순위</h2>
-      <ol id="ranking-list"></ol>
+      <ol id="ranking-list" data-game="yolk-catch"></ol>
       <p class="ranking-status" id="ranking-status" role="status">순위를 불러오고 있어요.</p>
     </section>
     <noscript><p>게임을 플레이하려면 JavaScript를 켜 주세요.</p></noscript>

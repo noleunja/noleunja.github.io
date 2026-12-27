@@ -64,6 +64,8 @@ function finish() {
   startLabel.textContent = startLabel.dataset.again;
   overlay.hidden = false;
   startButton.focus();
+  // ranking.js offers to post the score.
+  document.dispatchEvent(new CustomEvent('game:end', { detail: { score: world.score } }));
 }
 
 function drawFruit(kind, x, y, alpha = 1) {
