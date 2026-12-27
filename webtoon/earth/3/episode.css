@@ -1,0 +1,30 @@
+/* The first strip has a taller opening panel and a shorter hologram panel. */
+.alarm { aspect-ratio: 887 / 623; }
+.signal { aspect-ratio: 887 / 542; }
+.signal img { object-position: 50% 51.4%; }
+.alarm .sfx { top: 9%; left: 6%; color: #ff7474; }
+.signal .b { right: 2%; top: 5%; }
+.hostage { margin-top: 15%; }
+.boots { width: 85%; }
+.boots .sfx { bottom: 8%; right: 3%; font-size: 1.2em; }
+.rescue .sfx { right: 5%; bottom: 7%; color: #a3ffff; }
+.pillow { width: 92%; margin-top: 17%; }
+.pillow .b { top: -12%; left: 1%; }
+.sneak .sfx { left: 7%; top: 15%; color: white; font-size: 1.15em; }
+.wait { letter-spacing: normal; padding-inline: 4%; }
+.whisker { width: 80%; margin-bottom: 16%; }
+.whisker .sfx { right: -6%; bottom: 22%; }
+.dash .sfx, .hall .sfx { right: 7%; bottom: 9%; }
+.relief { margin-top: 11%; }
+.relief .b { right: 2%; top: 4%; }
+.meow {
+  margin: 0 auto 21%;
+  transform: rotate(-6deg);
+  color: #ffc789;
+  font-size: 1.45em;
+}
+.paw-print .sfx { right: 7%; top: 17%; color: #fff; }
+.caption, .reply { text-wrap: balance; }
+.caption { padding-inline: 4%; }
+.reply { width: 77%; padding: 1.3em 1em; }
+html:not([lang=ko]) .reply { width: 88%; font-size: 1em; }
