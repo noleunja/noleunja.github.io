@@ -1,6 +1,12 @@
 // World history for Live Earth (?mode=history). Text arrays are [한국어, English, Español, 日本語].
-// `ca` marks an approximate or traditional date. Years before 1 are BCE (-221 = 221 BCE).
+// `ca` marks an approximate or traditional date. Years before 1 are BCE (-221 = 221 BCE);
+// from -10000 down they count years before the present, and lat/lon in the geological eras are positions on the map of that time.
 export const ERAS = [
+  { to: -5.4e8, name: ['지구의 탄생', 'Early Earth', 'Tierra primitiva', '地球の誕生'] },
+  { to: -2.5e8, name: ['고생대', 'Paleozoic', 'Paleozoico', '古生代'] },
+  { to: -6.5e7, name: ['중생대', 'Mesozoic', 'Mesozoico', '中生代'] },
+  { to: -1e7, name: ['신생대', 'Cenozoic', 'Cenozoico', '新生代'] },
+  { to: -3300, name: ['선사 시대', 'Prehistory', 'Prehistoria', '先史時代'] },
   { to: 500, name: ['고대', 'Ancient', 'Antigua', '古代'] },
   { to: 1450, name: ['중세', 'Medieval', 'Media', '中世'] },
   { to: 1750, name: ['근세', 'Early modern', 'Moderna', '近世'] },
@@ -11,6 +17,171 @@ export const ERAS = [
 const e = (year, lat, lon, title, text, ca = false) => ({ year, lat, lon, title, text, ca, era: ERAS.findIndex((era) => year < era.to) });
 
 export const EVENTS = [
+  e(-4.54e9, 10, 20, ['지구의 탄생', 'Earth is born', 'Nace la Tierra', '地球の誕生'], [
+    '갓 태어난 태양 둘레의 먼지와 암석이 부딪치고 뭉쳐 지구가 되었습니다. 충돌의 열로 표면은 녹은 암석의 바다, 마그마 바다였습니다.',
+    'Dust and rock circling the newborn Sun collided and clumped together into the Earth. Heat from the impacts left its surface an ocean of molten rock.',
+    'El polvo y las rocas que giraban en torno al joven Sol chocaron y se unieron hasta formar la Tierra. El calor de los impactos cubrió su superficie de un océano de magma.',
+    '生まれたばかりの太陽を回る塵や岩石が衝突して集まり、地球になりました。衝突の熱で、表面は溶けた岩石の海、マグマオーシャンでした。'], true),
+  e(-4.5e9, 5, 60, ['달의 탄생', 'The Moon forms', 'Se forma la Luna', '月の誕生'], [
+    '화성만 한 천체 테이아가 지구와 충돌했고, 튀어 나간 파편이 모여 달이 되었다는 설이 가장 유력합니다. 달은 지구의 자전축을 안정시키고 밀물과 썰물을 일으킵니다.',
+    'In the leading theory, a Mars-sized body called Theia struck the Earth and the debris gathered into the Moon. The Moon steadies the Earth’s axis and drives the tides.',
+    'Según la teoría más aceptada, un cuerpo del tamaño de Marte, Tea, chocó con la Tierra y los restos formaron la Luna. Esta estabiliza el eje terrestre y causa las mareas.',
+    '火星ほどの天体テイアが地球に衝突し、飛び散った破片が集まって月になったという説が有力です。月は地球の自転軸を安定させ、潮の満ち引きを起こします。'], true),
+  e(-4.4e9, 0, 110, ['최초의 바다', 'The first oceans', 'Los primeros océanos', '最初の海'], [
+    '지표가 식으면서 수증기가 비로 내려 바다가 생겼습니다. 오스트레일리아에서 나온 약 44억 년 전 지르콘 광물은 그때 이미 물이 있었음을 짐작하게 합니다.',
+    'As the surface cooled, water vapour fell as rain and filled the first oceans. Zircon crystals from Australia, about 4.4 billion years old, hint that water was already present.',
+    'Al enfriarse la superficie, el vapor de agua cayó en forma de lluvia y llenó los primeros océanos. Unos circones australianos de unos 4400 millones de años sugieren que ya había agua.',
+    '地表が冷えると水蒸気が雨となって降り、海ができました。オーストラリアで見つかった約44億年前のジルコンは、当時すでに水があったことをうかがわせます。'], true),
+  e(-3.5e9, -25, 115, ['생명의 흔적', 'Traces of life', 'Huellas de vida', '生命の痕跡'], [
+    '오스트레일리아 필바라의 스트로마톨라이트는 미생물이 층층이 쌓아 만든 구조로, 널리 인정되는 가장 오래된 생명의 흔적에 듭니다. 이후 수십억 년 동안 생물은 대부분 미생물이었습니다.',
+    'Stromatolites in Australia’s Pilbara, built up layer by layer by microbes, are among the oldest widely accepted traces of life. For billions of years afterwards, life was mostly microbial.',
+    'Los estromatolitos de Pilbara (Australia), formados capa a capa por microbios, figuran entre las huellas de vida más antiguas aceptadas. Durante miles de millones de años la vida fue sobre todo microbiana.',
+    'オーストラリア、ピルバラのストロマトライトは微生物が層を重ねてつくった構造で、広く認められた最古級の生命の痕跡です。その後数十億年、生物の大半は微生物でした。'], true),
+  e(-2.4e9, 10, 30, ['산소 대폭발 사건', 'Great Oxidation Event', 'La Gran Oxidación', '大酸化イベント'], [
+    '남세균이 광합성으로 내놓은 산소가 대기에 쌓이기 시작했습니다. 산소를 견디지 못한 생물은 밀려났고, 산소로 숨 쉬는 생물이 나타날 길이 열렸습니다.',
+    'Oxygen released by photosynthesising cyanobacteria began to build up in the air. Organisms that could not tolerate it retreated, and the way opened for life that breathes oxygen.',
+    'El oxígeno liberado por la fotosíntesis de las cianobacterias empezó a acumularse en el aire. Retrocedieron los seres que no lo toleraban y se abrió paso la vida que respira oxígeno.',
+    'シアノバクテリアが光合成で放出した酸素が大気にたまり始めました。酸素に耐えられない生物は退き、酸素で呼吸する生物が現れる道が開かれました。'], true),
+  e(-9e8, -5, 125, ['초대륙 로디니아', 'Supercontinent Rodinia', 'El supercontinente Rodinia', '超大陸ロディニア'], [
+    '거의 모든 땅덩어리가 로디니아라는 초대륙으로 모였습니다. 약 7억 5천만 년 전부터 갈라졌으며, 이렇게 대륙은 모였다 흩어지기를 되풀이해 왔습니다.',
+    'Nearly all the land gathered into a supercontinent called Rodinia. From about 750 million years ago it broke apart, one turn in a cycle in which continents join and scatter again.',
+    'Casi todas las tierras se reunieron en un supercontinente llamado Rodinia. Se fragmentó desde hace unos 750 millones de años, en un ciclo en que los continentes se unen y se separan.',
+    'ほぼすべての陸地がロディニアという超大陸に集まりました。約7億5千万年前から分裂し、大陸はこのように集まっては離れることを繰り返してきました。'], true),
+  e(-7e8, 0, 100, ['눈덩이 지구', 'Snowball Earth', 'La Tierra bola de nieve', 'スノーボールアース'], [
+    '얼음이 적도 근처까지 내려와 지구가 거의 통째로 얼어붙었던 것으로 보입니다. 화산이 내뿜은 이산화탄소가 쌓인 뒤에야 얼음이 녹았습니다.',
+    'Ice appears to have reached near the equator, freezing almost the whole planet. It melted only after carbon dioxide from volcanoes had built up in the air.',
+    'El hielo parece haber llegado casi hasta el ecuador y congelado prácticamente todo el planeta. Solo se derritió cuando se acumuló el dióxido de carbono de los volcanes.',
+    '氷が赤道近くまで達し、地球のほぼ全体が凍りついたと考えられています。火山が出した二酸化炭素がたまって、ようやく氷が解けました。'], true),
+  e(-5.75e8, 10, 119, ['에디아카라 생물군', 'Ediacaran life', 'La vida de Ediacara', 'エディアカラ生物群'], [
+    '바다 밑에 나뭇잎이나 원반처럼 생긴 부드러운 몸의 생물이 살았습니다. 맨눈으로 볼 만큼 크고 복잡한 생물이 널리 퍼진 첫 시대입니다.',
+    'Soft-bodied creatures shaped like fronds and discs lived on the sea floor. It was the first time that large, complex life became widespread.',
+    'En el fondo del mar vivían seres de cuerpo blando con forma de hoja o de disco. Fue la primera vez que se extendió una vida grande y compleja.',
+    '海底に葉や円盤のような形の柔らかい体の生物がすんでいました。大きく複雑な生物が初めて広く栄えた時代です。'], true),
+
+  e(-5.38e8, 25, 160, ['캄브리아기 대폭발', 'Cambrian explosion', 'La explosión cámbrica', 'カンブリア爆発'], [
+    '비교적 짧은 기간에 오늘날 동물의 주요 무리 대부분이 화석에 나타났습니다. 눈과 껍데기, 다리를 갖춘 동물들이 먹고 먹히는 바다가 되었습니다.',
+    'In a fairly short time, most major groups of today’s animals appeared in the fossil record. Animals with eyes, shells and legs now hunted and hid in the seas.',
+    'En un tiempo relativamente breve aparecieron en el registro fósil casi todos los grandes grupos de animales actuales. Animales con ojos, conchas y patas cazaban y se ocultaban en el mar.',
+    '比較的短い間に、現在の動物の主なグループの大半が化石に現れました。目や殻、脚を持つ動物たちが食べたり食べられたりする海になりました。'], true),
+  e(-4.7e8, -36, -132, ['식물의 육지 진출', 'Plants reach the land', 'Las plantas llegan a tierra', '植物の上陸'], [
+    '이끼와 비슷한 작은 식물이 맨땅에 자리 잡기 시작했습니다. 식물은 흙을 만들고 산소를 늘려 동물이 뒤따라 올라올 터전을 닦았습니다.',
+    'Small moss-like plants began to settle the bare land. They helped make soil and add oxygen, preparing the ground for animals to follow.',
+    'Pequeñas plantas parecidas al musgo empezaron a colonizar la tierra desnuda. Ayudaron a formar suelo y a aumentar el oxígeno, y prepararon el camino a los animales.',
+    'コケに似た小さな植物が裸の大地に根づき始めました。植物は土をつくり酸素を増やし、後に続く動物のすみかを整えました。'], true),
+  e(-3.75e8, 0, -18, ['물고기에서 네발 동물로', 'From fins to limbs', 'De las aletas a las patas', 'ひれから脚へ'], [
+    '틱타알릭은 비늘과 지느러미가 있으면서도 목과 손목 같은 뼈를 지닌 물고기였습니다. 이런 무리에서 양서류와 파충류, 포유류의 조상이 나왔습니다.',
+    'Tiktaalik was a fish with scales and fins, but also a neck and wrist-like bones. From fish of this kind came the ancestors of amphibians, reptiles and mammals.',
+    'Tiktaalik era un pez con escamas y aletas, pero también con cuello y huesos parecidos a una muñeca. De peces así surgieron los antepasados de anfibios, reptiles y mamíferos.',
+    'ティクターリクはうろこやひれを持ちながら、首や手首のような骨も備えた魚でした。こうした仲間から両生類、爬虫類、哺乳類の祖先が生まれました。'], true),
+  e(-3.35e8, -10, 0, ['초대륙 판게아', 'Supercontinent Pangaea', 'El supercontinente Pangea', '超大陸パンゲア'], [
+    '곤드와나와 북쪽 대륙들이 부딪치며 판게아가 만들어지기 시작했습니다. 이때 솟은 산맥의 흔적이 북아메리카의 애팔래치아산맥에 남아 있습니다.',
+    'Gondwana and the northern continents collided and Pangaea began to take shape. North America’s Appalachians are a remnant of the mountains raised in that collision.',
+    'Gondwana y los continentes del norte chocaron y empezó a formarse Pangea. Los Apalaches de Norteamérica son un resto de las montañas que se alzaron entonces.',
+    'ゴンドワナと北の大陸が衝突し、パンゲアが形づくられ始めました。このときできた山脈の名残が北米のアパラチア山脈です。'], true),
+  e(-3.1e8, -9, -20, ['석탄이 된 숲', 'The coal forests', 'Los bosques del carbón', '石炭になった森'], [
+    '적도의 늪지대에 거대한 숲이 우거졌고, 묻힌 나무가 오늘날의 석탄이 되었습니다. 3억 년 뒤 인류는 이 석탄으로 산업혁명을 일으킵니다.',
+    'Vast forests grew in equatorial swamps, and their buried trees became today’s coal. Some 300 million years later, people would burn it to power the Industrial Revolution.',
+    'Enormes bosques crecieron en los pantanos ecuatoriales, y sus árboles enterrados se convirtieron en carbón. Unos 300 millones de años después, ese carbón impulsaría la Revolución Industrial.',
+    '赤道の湿地に巨大な森が茂り、埋もれた木々が今日の石炭になりました。約3億年後、人類はこの石炭で産業革命を起こします。'], true),
+  e(-2.52e8, 57, 45, ['페름기 대멸종', 'The Great Dying', 'La Gran Mortandad', 'ペルム紀末の大量絶滅'], [
+    '시베리아에서 일어난 거대한 화산 활동이 기후와 바다를 뒤흔들었습니다. 바다 생물 종의 약 80%가 사라진, 알려진 가장 큰 멸종입니다.',
+    'Enormous volcanic eruptions in Siberia threw climate and oceans into chaos. About 80% of marine species vanished in the most severe extinction known.',
+    'Enormes erupciones volcánicas en Siberia trastornaron el clima y los océanos. Desapareció cerca del 80 % de las especies marinas: la mayor extinción conocida.',
+    'シベリアでの巨大な火山活動が気候と海を激変させました。海の生物種の約80%が消えた、知られている中で最大の絶滅です。'], true),
+
+  e(-2.33e8, -46, -35, ['공룡의 등장', 'Dinosaurs appear', 'Aparecen los dinosaurios', '恐竜の登場'], [
+    '판게아 남쪽, 오늘날의 남아메리카에서 초기 공룡이 화석으로 나타납니다. 처음에는 작고 드물었지만 다음 멸종을 넘긴 뒤 육지를 차지했습니다.',
+    'Early dinosaurs appear as fossils in southern Pangaea, in what is now South America. Small and scarce at first, they came to dominate the land after the next extinction.',
+    'Los primeros dinosaurios aparecen como fósiles en el sur de Pangea, en la actual Sudamérica. Al principio pequeños y escasos, dominaron la tierra tras la siguiente extinción.',
+    'パンゲア南部、現在の南米で初期の恐竜の化石が見つかっています。初めは小さくまれでしたが、次の絶滅を越えた後に陸を支配しました。'], true),
+  e(-1.75e8, 22, -10, ['판게아의 분열', 'Pangaea breaks apart', 'Pangea se rompe', 'パンゲアの分裂'], [
+    '판게아가 갈라지고 그 틈에 바닷물이 들어와 북대서양이 열리기 시작했습니다. 지금도 대서양은 해마다 몇 센티미터씩 넓어지고 있습니다.',
+    'Pangaea split, seawater flooded the rift and the North Atlantic began to open. The Atlantic is still widening by a few centimetres a year.',
+    'Pangea se partió, el mar inundó la grieta y empezó a abrirse el Atlántico Norte. El Atlántico sigue ensanchándose unos centímetros al año.',
+    'パンゲアが裂け、そのすき間に海水が入り、北大西洋が開き始めました。大西洋は今も年に数センチずつ広がっています。'], true),
+  e(-1.5e8, 41, 19, ['시조새', 'Archaeopteryx', 'Archaeopteryx', '始祖鳥'], [
+    '깃털과 날개가 있으면서 이빨과 긴 꼬리뼈도 지닌 시조새가 오늘날의 독일에 살았습니다. 새가 공룡에서 진화했음을 보여 주는 대표 화석입니다.',
+    'Archaeopteryx, with feathered wings but also teeth and a long bony tail, lived in what is now Germany. It is a classic fossil showing that birds evolved from dinosaurs.',
+    'Archaeopteryx, con alas y plumas pero también dientes y una larga cola ósea, vivió en la actual Alemania. Es un fósil clásico de que las aves evolucionaron de los dinosaurios.',
+    '羽毛の翼を持ちながら歯と長い尾の骨も備えた始祖鳥が、現在のドイツにすんでいました。鳥が恐竜から進化したことを示す代表的な化石です。'], true),
+  e(-1.2e8, -13, -6, ['남대서양이 열리다', 'The South Atlantic opens', 'Se abre el Atlántico Sur', '南大西洋の誕生'], [
+    '아프리카와 남아메리카가 갈라지며 그 사이로 바다가 생겼습니다. 두 대륙의 해안선이 퍼즐처럼 맞는 까닭이며, 대륙이동설의 중요한 실마리가 되었습니다.',
+    'Africa and South America split and a sea opened between them. That is why their coastlines fit like puzzle pieces, an important clue for the theory of continental drift.',
+    'África y Sudamérica se separaron y entre ellas se abrió un mar. Por eso sus costas encajan como piezas de un rompecabezas, pista clave de la deriva continental.',
+    'アフリカと南米が分かれ、その間に海が生まれました。両大陸の海岸線がパズルのように合うのはこのためで、大陸移動説の重要な手がかりになりました。'], true),
+  e(-6.6e7, 25, -71, ['공룡 시대의 끝', 'End of the dinosaur age', 'Fin de la era de los dinosaurios', '恐竜時代の終わり'], [
+    '지름 약 10km의 소행성이 오늘날의 멕시코 유카탄반도에 떨어졌습니다. 생물 종의 약 4분의 3이 사라졌지만, 새가 된 공룡과 작은 포유류는 살아남았습니다.',
+    'An asteroid about 10 km wide struck what is now Mexico’s Yucatán Peninsula. About three-quarters of species died out, but birds, themselves dinosaurs, and small mammals survived.',
+    'Un asteroide de unos 10 km cayó en la actual península de Yucatán, en México. Se extinguieron unas tres cuartas partes de las especies, pero sobrevivieron las aves, que son dinosaurios, y pequeños mamíferos.',
+    '直径約10キロの小惑星が現在のメキシコ、ユカタン半島に落ちました。生物種の約4分の3が消えましたが、鳥になった恐竜と小さな哺乳類は生き残りました。'], true),
+
+  e(-5.6e7, 48, -90, ['포유류의 번성', 'Mammals spread', 'Se extienden los mamíferos', '哺乳類の繁栄'], [
+    '기온이 5~8℃ 치솟은 온난기에 영장류와 말, 소 무리의 조상이 북반구 여러 대륙으로 퍼졌습니다. 공룡이 비운 자리를 포유류가 채웠습니다.',
+    'During a burst of warming of 5–8 °C, ancestors of primates, horses and cattle spread across the northern continents. Mammals filled the places dinosaurs had left.',
+    'Durante un calentamiento brusco de 5 a 8 °C, los antepasados de primates, caballos y bóvidos se extendieron por los continentes del norte. Los mamíferos ocuparon el lugar de los dinosaurios.',
+    '気温が5〜8℃上がった温暖期に、霊長類や馬、牛の仲間の祖先が北半球の大陸に広がりました。恐竜が去った場所を哺乳類が埋めました。'], true),
+  e(-5e7, 8, 77, ['인도와 아시아의 충돌', 'India meets Asia', 'La India choca con Asia', 'インドとアジアの衝突'], [
+    '남쪽에서 올라온 인도가 아시아와 부딪치며 히말라야산맥이 솟기 시작했습니다. 에베레스트산 꼭대기의 바다 생물 화석이 이곳이 한때 바다였음을 알려 줍니다.',
+    'India, drifting north, ran into Asia and the Himalayas began to rise. Fossils of sea creatures near the top of Everest show that its rock once lay under the ocean.',
+    'La India, en su viaje hacia el norte, chocó con Asia y empezó a levantarse el Himalaya. Los fósiles marinos cerca de la cima del Everest muestran que esa roca estuvo bajo el mar.',
+    '北上してきたインドがアジアに衝突し、ヒマラヤ山脈が隆起し始めました。エベレスト山頂付近の海の生物の化石は、その岩がかつて海底にあったことを示します。'], true),
+  e(-3.4e7, -68, 30, ['남극 빙하의 시작', 'Antarctica freezes', 'La Antártida se hiela', '南極の氷床'], [
+    '이산화탄소가 줄고 기후가 식으면서 남극 대륙에 거대한 빙하가 자리 잡았습니다. 남극을 도는 해류가 생긴 것도 영향을 주었다는 견해가 있습니다.',
+    'As carbon dioxide fell and the climate cooled, a great ice sheet formed on Antarctica. The opening of a current circling the continent may also have played a part.',
+    'Al bajar el dióxido de carbono y enfriarse el clima, se formó en la Antártida un gran manto de hielo. Quizá influyó también la corriente que empezó a rodear el continente.',
+    '二酸化炭素が減って気候が冷え、南極大陸に巨大な氷床ができました。大陸を巡る海流の誕生も影響したという見方があります。'], true),
+
+  e(-7e6, 16.25, 17.5, ['인류 계통의 시작', 'The human line begins', 'Empieza el linaje humano', '人類の系統の始まり'], [
+    '인류의 조상이 침팬지의 조상과 갈라진 무렵입니다. 차드에서 나온 사헬란트로푸스는 두 발로 걸었을 가능성이 있는 아주 이른 인류 화석으로 꼽히지만, 논쟁이 있습니다.',
+    'Around this time our ancestors split from those of chimpanzees. Sahelanthropus, found in Chad, is often listed as one of the earliest human relatives and may have walked upright, though this is debated.',
+    'Por entonces nuestros antepasados se separaron de los del chimpancé. Sahelanthropus, hallado en Chad, suele citarse entre los primeros parientes humanos y quizá andaba erguido, aunque se discute.',
+    '人類の祖先がチンパンジーの祖先と分かれた頃です。チャドで見つかったサヘラントロプスは、二足で歩いた可能性のある最古級の人類とされますが、議論があります。'], true),
+  e(-3.3e6, 3.9, 35.75, ['최초의 석기', 'The first stone tools', 'Las primeras herramientas', '最初の石器'], [
+    '케냐의 로메크위에서 알려진 가장 오래된 석기가 나왔습니다. 우리와 같은 호모속이 나타나기 전부터 돌을 깨서 도구로 썼다는 뜻입니다.',
+    'The oldest known stone tools come from Lomekwi in Kenya. They suggest that stone was being chipped into tools before our own genus, Homo, appeared.',
+    'Las herramientas de piedra más antiguas conocidas proceden de Lomekwi, en Kenia. Indican que ya se tallaba piedra antes de aparecer nuestro género, Homo.',
+    '知られている最古の石器はケニアのロメクウィで見つかりました。私たちと同じホモ属が現れる前から、石を割って道具にしていたことを示します。'], true),
+  e(-1.8e6, 41.33, 44.34, ['아프리카를 떠난 인류', 'Humans leave Africa', 'Los humanos salen de África', 'アフリカを出た人類'], [
+    '조지아의 드마니시에서 약 180만 년 전 인류의 화석이 나왔습니다. 연대가 확실한 유라시아 인류 화석 가운데 가장 오래된 것입니다.',
+    'Human fossils about 1.8 million years old were found at Dmanisi in Georgia. They are the earliest well-dated human fossils in Eurasia.',
+    'En Dmanisi, Georgia, se hallaron fósiles humanos de hace unos 1,8 millones de años. Son los más antiguos bien datados de Eurasia.',
+    'ジョージアのドマニシで約180万年前の人類化石が見つかりました。年代が確かなユーラシアの人類化石としては最古です。'], true),
+  e(-1e6, -27.85, 23.55, ['불의 사용', 'The use of fire', 'El uso del fuego', '火の使用'], [
+    '남아프리카 본데르베르크 동굴 깊은 곳에서 불에 탄 뼈와 재가 발견되었습니다. 불은 추위와 맹수를 막고 음식을 익혀 먹게 해 주었습니다.',
+    'Burnt bone and ash were found deep inside Wonderwerk Cave in South Africa. Fire kept off cold and predators and allowed people to cook their food.',
+    'En lo profundo de la cueva de Wonderwerk, en Sudáfrica, se hallaron huesos quemados y ceniza. El fuego protegía del frío y de las fieras y permitía cocinar.',
+    '南アフリカのワンダーウェーク洞窟の奥で、焼けた骨と灰が見つかりました。火は寒さや猛獣を防ぎ、食べ物を調理できるようにしました。'], true),
+  e(-3e5, 31.85, -8.87, ['호모 사피엔스의 등장', 'Homo sapiens appears', 'Aparece el Homo sapiens', 'ホモ・サピエンスの登場'], [
+    '모로코의 제벨 이르후드에서 약 30만 년 전 초기 호모 사피엔스 화석이 나왔습니다. 우리 종은 아프리카 곳곳에서 함께 형성되었다는 견해가 힘을 얻고 있습니다.',
+    'Early Homo sapiens fossils about 300,000 years old were found at Jebel Irhoud in Morocco. Many researchers now think our species took shape across several parts of Africa.',
+    'En Jebel Irhoud, Marruecos, se hallaron fósiles de los primeros Homo sapiens, de hace unos 300 000 años. Muchos investigadores creen que nuestra especie se formó en varias partes de África.',
+    'モロッコのジェベル・イルードで約30万年前の初期ホモ・サピエンスの化石が見つかりました。私たちの種はアフリカ各地で形づくられたという見方が有力になっています。'], true),
+  e(-5e4, -12.5, 132.9, ['바다 건너 오스트레일리아로', 'Across the sea to Australia', 'Por mar hasta Australia', '海を越えてオーストラリアへ'], [
+    '사람들이 배나 뗏목으로 바다를 건너 오스트레일리아에 닿았습니다. 늦어도 5만 년 전이며, 6만 5천 년 전이라는 연구도 있습니다. 이들은 오늘날 원주민의 조상입니다.',
+    'People crossed open water by boat or raft and reached Australia, the ancestors of today’s Aboriginal Australians. It was at least 50,000 years ago, and one study suggests 65,000.',
+    'Hubo gente que cruzó el mar en barcas o balsas y llegó a Australia: los antepasados de los aborígenes actuales. Fue hace al menos 50 000 años; un estudio propone 65 000.',
+    '人々が舟やいかだで海を渡り、オーストラリアに着きました。遅くとも5万年前で、6万5千年前とする研究もあります。現在の先住民の祖先です。'], true),
+  e(-3.6e4, 44.39, 4.42, ['동굴 벽화', 'Cave paintings', 'Pinturas rupestres', '洞窟壁画'], [
+    '프랑스 쇼베 동굴에 사자와 코뿔소, 말이 생생하게 그려졌습니다. 인도네시아 술라웨시에는 이보다 더 오래된 그림도 있어, 예술이 여러 곳에서 꽃피었음을 보여 줍니다.',
+    'Lions, rhinos and horses were vividly drawn in Chauvet Cave, France. Even older paintings are known on Sulawesi in Indonesia, showing that art flourished in many places.',
+    'En la cueva de Chauvet, en Francia, se dibujaron con gran viveza leones, rinocerontes y caballos. En Célebes (Indonesia) hay pinturas aún más antiguas: el arte floreció en muchos lugares.',
+    'フランスのショーヴェ洞窟にライオンやサイ、馬が生き生きと描かれました。インドネシアのスラウェシ島にはさらに古い絵もあり、芸術が各地で花開いたことを示します。'], true),
+  e(-2.1e4, 65, -169, ['마지막 빙하기의 땅다리', 'Ice Age land bridge', 'El puente de la Edad de Hielo', '氷期の陸橋'], [
+    '빙하가 물을 가두어 바다가 지금보다 약 120m 낮았습니다. 아시아와 아메리카는 땅으로 이어졌고 황해도 육지였습니다. 이 무렵을 전후해 사람들이 아메리카로 퍼졌습니다.',
+    'Ice sheets locked up so much water that the sea stood about 120 m lower. Asia and America were joined by land and the Yellow Sea was dry. Around this time people spread into the Americas.',
+    'Los hielos retenían tanta agua que el mar estaba unos 120 m más bajo. Asia y América estaban unidas por tierra y el mar Amarillo era tierra firme. Por entonces el ser humano se extendió por América.',
+    '氷床が水を閉じ込め、海面は今より約120メートル低くなりました。アジアとアメリカは陸続きで、黄海も陸地でした。この前後に人々がアメリカ大陸へ広がりました。'], true),
+  e(-9500, 37.22, 38.92, ['괴베클리 테페', 'Göbekli Tepe', 'Göbekli Tepe', 'ギョベクリ・テペ'], [
+    '빙하기가 끝날 무렵 오늘날의 튀르키예에서 사냥과 채집으로 살던 사람들이 거대한 돌기둥을 세웠습니다. 농사가 자리 잡기 전에도 큰 공동 작업이 가능했음을 보여 줍니다.',
+    'As the Ice Age ended, hunter-gatherers in what is now Türkiye raised huge stone pillars. It shows that large joint projects were possible before farming took hold.',
+    'Al terminar la Edad de Hielo, cazadores-recolectores de la actual Turquía levantaron enormes pilares de piedra. Demuestra que hubo grandes obras colectivas antes de arraigar la agricultura.',
+    '氷期が終わる頃、現在のトルコで狩猟採集の人々が巨大な石柱を立てました。農耕が根づく前にも大規模な共同作業ができたことを示します。'], true),
+  e(-8500, 31.87, 35.44, ['농업의 시작', 'Farming begins', 'Nace la agricultura', '農耕の始まり'], [
+    '서아시아의 비옥한 초승달 지대에서 밀과 보리를 기르고 염소와 양을 길들였습니다. 중국과 아메리카 등에서도 따로 농사가 시작되었고, 마을과 도시가 자랄 바탕이 되었습니다.',
+    'In the Fertile Crescent of West Asia, people grew wheat and barley and tamed goats and sheep. Farming also arose separately in China, the Americas and elsewhere, laying the basis for towns and cities.',
+    'En el Creciente Fértil de Asia occidental se cultivaron trigo y cebada y se domesticaron cabras y ovejas. La agricultura surgió también por separado en China, América y otros lugares, base de pueblos y ciudades.',
+    '西アジアの肥沃な三日月地帯で小麦や大麦を育て、ヤギや羊を飼いならしました。中国やアメリカ大陸などでも独自に農耕が始まり、村や都市が育つ土台となりました。'], true),
+
   e(-3200, 31.32, 45.64, ['문자의 탄생', 'Writing begins', 'Nace la escritura', '文字の誕生'], [
     '수메르의 도시 우루크에서 곡식과 가축을 기록하려고 점토판에 기호를 새겼습니다. 이 기호가 쐐기문자로 발전하면서 법과 역사, 문학을 글로 남길 수 있게 되었습니다.',
     'In the Sumerian city of Uruk, people pressed signs into clay to keep track of grain and livestock. The signs grew into cuneiform, which made it possible to write down laws, history and literature.',
@@ -83,10 +254,10 @@ export const EVENTS = [
     'Mahoma y sus seguidores dejaron La Meca, donde eran perseguidos, y fundaron en Medina una comunidad musulmana. El calendario islámico empieza ese año.',
     'ムハンマドと信者たちが迫害を逃れてメッカからメディナへ移り、イスラム共同体を築きました。イスラム暦はこの年を元年とします。']),
   e(676, 35.86, 129.22, ['신라의 삼국 통일', 'Silla unifies the Three Kingdoms', 'Silla unifica los Tres Reinos', '新羅の三国統一'], [
-    '신라가 백제와 고구려에 이어 당의 군대까지 몰아내고 한반도 대부분을 통일했습니다. 북쪽에서는 698년 고구려 유민이 참여한 발해가 세워졌습니다.',
-    'After the fall of Baekje and Goguryeo, Silla drove out the Tang army and united most of the Korean Peninsula. To the north, Balhae was founded in 698 with the help of Goguryeo refugees.',
-    'Tras la caída de Baekje y Goguryeo, Silla expulsó al ejército Tang y unificó casi toda la península coreana. Al norte se fundó Balhae en 698, con refugiados de Goguryeo.',
-    '百済と高句麗の滅亡後、新羅は唐の軍も退け、朝鮮半島の大部分を統一しました。北方では698年、高句麗の遺民も加わって渤海が建国されました。']),
+    '신라가 백제와 고구려에 이어 당의 군대까지 몰아내고 대동강 이남을 통일했습니다. 북쪽에서는 698년 고구려 유민이 참여한 발해가 세워졌습니다.',
+    'After the fall of Baekje and Goguryeo, Silla drove out the Tang army and united the Korean Peninsula south of the Taedong River. To the north, Balhae was founded in 698 with the help of Goguryeo refugees.',
+    'Tras la caída de Baekje y Goguryeo, Silla expulsó al ejército Tang y unificó la península coreana al sur del río Taedong. Al norte se fundó Balhae en 698, con refugiados de Goguryeo.',
+    '百済と高句麗の滅亡後、新羅は唐の軍も退け、朝鮮半島の大同江以南を統一しました。北方では698年、高句麗の遺民も加わって渤海が建国されました。']),
   e(750, 17.22, -89.62, ['마야 문명의 전성기', 'The Maya at their height', 'Apogeo maya', 'マヤ文明の最盛期'], [
     '티칼 같은 마야 도시에는 거대한 신전 피라미드가 솟았습니다. 마야인은 숫자 0을 쓰고 정교한 달력과 고유한 문자를 발전시켰습니다.',
     'Great temple pyramids rose over Maya cities such as Tikal. The Maya used a zero and developed precise calendars and their own script.',
@@ -122,11 +293,11 @@ export const EVENTS = [
     'Mansa Musa, ruler of the Mali Empire, set out for Mecca with an immense amount of gold. Enriched by Saharan trade, Mali’s Timbuktu grew into a centre of Islamic learning.',
     'Mansa Musa, soberano del Imperio de Malí, peregrinó a La Meca con una inmensa cantidad de oro. Gracias al comercio sahariano, Tombuctú se convirtió en centro del saber islámico.',
     'マリ帝国の王マンサ・ムーサが莫大な金を携えてメッカへ巡礼に出ました。サハラ交易で栄えたマリのトンブクトゥは、イスラム学問の中心地に成長しました。']),
-  e(1347, 38.19, 15.55, ['흑사병의 유럽 상륙', 'The Black Death reaches Europe', 'La peste negra llega a Europa', '黒死病のヨーロッパ上陸'], [
-    '흑해에서 온 배가 시칠리아의 메시나에 닿으며 페스트가 퍼졌습니다. 몇 년 만에 유럽 인구의 3분의 1 이상이 숨졌고, 일손이 귀해지면서 장원 제도가 흔들렸습니다.',
-    'Ships from the Black Sea brought plague to Messina in Sicily. Within a few years a third or more of Europeans had died, and scarce labour weakened the manorial system.',
-    'Barcos del mar Negro llevaron la peste a Mesina, en Sicilia. En pocos años murió un tercio o más de los europeos, y la falta de mano de obra debilitó el sistema señorial.',
-    '黒海から来た船がシチリアのメッシーナに着き、ペストが広がりました。数年でヨーロッパの人口の3分の1以上が亡くなり、労働力不足から荘園制が揺らぎました。']),
+  e(1347, 38.19, 15.55, ['흑사병의 유럽 확산', 'The Black Death in Europe', 'La peste negra en Europa', '黒死病のヨーロッパ拡大'], [
+    '콘스탄티노폴리스에 이어 시칠리아의 메시나에도 흑해에서 온 배가 닿으며 페스트가 서유럽으로 퍼졌습니다. 몇 년 만에 유럽 인구의 3분의 1 이상이 숨졌고, 일손이 귀해지면서 장원 제도가 흔들렸습니다.',
+    'After striking Constantinople, plague came with ships from the Black Sea to Messina in Sicily and spread into Western Europe. Within a few years a third or more of Europeans had died, and scarce labour weakened the manorial system.',
+    'Tras golpear Constantinopla, la peste llegó en barcos del mar Negro a Mesina, en Sicilia, y se extendió por Europa occidental. En pocos años murió un tercio o más de los europeos, y la falta de mano de obra debilitó el sistema señorial.',
+    'コンスタンティノープルに続き、黒海から来た船がシチリアのメッシーナにも着き、ペストが西ヨーロッパへ広がりました。数年でヨーロッパの人口の3分の1以上が亡くなり、労働力不足から荘園制が揺らぎました。']),
   e(1377, 36.64, 127.47, ['직지 인쇄', 'Jikji is printed', 'Se imprime el Jikji', '『直指』の印刷'], [
     '고려 청주의 흥덕사에서 금속활자로 불교 책 『직지』를 찍었습니다. 지금 남아 있는 금속활자 인쇄본 가운데 가장 오래된 책으로, 구텐베르크 성서보다 70여 년 앞섭니다.',
     'At Heungdeok Temple in Cheongju, Goryeo printers made the Buddhist book Jikji with metal type. It is the oldest surviving book printed that way, over 70 years older than the Gutenberg Bible.',
@@ -138,10 +309,10 @@ export const EVENTS = [
     'Zheng He, de la China Ming, zarpó de Nankín con una enorme flota. Sus siete viajes llegaron al Sudeste Asiático, la India y África oriental, antes de que los Ming dejaran el mar.',
     '明の鄭和が南京から大艦隊を率いて最初の航海に出ました。7度の航海で東南アジア、インド、東アフリカに達しましたが、その後、明は海上活動を縮小しました。']),
   e(1438, -13.53, -71.97, ['잉카 제국의 팽창', 'The Inca expand', 'Expansión inca', 'インカ帝国の拡大'], [
-    '파차쿠티가 쿠스코에서 왕위에 올라 잉카를 안데스의 대제국으로 키웠습니다. 문자 대신 매듭 끈 키푸로 기록하고, 긴 도로망으로 넓은 산악 지대를 다스렸습니다.',
-    'Pachacuti took power in Cusco and turned the Inca into a great Andean empire. It kept records on knotted cords called quipu and ruled the mountains through a vast road network.',
-    'Pachacútec subió al poder en Cuzco e hizo de los incas un gran imperio andino. Llevaban registros con cuerdas anudadas, los quipus, y gobernaban mediante una extensa red de caminos.',
-    'パチャクティがクスコで即位し、インカをアンデスの大帝国に育てました。文字の代わりに結び縄キープで記録し、長大な道路網で山岳地帯を治めました。'], true),
+    '파차쿠티가 쿠스코에서 왕위에 올라 잉카를 안데스의 대제국으로 키웠습니다. 문자 대신 매듭 끈 키푸로 기록하고, 긴 도로망으로 넓은 산악 지대를 다스렸습니다. 1438년은 전통적인 연대이고, 최근 연대 측정은 더 이른 시기를 가리킵니다.',
+    'Pachacuti took power in Cusco and turned the Inca into a great Andean empire. It kept records on knotted cords called quipu and ruled the mountains through a vast road network. 1438 is the traditional date; recent radiocarbon dating points to an earlier start.',
+    'Pachacútec subió al poder en Cuzco e hizo de los incas un gran imperio andino. Llevaban registros con cuerdas anudadas, los quipus, y gobernaban mediante una extensa red de caminos. 1438 es la fecha tradicional; dataciones recientes apuntan a un inicio anterior.',
+    'パチャクティがクスコで即位し、インカをアンデスの大帝国に育てました。文字の代わりに結び縄キープで記録し、長大な道路網で山岳地帯を治めました。1438年は伝統的な年代で、近年の年代測定はより早い時期を示しています。'], true),
   e(1446, 37.58, 126.98, ['훈민정음 반포', 'Hangul is proclaimed', 'Se promulga el hangul', '訓民正音の公布'], [
     '세종이 백성이 쉽게 익혀 쓸 수 있도록 1443년에 만든 새 글자를 세상에 알렸습니다. 만든 사람과 때, 원리가 함께 기록된 매우 드문 문자입니다.',
     'King Sejong proclaimed the new letters, created in 1443 so that ordinary people could learn to write easily. Hangul is a rare script whose maker, date and principles are all documented.',
@@ -193,7 +364,7 @@ export const EVENTS = [
     'Copernicus, a church canon in Frombork, published his book arguing that the Earth circles the Sun. Through Galileo, Kepler and Newton, the idea drove the Scientific Revolution.',
     'Copérnico, canónigo en Frombork, publicó el libro en que sostenía que la Tierra gira alrededor del Sol. Con Galileo, Kepler y Newton, la idea impulsó la revolución científica.',
     'フロムボルクの聖職者コペルニクスが、地球が太陽の周りを回ると論じる本を出版しました。この考えはガリレイ、ケプラー、ニュートンへと受け継がれ、科学革命を導きました。']),
-  e(1592, 35.18, 129.08, ['임진왜란', 'Japan invades Joseon', 'Japón invade Joseon', '文禄の役（壬辰倭乱）'], [
+  e(1592, 35.18, 129.08, ['임진왜란', 'Japan invades Joseon', 'Japón invade Joseon', '文禄・慶長の役（壬辰倭乱）'], [
     '도요토미 히데요시의 군대가 부산으로 쳐들어왔습니다. 이순신의 수군과 의병, 명의 지원군이 맞섰고, 1598년까지 이어진 전쟁은 한·중·일 모두를 크게 바꾸었습니다.',
     'Toyotomi Hideyoshi’s army landed at Busan. Yi Sun-sin’s navy, volunteer militias and Ming reinforcements fought back. The war lasted to 1598 and reshaped Korea, China and Japan.',
     'El ejército de Toyotomi Hideyoshi desembarcó en Busan. Resistieron la armada de Yi Sun-sin, las milicias y los refuerzos Ming. La guerra duró hasta 1598 y transformó Corea, China y Japón.',
@@ -211,7 +382,7 @@ export const EVENTS = [
   e(1700, 6.36, 2.09, ['대서양 노예무역', 'The Atlantic slave trade', 'La trata atlántica', '大西洋奴隷貿易'], [
     '우이다는 서아프리카의 주요 노예무역항이었습니다. 16세기부터 19세기까지 약 1,250만 명이 배에 실려 끌려갔고, 이들의 강제 노동이 아메리카의 농장과 유럽의 부를 떠받쳤습니다.',
     'Ouidah was a major slaving port in West Africa. From the 16th to the 19th century about 12.5 million people were forced onto ships, and their labour sustained American plantations and European wealth.',
-    'Ouidah fue un gran puerto negrero de África occidental. Entre los siglos XVI y XIX unos 12,5 millones de personas fueron embarcadas a la fuerza; su trabajo sostuvo las plantaciones y la riqueza europea.',
+    'Ouidah fue un gran puerto esclavista de África occidental. Entre los siglos XVI y XIX unos 12,5 millones de personas fueron embarcadas a la fuerza; su trabajo sostuvo las plantaciones y la riqueza europea.',
     'ウィダーは西アフリカの主要な奴隷貿易港でした。16〜19世紀に約1,250万人が船で連れ去られ、その強制労働がアメリカの農園とヨーロッパの富を支えました。'], true),
 
   e(1769, 55.86, -4.25, ['와트의 증기기관', 'Watt’s steam engine', 'La máquina de vapor de Watt', 'ワットの蒸気機関'], [
@@ -230,7 +401,7 @@ export const EVENTS = [
     'Los parisinos tomaron la Bastilla y la Asamblea Nacional declaró los derechos del hombre y del ciudadano. Cayó la sociedad estamental y se difundieron la libertad, la igualdad y la soberanía nacional.',
     'パリ市民がバスティーユ牢獄を襲撃し、国民議会は人間と市民の権利を宣言しました。身分制が崩れ、自由、平等、国民主権の理念が世界へ広まりました。']),
   e(1804, 19.45, -72.69, ['아이티 독립', 'Haiti wins independence', 'Independencia de Haití', 'ハイチ独立'], [
-    '노예로 끌려온 사람들이 혁명을 일으켜 프랑스군을 물리치고 고나이브에서 독립을 선언했습니다. 노예 봉기로 세워진 첫 나라이자 노예제를 폐지한 공화국이었습니다.',
+    '노예로 끌려온 사람들이 혁명을 일으켜 프랑스군을 물리치고 고나이브에서 독립을 선언했습니다. 노예 봉기가 성공해 세워진 첫 나라였고, 노예제를 폐지했습니다.',
     'Enslaved people rose up, defeated French forces and declared independence at Gonaïves. Haiti was the first state born of a successful slave revolt, and it abolished slavery.',
     'Las personas esclavizadas se alzaron, vencieron a las tropas francesas y proclamaron la independencia en Gonaïves. Fue el primer Estado nacido de una revuelta de esclavos y abolió la esclavitud.',
     '奴隷とされた人々が蜂起してフランス軍を破り、ゴナイーヴで独立を宣言しました。奴隷の反乱から生まれた最初の国で、奴隷制を廃止しました。']),
@@ -291,10 +462,10 @@ export const EVENTS = [
     'Tras el desplome de la bolsa de Nueva York quebraron bancos y empresas, y la crisis se hizo mundial. El paro masivo y el miedo favorecieron a extremistas como el partido nazi alemán.',
     'ニューヨークの株価暴落後、銀行や企業が次々と倒れ、不況が世界に広がりました。大量失業と不安は、ドイツのナチ党のような過激な勢力が伸びる土壌となりました。']),
   e(1939, 54.41, 18.67, ['제2차 세계대전 발발', 'Second World War begins', 'Comienza la Segunda Guerra Mundial', '第二次世界大戦の勃発'], [
-    '나치 독일이 폴란드를 침공하자 영국과 프랑스가 선전포고했습니다. 아시아에서는 이미 1937년부터 중일전쟁이 벌어지고 있었고, 전쟁은 6천만 명 안팎의 목숨을 앗아 갔습니다.',
-    'Nazi Germany invaded Poland, and Britain and France declared war. In Asia, Japan and China had been at war since 1937. The conflict would kill around 60 million people or more.',
-    'La Alemania nazi invadió Polonia, y Gran Bretaña y Francia le declararon la guerra. En Asia, Japón y China luchaban desde 1937. Murieron unos 60 millones de personas o más.',
-    'ナチス・ドイツがポーランドに侵攻し、英仏が宣戦しました。アジアでは1937年から日中戦争が続いていました。大戦は約6千万人以上の命を奪いました。']),
+    '나치 독일이 폴란드를 침공하자 영국과 프랑스가 선전포고했습니다. 아시아에서는 이미 1937년부터 중일전쟁이 벌어지고 있었고, 전쟁으로 숨진 사람은 6천만~8천5백만 명으로 추산됩니다.',
+    'Nazi Germany invaded Poland, and Britain and France declared war. In Asia, Japan and China had been at war since 1937. The war killed an estimated 60 to 85 million people.',
+    'La Alemania nazi invadió Polonia, y Gran Bretaña y Francia le declararon la guerra. En Asia, Japón y China luchaban desde 1937. Se calcula que murieron entre 60 y 85 millones de personas.',
+    'ナチス・ドイツがポーランドに侵攻し、英仏が宣戦しました。アジアでは1937年から日中戦争が続いていました。大戦の死者は6千万〜8千5百万人と推計されています。']),
   e(1945, 50.03, 19.18, ['아우슈비츠 해방', 'Auschwitz is liberated', 'Liberación de Auschwitz', 'アウシュビッツ解放'], [
     '소련군이 나치의 강제·절멸 수용소 아우슈비츠를 해방했습니다. 홀로코스트로 유대인 약 600만 명이 학살되었고, 이 비극은 1948년 세계 인권 선언의 배경이 되었습니다.',
     'Soviet troops freed Auschwitz, a Nazi concentration and extermination camp. The Holocaust murdered about six million Jews, and it shaped the 1948 Universal Declaration of Human Rights.',
