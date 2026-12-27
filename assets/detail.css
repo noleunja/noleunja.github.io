@@ -114,3 +114,7 @@
 .entry-content .entry-ai { display: inline-flex; gap: 0.4rem; align-items: center; margin: -0.4rem 0 1.1rem; padding: 0.3rem 0.7rem 0.3rem 0.6rem; border: 1px solid var(--line); border-radius: 100px; background: white; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
 .entry-ai img { display: block; }
 .entry-ai strong { color: var(--ink); font-weight: 800; }
+
+
+.entry-ai-icon { display: grid; place-items: center; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: #111827; color: #fff; font-size: 0.76rem; line-height: 1; }
+.entry-ai-icon::before { content: ""; position: absolute; width: 0.58rem; height: 0.58rem; border: 1px solid #fff; border-radius: 50%; opacity: 0.75; }
