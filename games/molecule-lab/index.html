@@ -40,7 +40,7 @@
   </aside>
 
   <section class="dock" id="dock" aria-label="실험 도구">
-    <p id="message" role="status">조합에서 원소를 눌러 플라스크에 넣고, 합성 방법을 고르세요.</p>
+    <p id="message" role="status">재료 선택에서 원소를 눌러 플라스크에 넣고, 합성이나 교환을 골라 보세요.</p>
     <div class="row mix">
       <div class="contents" id="contents" aria-label="플라스크 안"></div>
     </div>
@@ -51,15 +51,16 @@
       <button id="room" type="button">실온</button>
     </div>
     <div class="switch">
-      <button type="button" id="open-table">조합</button>
+      <button type="button" id="open-table">재료 선택</button>
       <button type="button" data-tray="join" aria-pressed="true">합성</button>
+      <button type="button" data-tray="swap" aria-pressed="false">교환</button>
       <button type="button" data-tray="split" aria-pressed="false">분해</button>
     </div>
     <div class="tray" id="tray"></div>
   </section>
 
   <dialog id="table" aria-labelledby="table-title">
-    <form method="dialog"><h2 id="table-title">조합</h2><button>닫기</button></form>
+    <form method="dialog"><h2 id="table-title">재료 선택</h2><button>닫기</button></form>
     <p>누른 만큼 플라스크에 들어가요. 아래 플라스크 목록을 누르면 하나씩 빠져요. 진한 테두리는 물질을 만들 수 있는 원소예요.</p>
     <div class="tabs">
       <button type="button" data-shelf="periodic" aria-pressed="true">원소</button>
@@ -75,8 +76,10 @@
     <p>점 세 개는 고체, 액체, 기체 상태를 본 기록이에요. 카드를 누르면 다음 목표가 돼요.</p>
     <h3>물질</h3>
     <div class="grid" id="book-molecules"></div>
-    <h3>반응</h3>
+    <h3>합성</h3>
     <div class="grid" id="book-reactions"></div>
+    <h3>교환</h3>
+    <div class="grid" id="book-swaps"></div>
     <h3>분해</h3>
     <div class="grid" id="book-splits"></div>
   </dialog>

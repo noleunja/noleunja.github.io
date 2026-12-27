@@ -100,11 +100,12 @@ export const MOLECULES = Object.fromEntries([
   M('CO', '일산화 탄소', '[C]#[O]', { mp: -205, bp: -191.5, ignite: 609, flame: '#5a8cff' }, '#dfe5e8', '이산화 탄소에서 산소가 하나 모자라요. 아주 위험해요.', '색도 냄새도 없는데 피가 산소를 나르지 못하게 막아요. 그래서 경보기가 필요해요.', { toxic: true }),
   M('NH3', '암모니아', 'N', { mp: -78, bp: -33, ignite: 651 }, '#dbe6ff', '코를 찌르는 냄새의 기체예요. 질소 하나와 수소 셋이에요.', '비료를 만드는 데 꼭 필요해서 전 세계 인구를 먹여 살리는 분자로 불려요.', { toxic: true }),
   M('Cl2', '염소 기체', 'Cl[Cl]', { mp: -101.5, bp: -34 }, '#c5e34a', '황록색의 독한 기체예요. 수영장 냄새를 떠올려 봐요.', '아주 적은 양으로 수돗물을 소독해요. 많이 마시면 폐를 다쳐요.', { toxic: true }),
-  M('HCl', '염화 수소', '[H]Cl', { mp: -114, bp: -85 }, '#e6efe4', '물에 녹으면 염산이 돼요. 위 속에도 있어요.', '위액에 든 염산이 음식을 소화하고 세균을 없애요.', { toxic: true }),
+  M('HCl', '염화 수소 (염산)', '[H]Cl', { mp: -114, bp: -85 }, '#e6efe4', '물에 녹으면 염산이 돼요. 위 속에도 있어요.', '위액에 든 염산이 음식을 소화하고 세균을 없애요.', { toxic: true }),
   M('NaOH', '수산화 나트륨', 'Na~[O][H]', { mp: 318, bp: 1388 }, '#f7f7f2', '비누를 만들 때 쓰는 강한 염기예요. 세 가지 원소가 하나씩!', '단백질을 녹여서 피부에 닿으면 위험해요. 하수구 청소제에도 들어 있어요.'),
   M('H2O2', '과산화 수소', 'OO', { mp: -0.4, dec: 150 }, '#a9d8f5', '물에 산소를 하나 더! 상처를 소독할 때 거품이 나요.', '천천히 물과 산소로 나뉘어요. 약국의 소독약은 약 3%로 묽힌 거예요.'),
   M('O3', '오존', 'O=[O][O]', { mp: -192, bp: -112 }, '#8fb8f7', '산소 원자 셋! 하늘 높은 곳에서 자외선을 막아요.', '하늘 위에서는 우리를 지켜 주지만, 땅 가까이에서는 숨쉬기에 해로워요.', { toxic: true }),
   M('MgO', '산화 마그네슘', 'Mg~[O]', { mp: 2852 }, '#ffffff', '눈부신 흰빛을 내며 타고 남는 하얀 가루예요.', '2852°C에서야 녹아서 용광로 벽돌로 써요. 이 실험실의 불로는 녹지 않아요.', { lattice: true }),
+  M('MgCl2', '염화 마그네슘', 'Cl~[Mg]~Cl', { mp: 714, bp: 1412 }, '#fafcfb', '두부를 굳히는 간수의 주성분이에요. 마그네슘 하나에 염소 둘.', '바닷물에 소금 다음으로 많은 염이에요. 쓴맛이 나고 물기를 잘 빨아들여요.'),
   M('CaO', '산화 칼슘 (생석회)', 'Ca~[O]', { mp: 2613 }, '#f1efe8', '물을 부으면 뜨거워지는 흰 덩어리예요. 칼슘과 산소!', '물과 만나면 열이 나서 불 없이 데우는 발열팩에 쓰여요.', { lattice: true }),
   M('Ca(OH)2', '수산화 칼슘', '[H][O]~Ca~[O][H]', { dec: 580 }, '#f4f4ef', '물에 녹이면 석회수가 돼요. OH가 두 개 붙어요.', '석회수에 숨을 불어 넣으면 뿌옇게 흐려져서 이산화 탄소를 찾아낼 수 있어요.'),
   M('CaCO3', '탄산 칼슘', 'Ca~[O]C(=O)[O]', { dec: 840 }, '#f6f3ea', '조개껍데기, 달걀 껍데기, 대리석의 정체예요.', '높은 온도에서는 녹기 전에 산화 칼슘과 이산화 탄소로 분해돼요.'),
@@ -170,6 +171,12 @@ export const MOLECULES = Object.fromEntries([
   M('Ni4Cr', '니크롬', null, { mp: 1400 }, '#b3b6ad', '토스터와 헤어드라이어 속 빨갛게 달아오르는 선이에요. 니켈 4, 크로뮴 1을 녹여 섞어요.', '전기가 흐르기 조금 어려워서 뜨거워지고, 뜨거워도 잘 녹슬지 않아요.', { alloy: true }),
   M('Cu3Ni', '백동', null, { mp: 1240 }, '#cfcac0', '100원과 500원 동전의 금속이에요. 구리 3, 니켈 1을 녹여 섞어요.', '구리가 더 많은데도 은빛이에요. 바닷물에도 잘 견뎌서 배의 관에도 써요.', { alloy: true }),
   M('NiTi', '니티놀 (형상 기억 합금)', null, { mp: 1310 }, '#a9b0b8', '구부려도 데우면 원래 모양으로 돌아와요. 니켈 1, 타이타늄 1을 녹여 섞어요.', '모양을 기억하는 금속이에요. 안경테, 치아 교정 철사, 혈관을 넓히는 스텐트에 써요.', { alloy: true }),
+  M('AgNO3', '질산 은', '[Ag]~[O]N(=O)=O', { mp: 210, dec: 440 }, '#f6f7f8', '소금물을 만나면 뿌옇게 변해요. 은 1, 질소 1, 산소 3.', '물속에 염화 이온이 있는지 찾아낼 때 써요. 피부에 묻으면 검게 물들어요.', { toxic: true }),
+  M('AgCl', '염화 은', '[Ag]~Cl', { mp: 455, bp: 1547 }, '#f4f4f2', '물에 녹지 않고 하얗게 가라앉아요. 은과 염소 하나씩!', '빛을 받으면 은이 생겨 보랏빛 회색으로 변해요. 옛날 사진 종이에 썼어요.', { lattice: true }),
+  M('NaNO3', '질산 나트륨', 'Na~[O]N(=O)=O', { mp: 308, dec: 380 }, '#fbfbf9', '칠레 사막에서 캐던 비료예요. 나트륨 1, 질소 1, 산소 3.', '식물에 질소를 주는 비료예요. 태양열 발전소에서는 녹여서 열을 저장해요.'),
+  M('FeCl3', '염화 철', 'Cl~Fe(~Cl)~Cl', { mp: 307, bp: 316 }, '#5c4a2a', '녹을 산에 담그면 생겨요. 철 하나에 염소 셋.', '더러운 물의 찌꺼기를 뭉쳐 가라앉히고, 전자 회로판의 구리를 녹여 길을 새겨요.'),
+  M('FeSO4', '황산 철', 'Fe~[O]S(=O)(=O)[O]', { dec: 680 }, '#cfdcc6', '빈혈 약에 들어 있는 철이에요. 철 1, 황 1, 산소 4.', '물을 머금으면 연두색 결정이 돼요. 몸은 철로 산소를 나르는 피를 만들어요.'),
+  M('Cu(NO3)2', '질산 구리', 'O=N(=O)[O]~[Cu]~[O]N(=O)=O', { dec: 170 }, '#3f7fd0', '파란 결정이에요. 구리 1, 질소 2, 산소 6.', '물에 녹으면 파란색이에요. 구리 이온이 물에 녹으면 대개 파랗게 보여요.', { toxic: true }),
   M('Br2', '브로민', 'Br[Br]', { mp: -7.2, bp: 58.8 }, '#9c2f16', '실온에서 액체인 단 두 원소 가운데 하나예요. 적갈색이에요.', '실온에서 액체인 원소는 브로민과 수은뿐이에요. 증기가 독해서 조심해야 해요.', { toxic: true }),
   M('I2', '아이오딘', 'I[I]', { mp: 113.7, bp: 184 }, '#54307a', '가열하면 보라색 기체가 나와요. 녹말을 만나면 청람색!', '고체에서도 보라색 기체가 조금씩 나와요. 감자에 아이오딘 용액을 떨어뜨리면 청람색이 돼요.', { toxic: true }),
   M('KI', '아이오딘화 칼륨', 'K~I', { mp: 681, bp: 1330 }, '#fdfdf5', '소금에 넣어 갑상샘을 지켜 줘요. 칼륨과 아이오딘 하나씩!', '아이오딘은 갑상샘 호르몬을 만드는 데 필요해요. 미역과 다시마에도 많아요.', { lattice: true }),
@@ -209,6 +216,8 @@ export const JOINS = { mix: '그냥 섞기', spark: '불꽃 튀기기', light: '
 // 반응물과 생성물은 화학 반응식에서 읽는다. minT: 가열이나 촉매로 반응이 시작되는 대략의 온도(°C)
 // 한 물질끼리 이어지는 반응은 물질 id와 겹치지 않게 +를 앞에 붙인다
 const keyFor = (ids) => (ids.length === 1 ? `+${ids[0]}` : ids.slice().sort().join('+'));
+// 교환 방법. 합성과 달리 원자나 이온이 짝을 바꿔 새 물질이 둘 이상 나온다
+export const SWAPS = { pair: '짝 바꾸기', take: '자리 빼앗기' };
 const R = (eq, title, q, note, extra) => {
   const side = (text) => text.split(' + ').map((t) => { const [, k, id] = t.match(/^(\d+|n)?(.+)$/); return { k: +k || 1, id }; });
   const [from, to] = eq.split(' → ').map(side);
@@ -216,8 +225,8 @@ const R = (eq, title, q, note, extra) => {
 };
 export const REACTIONS = Object.fromEntries([
   R('2H2 + O2 → 2H2O', '수소 폭발', '수소 기체와 산소 기체를 섞고 온도를 500°C 넘게 올려 봐요.', '섞여만 있던 두 기체가 불꽃을 만나면 한꺼번에 물이 되면서 큰 에너지를 내요.', { by: ['heat', 'spark'], minT: 500, fx: 'boom' }),
-  R('2Na + 2H2O → 2NaOH + H2', '나트륨과 물', '나트륨을 물에 넣으면…?', '물에서 나온 수소에 불이 붙어 폭발해요. 그래서 나트륨은 기름 속에 보관해요.', { fx: 'boom' }),
-  R('2K + 2H2O → 2KOH + H2', '칼륨과 물', '나트륨보다 더 사나운 칼륨을 물에 넣어 봐요.', '칼륨은 전자를 더 쉽게 내놓아서 더 격렬해요. 불꽃은 보라색이에요.', { fx: 'boom', flame: '#b06bff' }),
+  R('2Na + 2H2O → 2NaOH + H2', '나트륨과 물', '나트륨을 물에 넣으면…?', '물에서 나온 수소에 불이 붙어 폭발해요. 그래서 나트륨은 기름 속에 보관해요.', { by: ['take'], fx: 'boom' }),
+  R('2K + 2H2O → 2KOH + H2', '칼륨과 물', '나트륨보다 더 사나운 칼륨을 물에 넣어 봐요.', '칼륨은 전자를 더 쉽게 내놓아서 더 격렬해요. 불꽃은 보라색이에요.', { by: ['take'], fx: 'boom', flame: '#b06bff' }),
   R('H2 + Cl2 → 2HCl', '수소와 염소', '수소 기체와 염소 기체를 섞어요. 빛만 받아도 위험해요!', '강한 빛이 염소 분자를 쪼개면 반응이 줄줄이 이어져 폭발해요.', { by: ['light', 'spark'], fx: 'boom' }),
   R('2Na + Cl2 → 2NaCl', '불꽃 속의 소금', '나트륨을 염소 기체에 넣어 소금을 만들어요.', '노란 불꽃을 내며 타고, 위험한 두 물질이 먹을 수 있는 소금이 돼요.', { fx: 'fire' }),
   R('CH4 + 2O2 → CO2 + 2H2O', '메테인 연소', '메테인과 산소를 섞고 540°C 넘게 가열해요.', '가스레인지의 불꽃이 바로 이 반응이에요. 밀폐된 곳에 모이면 폭발해요.', { by: ['heat', 'spark'], minT: 540, fx: 'boom' }),
@@ -225,9 +234,28 @@ export const REACTIONS = Object.fromEntries([
   R('C2H5OH + 3O2 → 2CO2 + 3H2O', '알코올 램프', '에탄올과 산소를 섞고 370°C 넘게 가열해요.', '알코올 램프의 불꽃이에요. 손 소독제를 불 가까이 두면 안 되는 이유예요.', { by: ['heat', 'spark'], minT: 370, fx: 'fire' }),
   R('2Mg + O2 → 2MgO', '마그네슘 불꽃', '마그네슘과 산소를 섞고 480°C 넘게 가열해요.', '눈부신 흰빛을 내요. 옛날 카메라 플래시와 불꽃놀이에 써요. 직접 보면 눈을 다쳐요.', { by: ['heat', 'spark'], minT: 480, fx: 'fire', flame: '#ffffff' }),
   R('4Fe + 3O2 → 2Fe2O3', '철이 녹슬다', '철과 산소 기체를 함께 둬요.', '실제로는 물기가 있어야 하고 아주 천천히 일어나요. 게임에서는 시간을 빨리 감았어요.'),
-  R('HCl + NaOH → NaCl + H2O', '중화 반응', '강한 산과 강한 염기를 섞으면 소금물이 돼요.', '산의 H⁺와 염기의 OH⁻가 만나 물이 되고 열이 나요.', { fx: 'warm' }),
-  R('CH3COOH + NaHCO3 → CO2 + H2O + CH3COONa', '베이킹 소다 화산', '식초와 베이킹 소다로 화산을 만들어요!', '이산화 탄소가 한꺼번에 나와 부글부글 넘쳐요. 집에서도 해 볼 수 있어요.', { fx: 'fizz' }),
-  R('CaCO3 + 2HCl → CaCl2 + CO2 + H2O', '녹는 조개껍데기', '탄산 칼슘에 염화 수소를 넣어요.', '산성비가 대리석 조각을 녹이는 것과 같은 종류의 반응이에요.', { fx: 'fizz' }),
+  R('HCl + NaOH → NaCl + H2O', '중화 반응', '강한 산과 강한 염기를 섞으면 소금물이 돼요.', '산의 H⁺와 염기의 OH⁻가 만나 물이 되고 열이 나요.', { by: ['pair'], fx: 'warm' }),
+  R('CH3COOH + NaHCO3 → CO2 + H2O + CH3COONa', '베이킹 소다 화산', '식초와 베이킹 소다로 화산을 만들어요!', '이산화 탄소가 한꺼번에 나와 부글부글 넘쳐요. 집에서도 해 볼 수 있어요.', { by: ['pair'], fx: 'fizz' }),
+  R('MgO + 2HCl → MgCl2 + H2O', '제산제의 원리', '산화 마그네슘과 염산이 짝을 바꾸면?', '마그네슘은 염소와, 산소는 수소와 새로 짝을 지어요. 속이 쓰릴 때 먹는 제산제가 위 속의 염산을 없애는 원리예요.', { by: ['pair'], fx: 'warm' }),
+  R('CaO + 2HCl → CaCl2 + H2O', '생석회와 염산', '생석회가 염산과 짝을 바꾸면 제설제가 돼요.', '칼슘이 산소 대신 염소와 짝을 지어요. 금속 산화물과 산이 만나면 대개 이렇게 물이 나와요.', { by: ['pair'], fx: 'warm' }),
+  R('ZnO + 2HCl → ZnCl2 + H2O', '산에 녹는 산화 아연', '하얀 연고 가루, 산화 아연에 염산을 넣어요.', '물에 녹지 않던 가루가 물에 잘 녹는 염화 아연으로 바뀌어요.', { by: ['pair'], fx: 'warm' }),
+  R('Fe2O3 + 6HCl → 2FeCl3 + 3H2O', '녹 지우기', '붉은 녹을 염산으로 벗겨 내요.', '철공소에서는 도금하기 전에 산으로 녹을 벗겨요. 너무 오래 담그면 철까지 녹아요.', { by: ['pair'], fx: 'warm' }),
+  R('CuO + H2SO4 → CuSO4 + H2O', '검은 가루에서 파란 결정', '검은 산화 구리와 황산이 짝을 바꾸면?', '구리가 산소를 내주고 황산 이온과 짝을 지어요. 실험에서는 묽은 황산을 데워서 녹이고, 식히면 파란 결정이 자라요.', { by: ['pair'], fx: 'warm' }),
+  R('KOH + HCl → KCl + H2O', '칼륨의 중화', '수산화 칼륨과 염산을 만나게 해요.', '산과 염기가 만나면 언제나 물이 생겨요. 남는 짝은 염화 칼륨이에요.', { by: ['pair'], fx: 'warm' }),
+  R('CH3COOH + NaOH → CH3COONa + H2O', '식초의 중화', '식초와 수산화 나트륨이 짝을 바꾸면 손난로 속 물질이 돼요.', '약한 산도 강한 염기와 만나면 중화돼요. 식초의 신맛이 사라져요.', { by: ['pair'], fx: 'warm' }),
+  R('NaHCO3 + HCl → NaCl + CO2 + H2O', '트림이 나는 까닭', '베이킹 소다와 염산을 섞으면 거품이 나요.', '소다가 위 속 염산을 없애면서 이산화 탄소가 나와요. 그래서 트림이 나와요.', { by: ['pair'], fx: 'fizz' }),
+  R('Na2CO3 + CaCl2 → CaCO3 + 2NaCl', '하얀 앙금', '탄산 나트륨과 염화 칼슘은 둘 다 물에 녹아요. 짝을 바꾸면?', '물에 녹지 않는 탄산 칼슘이 뿌옇게 가라앉아요. 이런 것을 앙금이라고 해요. 센물을 단물로 바꿀 때도 써요.', { by: ['pair'] }),
+  R('AgNO3 + NaCl → AgCl + NaNO3', '소금을 찾아라', '질산 은에 소금을 넣으면 뿌옇게 변해요.', '물에 녹지 않는 염화 은 앙금이 생겨요. 수돗물에 염화 이온이 있는지도 이렇게 알아내요.', { by: ['pair'] }),
+  R('NiCl2 + 2NaOH → Ni(OH)2 + 2NaCl', '연두색 앙금', '염화 니켈과 수산화 나트륨이 짝을 바꾸면 연두색이 가라앉아요.', '물에 녹지 않는 수산화 니켈이 생겨요. 충전용 건전지의 양극 재료를 이렇게 만들어요.', { by: ['pair'] }),
+  R('Mg + 2HCl → MgCl2 + H2', '마그네슘과 염산', '마그네슘을 염산에 넣어요. 아연과 비교해 봐요.', '마그네슘은 아연보다 전자를 더 쉽게 내놓아서 거품이 훨씬 세차게 나요.', { by: ['take'], fx: 'fizz' }),
+  R('Ca + 2H2O → Ca(OH)2 + H2', '칼슘과 물', '칼슘을 물에 넣으면 거품이 나고 뿌옇게 변해요.', '나트륨보다는 얌전하게 수소를 내보내요. 물이 뿌예지는 것은 석회수가 되기 때문이에요.', { by: ['take'], fx: 'fizz' }),
+  R('Fe + CuSO4 → FeSO4 + Cu', '구리 옷을 입은 못', '황산 구리에 쇠못을 넣으면 붉게 변해요.', '철이 구리보다 전자를 잘 내놓아서 자리를 빼앗아요. 밀려난 구리가 못 겉에 붙어요.', { by: ['take'] }),
+  R('Cu + 2AgNO3 → Cu(NO3)2 + 2Ag', '은나무', '질산 은에 구리 선을 넣으면 은빛 나무가 자라요.', '구리가 은의 자리를 빼앗아요. 밀려난 은이 반짝이는 가지처럼 자라고 물은 파래져요.', { by: ['take'] }),
+  R('CuO + H2 → Cu + H2O', '산소를 빼앗는 수소', '검은 산화 구리에 수소를 넣고 300°C 넘게 가열해요.', '수소가 산소를 빼앗아 물이 되고 붉은 구리가 남아요. 산소를 잃는 것을 환원이라고 해요.', { by: ['take'], minT: 300, fx: 'warm' }),
+  R('2CuO + C → 2Cu + CO2', '숯으로 얻은 구리', '산화 구리와 탄소 가루를 900°C 넘게 가열해요.', '탄소가 산소를 빼앗아 이산화 탄소가 돼요. 옛사람들도 숯으로 구리를 얻었어요.', { by: ['take'], minT: 900, fx: 'warm' }),
+  R('Fe2O3 + 3CO → 2Fe + 3CO2', '용광로', '산화 철과 일산화 탄소를 900°C 넘게 가열하면 쇳물의 시작!', '일산화 탄소가 철의 산소를 빼앗아요. 제철소의 용광로에서 철광석으로 철을 얻는 방법이에요.', { by: ['take'], minT: 900, fx: 'warm' }),
+  R('Fe2O3 + 2Al → Al2O3 + 2Fe', '테르밋 불꽃', '산화 철과 알루미늄을 900°C 넘게 가열해요. 눈부셔요!', '알루미늄이 산소를 아주 세게 빼앗으면서 철이 녹을 만큼 뜨거워져요. 기차 선로를 이을 때 써요.', { by: ['take'], minT: 900, fx: 'fire', flame: '#ffe2a0' }),
+  R('CaCO3 + 2HCl → CaCl2 + CO2 + H2O', '녹는 조개껍데기', '탄산 칼슘에 염화 수소를 넣어요.', '산성비가 대리석 조각을 녹이는 것과 같은 종류의 반응이에요.', { by: ['pair'], fx: 'fizz' }),
   R('CaO + H2O → Ca(OH)2', '불 없는 발열', '생석회에 물을 부어요.', '불이 없어도 물이 끓을 만큼 뜨거워져요. 발열 도시락의 원리예요.', { fx: 'warm' }),
   R('Ca(OH)2 + CO2 → CaCO3 + H2O', '흐려지는 석회수', '수산화 칼슘에 이산화 탄소를 넣어요.', '물에 녹지 않는 탄산 칼슘이 생겨서 뿌옇게 흐려져요.'),
   R('NH3 + HCl → NH4Cl', '하얀 연기', '냄새 나는 두 기체, 암모니아와 염화 수소를 섞어요.', '기체 둘이 만나 아주 작은 고체 알갱이가 되어 연기처럼 보여요.', { fx: 'smoke' }),
@@ -240,18 +268,18 @@ export const REACTIONS = Object.fromEntries([
   R('nCH3COOC2H3 → (C4H6O2)n', '길게 이어 목공풀', '아세트산 바이닐만 담고 빛을 쪼이거나, 60°C 넘게 데워 촉매를 넣어요.', '이중 결합이 열리며 옆 분자와 줄줄이 이어져요. 이것을 중합이라고 해요. 실제로는 촉매 대신 중합을 시작시키는 개시제를 넣어요.', { by: ['light', 'catalyst'], minT: 60, fx: 'warm' }),
   R('2C6H12O6 → C12H20O10 + 2H2O', '캐러멜 만들기', '포도당만 담고 160°C까지 천천히 가열해요. 200°C를 넘기면 타 버려요!', '당 분자에서 물이 빠져나가며 서로 이어져 갈색이 되고 고소한 향이 나요. 이것을 캐러멜화라고 해요. 실제로는 수많은 반응이 함께 일어나요.', { by: ['heat'], minT: 160, fx: 'fizz' }),
   R('SO3 + H2O → H2SO4', '산성비의 탄생', '삼산화 황에 물을 더해요.', '많은 열이 나요. 대기에서 일어나면 산성비가 돼요.', { fx: 'warm' }),
-  R('2Li + 2H2O → 2LiOH + H2', '리튬과 물', '가장 가벼운 금속 리튬을 물에 넣어요. 나트륨과 비교해 봐요.', '리튬은 물 위에 떠서 부글부글 끓듯 반응해요. 주기율표에서 아래로 갈수록 더 사나워져요.', { fx: 'fizz' }),
-  R('2Cs + 2H2O → 2CsOH + H2', '세슘과 물', '알칼리 금속의 끝판왕, 세슘을 물에 넣어요.', '바깥 전자가 원자핵에서 멀어 아주 쉽게 떨어져요. 그래서 물에 닿자마자 폭발해요.', { fx: 'boom', flame: '#7f8cff' }),
-  R('Zn + 2HCl → ZnCl2 + H2', '수소 만들기', '아연을 염화 수소와 섞어 봐요.', '아연이 전자를 내주고 수소 기체가 보글보글 나와요. 학교에서 수소를 모으는 방법이에요.', { fx: 'fizz' }),
+  R('2Li + 2H2O → 2LiOH + H2', '리튬과 물', '가장 가벼운 금속 리튬을 물에 넣어요. 나트륨과 비교해 봐요.', '리튬은 물 위에 떠서 부글부글 끓듯 반응해요. 주기율표에서 아래로 갈수록 더 사나워져요.', { by: ['take'], fx: 'fizz' }),
+  R('2Cs + 2H2O → 2CsOH + H2', '세슘과 물', '알칼리 금속의 끝판왕, 세슘을 물에 넣어요.', '바깥 전자가 원자핵에서 멀어 아주 쉽게 떨어져요. 그래서 물에 닿자마자 폭발해요.', { by: ['take'], fx: 'boom', flame: '#7f8cff' }),
+  R('Zn + 2HCl → ZnCl2 + H2', '수소 만들기', '아연을 염화 수소와 섞어 봐요.', '아연이 전자를 내주고 수소 기체가 보글보글 나와요. 학교에서 수소를 모으는 방법이에요.', { by: ['take'], fx: 'fizz' }),
   R('2Cu + O2 → 2CuO', '검게 변한 구리', '구리와 산소를 섞고 300°C 넘게 가열해요.', '붉은 구리 겉이 검은 산화 구리로 바뀌어요.', { by: ['heat'], minT: 300, fx: 'warm' }),
   R('2H2O2 + MnO2 → 2H2O + O2 + MnO2', '코끼리 치약', '과산화 수소에 검은 가루 이산화 망가니즈를 넣어요.', '산소 거품이 솟아올라요. 이산화 망가니즈는 반응을 빠르게만 하고 그대로 남는 촉매예요.', { fx: 'fizz' }),
-  R('2KI + Cl2 → 2KCl + I2', '자리 빼앗기', '아이오딘화 칼륨에 염소 기체를 넣어요.', '염소가 전자를 더 세게 당겨서 아이오딘의 자리를 빼앗아요. 보라색 아이오딘이 나와요.'),
+  R('2KI + Cl2 → 2KCl + I2', '자리 빼앗기', '아이오딘화 칼륨에 염소 기체를 넣어요.', '염소가 전자를 더 세게 당겨서 아이오딘의 자리를 빼앗아요. 보라색 아이오딘이 나와요.', { by: ['take'] }),
 ].map((r) => [r.key, r]));
 
-// 분해하면 나오는 홑원소 물질. 플라스크에서는 원소 기호 그대로 다시 재료가 된다
+// 분해하거나 자리를 빼앗기면 나오는 홑원소 물질. 플라스크에서는 원소 기호 그대로 다시 재료가 된다
 const SIMPLE = Object.fromEntries(Object.entries({
   C: { sub: 3640 }, S: { mp: 115, bp: 445, ignite: 232, flame: '#5a8cff' }, Na: { mp: 98, bp: 883 }, K: { mp: 63.5, bp: 759 }, Ca: { mp: 842, bp: 1484 }, Sr: { mp: 777, bp: 1377 },
-  Al: { mp: 660, bp: 2470 }, Zn: { mp: 419.5, bp: 907 }, Co: { mp: 1495, bp: 2927 }, Ag: { mp: 962, bp: 2162 }, Au: { mp: 1064, bp: 2836 }, Hg: { mp: -39, bp: 357 },
+  Al: { mp: 660, bp: 2470 }, Zn: { mp: 419.5, bp: 907 }, Co: { mp: 1495, bp: 2927 }, Ag: { mp: 962, bp: 2162 }, Cu: { mp: 1085, bp: 2562 }, Fe: { mp: 1538, bp: 2862 }, Au: { mp: 1064, bp: 2836 }, Hg: { mp: -39, bp: 357 },
 }).map(([id, t]) => [id, { id, name: ELEMENTS[id].name, color: ELEMENTS[id].color, ...t }]));
 export const substance = (id) => MOLECULES[id] ?? SIMPLE[id];
 
@@ -299,7 +327,7 @@ export const SPLITS = Object.fromEntries([
 ]);
 
 // 다음 목표로 보여 주는 순서: 만들기 쉬운 것부터, 반응은 재료가 나온 뒤에.
-export const QUESTS = ['H2', 'O2', 'H2O', 'H2+O2', '-H2O', 'CO2', 'NaCl', 'H2O+Na', 'N2', 'CH4', 'CH4+O2', 'NH3', 'Cl2', 'HCl', 'Cl2+Na', 'NaOH', 'HCl+NaOH', 'CO', 'H2O2', 'O3', 'H2O+K', 'KOH', 'Cl2+H2', 'MgO', 'Mg+O2', 'Fe2O3', 'Fe+O2', 'CaO', 'CaO+H2O', 'Ca(OH)2', 'CO2+Ca(OH)2', 'CaCO3', 'CaCO3+HCl', 'CaCl2', 'NaHCO3', 'CH3COOH', 'CH3COOH+NaHCO3', 'CH3COONa', 'NCl3', 'C2H5OH', 'C2H5OH+O2', 'C3H8', 'C3H8+O2', 'H2+N2', 'HCl+NH3', 'NH4Cl', 'FeS', 'H2S', 'SO2', 'SO3', 'SO2+O2', 'H2O+SO3', 'H2SO4', 'NO', 'N2+O2', 'CO+NO', 'NO2', 'N2O', 'HNO3', 'KCl', 'HF', 'SiO2', 'NaF', 'LiOH', 'H2O+Li', 'CsOH', 'H2O+Cs', 'CuO', 'Cu+O2', 'ZnO', 'ZnCl2', 'HCl+Zn', 'MnO2', 'H2O2+MnO2', 'I2', 'KI', 'Cl2+KI', 'Br2', 'AgBr', 'Ag2S', 'TiO2', 'Al2O3', 'Cr2O3', 'SnF2', 'SrCl2', 'CoCl2', 'NiO', 'NiCl2', 'Ni(OH)2', 'NiSO4', 'Cu3Ni', 'Ni4Cr', 'NiTi', 'Fe7Cr2Ni', 'HgO', 'PbS', 'XeF2', 'AuCl3', 'UO2', 'CuSO4', 'BaSO4', 'KMnO4', 'Li2CO3', 'LiCl', 'H3BO3', 'H3PO4', 'LiFePO4', 'Na2CO3', 'CH3COCH3', 'C2H2', 'CH3COOC2H3', 'C2H2+CH3COOH', '+CH3COOC2H3', '(C4H6O2)n', 'CH2C(CN)COOC2H5', 'Li2O', 'B2O3', '-H2O2', '-NaCl', '-KCl', '-CaCl2', '-SrCl2', '-ZnCl2', '-CoCl2', '-NaOH', '-KOH', '-Al2O3', '-HCl', '-CaCO3', '-Ca(OH)2', '-NaHCO3', '-CH3COONa', '-C6H12O6', '-Li2CO3', '-LiOH', '-H3BO3', '-CuSO4', '-AuCl3', '-HgO', '-NH4Cl', '-H2SO4', '-SO3', '-NH3', '-O3', '-N2O', '-NO2', '-H2S', '-CH4', '-AgBr', '-HNO3', 'C2H4', 'C2H4+H2O', 'CO(NH2)2', 'CCl4', 'CS2', 'C6H6', 'C6H12O6', '+C6H12O6', 'C12H20O10', 'C6H8O6', 'C6H5NO2', 'C8H11NO3', 'C20H30O', 'C27H44O', 'C29H50O2', 'C3H5N3O9'].map((k) => (k[0] === '+' ? k : k.split('+').sort().join('+')));
+export const QUESTS = ['H2', 'O2', 'H2O', 'H2+O2', '-H2O', 'CO2', 'NaCl', 'H2O+Na', 'N2', 'CH4', 'CH4+O2', 'NH3', 'Cl2', 'HCl', 'Cl2+Na', 'NaOH', 'HCl+NaOH', 'CO', 'H2O2', 'O3', 'H2O+K', 'KOH', 'Cl2+H2', 'MgO', 'Mg+O2', 'MgCl2', 'MgO+HCl', 'Fe2O3', 'Fe+O2', 'CaO', 'CaO+H2O', 'Ca(OH)2', 'CO2+Ca(OH)2', 'CaCO3', 'CaCO3+HCl', 'CaCl2', 'NaHCO3', 'CH3COOH', 'CH3COOH+NaHCO3', 'CH3COONa', 'NCl3', 'C2H5OH', 'C2H5OH+O2', 'C3H8', 'C3H8+O2', 'H2+N2', 'HCl+NH3', 'NH4Cl', 'FeS', 'H2S', 'SO2', 'SO3', 'SO2+O2', 'H2O+SO3', 'H2SO4', 'NO', 'N2+O2', 'CO+NO', 'NO2', 'N2O', 'HNO3', 'KCl', 'HF', 'SiO2', 'NaF', 'LiOH', 'H2O+Li', 'CsOH', 'H2O+Cs', 'CuO', 'Cu+O2', 'ZnO', 'ZnCl2', 'HCl+Zn', 'MnO2', 'H2O2+MnO2', 'I2', 'KI', 'Cl2+KI', 'Br2', 'AgBr', 'Ag2S', 'TiO2', 'Al2O3', 'Cr2O3', 'SnF2', 'SrCl2', 'CoCl2', 'NiO', 'NiCl2', 'Ni(OH)2', 'NiSO4', 'Cu3Ni', 'Ni4Cr', 'NiTi', 'Fe7Cr2Ni', 'HgO', 'PbS', 'XeF2', 'AuCl3', 'UO2', 'CuSO4', 'CaO+HCl', 'ZnO+HCl', 'FeCl3', 'Fe2O3+HCl', 'CuO+H2SO4', 'KOH+HCl', 'CH3COOH+NaOH', 'NaHCO3+HCl', 'NiCl2+NaOH', 'Mg+HCl', 'Ca+H2O', 'FeSO4', 'Fe+CuSO4', 'NaNO3', 'AgNO3', 'AgCl', 'AgNO3+NaCl', 'Cu(NO3)2', 'Cu+AgNO3', 'CuO+H2', 'CuO+C', 'Fe2O3+CO', 'Fe2O3+Al', 'BaSO4', 'KMnO4', 'Li2CO3', 'LiCl', 'H3BO3', 'H3PO4', 'LiFePO4', 'Na2CO3', 'Na2CO3+CaCl2', 'CH3COCH3', 'C2H2', 'CH3COOC2H3', 'C2H2+CH3COOH', '+CH3COOC2H3', '(C4H6O2)n', 'CH2C(CN)COOC2H5', 'Li2O', 'B2O3', '-H2O2', '-NaCl', '-KCl', '-CaCl2', '-SrCl2', '-ZnCl2', '-CoCl2', '-NaOH', '-KOH', '-Al2O3', '-HCl', '-CaCO3', '-Ca(OH)2', '-NaHCO3', '-CH3COONa', '-C6H12O6', '-Li2CO3', '-LiOH', '-H3BO3', '-CuSO4', '-AuCl3', '-HgO', '-NH4Cl', '-H2SO4', '-SO3', '-NH3', '-O3', '-N2O', '-NO2', '-H2S', '-CH4', '-AgBr', '-HNO3', 'C2H4', 'C2H4+H2O', 'CO(NH2)2', 'CCl4', 'CS2', 'C6H6', 'C6H12O6', '+C6H12O6', 'C12H20O10', 'C6H8O6', 'C6H5NO2', 'C8H11NO3', 'C20H30O', 'C27H44O', 'C29H50O2', 'C3H5N3O9'].map((k) => (k[0] === '+' ? k : k.split('+').sort().join('+')));
 
 export function parse(s) {
   const atoms = [], bonds = [], stack = [], rings = {};
@@ -377,11 +405,15 @@ export function combine(items, temp, how = 'mix') {
   const reaction = REACTIONS[keyFor(kinds)];
   if (reaction) {
     const { by, minT = -Infinity } = reaction, hot = temp >= minT, cold = (text) => ({ type: 'cold', reaction, text });
+    const swap = by?.some((h) => SWAPS[h]);
+    if (swap && !SWAPS[how]) return cold('두 물질이 하나로 합쳐지는 합성이 아니라 짝을 바꾸는 교환 반응이에요. 교환에서 방법을 골라 보세요.');
+    if (!swap && SWAPS[how]) return cold('짝을 바꾸는 반응이 아니에요. 합성에서 방법을 골라 보세요.');
     if (by && how === 'mix' && !(by.includes('heat') && hot)) return cold(by.includes('heat') ? `섞였지만 아직 조용해요. 온도를 ${minT}°C 넘게 올려 보세요.` : '섞였지만 아직 조용해요. 반응을 시작할 에너지나 촉매가 필요해요. 다른 방법을 골라 보세요.');
-    if (by && how !== 'mix' && !by.includes(how)) return cold(`${JOINS[how]}: 이 방법으로는 반응이 시작되지 않아요. 다른 방법을 골라 보세요.`);
-    if (by && how === 'catalyst' && !hot) return cold(`${JOINS[how]}: 온도가 모자라요. ${minT}°C 넘게 올려 보세요.`);
+    if (by && how !== 'mix' && !by.includes(how)) return cold(`${JOINS[how] ?? SWAPS[how]}: 이 방법으로는 반응이 시작되지 않아요. 다른 방법을 골라 보세요.`);
+    if (by && (how === 'catalyst' || SWAPS[how]) && !hot) return cold(`${JOINS[how] ?? SWAPS[how]}: 온도가 모자라요. ${minT}°C 넘게 올려 보세요.`);
     return { type: 'reaction', reaction, minT: reaction.minT, products: reaction.to.map((x) => substance(x.id)) };
   }
+  if (SWAPS[how]) return { type: 'none', text: '서로 짝을 바꿀 수 있는 두 물질이 없어요. 산화 마그네슘과 염산을 함께 넣어 보세요.' };
   if (kinds.some((k) => MOLECULES[k])) return { type: 'none', text: kinds.length > 1 ? '섞였지만 반응하지 않아요. 다른 짝을 찾아보세요.' : '한 가지 물질뿐이에요. 온도를 바꾸거나 다른 물질을 섞어 보세요.' };
   const noble = kinds.find((k) => ELEMENTS[k].kind === 'noble' && !(USABLE.has(k) && kinds.length > 1));
   if (noble) return { type: 'none', text: `${ELEMENTS[noble].name}: 비활성 기체예요. 바깥 전자가 꽉 차 있어서 다른 원자와 거의 결합하지 않아요.` };
