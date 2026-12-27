@@ -1,3 +1,4 @@
+import { drawFruit } from './art.js';
 import { createWorld, drop, step, clampX, FRUITS, WIDTH, HEIGHT, DROP_Y, LINE_Y, DROPPABLE } from './engine.js';
 
 const canvas = document.querySelector('#field');
@@ -8,9 +9,10 @@ const startButton = document.querySelector('#start');
 const startLabel = document.querySelector('#start-label');
 const scoreText = document.querySelector('#score');
 const bestText = document.querySelector('#best');
-const nextText = document.querySelector('#next');
+const nextCanvas = document.querySelector('#next');
+const nextContext = nextCanvas.getContext('2d');
+const orderCanvas = document.querySelector('#fruit-order');
 
-const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 const COOLDOWN = 0.55;
 
 let world = createWorld();
@@ -22,6 +24,25 @@ let playing = false;
 let best = 0;
 try { best = Number(localStorage.getItem('fruit-merge-best')) || 0; } catch {}
 bestText.textContent = best;
+
+function sharpen(target, width, height) {
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  target.width = width * scale;
+  target.height = height * scale;
+  const ctx = target.getContext('2d');
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  return ctx;
+}
+
+function showNext() {
+  nextContext.clearRect(0, 0, 40, 40);
+  drawFruit(nextContext, next, 20, 22, 15);
+}
+
+function drawOrder() {
+  const ctx = sharpen(orderCanvas, 440, 44);
+  FRUITS.forEach((_, kind) => drawFruit(ctx, kind, 20 + kind * 40, 24, 9 + kind * 0.9));
+}
 
 const pick = () => Math.floor(Math.random() * DROPPABLE);
 
@@ -39,7 +60,7 @@ function start() {
   wait = 0;
   playing = true;
   overlay.hidden = true;
-  nextText.textContent = FRUITS[next].emoji;
+  showNext();
   scoreText.textContent = 0;
   canvas.focus();
 }
@@ -49,7 +70,7 @@ function release() {
   drop(world, current, aimX);
   current = next;
   next = pick();
-  nextText.textContent = FRUITS[next].emoji;
+  showNext();
   wait = COOLDOWN;
 }
 
@@ -66,22 +87,6 @@ function finish() {
   startButton.focus();
   // ranking.js offers to post the score.
   document.dispatchEvent(new CustomEvent('game:end', { detail: { score: world.score } }));
-}
-
-function drawFruit(kind, x, y, alpha = 1) {
-  const { r, color, emoji } = FRUITS[kind];
-  context.globalAlpha = alpha;
-  context.fillStyle = color;
-  context.beginPath();
-  context.arc(x, y, r, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = '#ffffff55';
-  context.beginPath();
-  context.arc(x - r * 0.35, y - r * 0.38, r * 0.28, 0, Math.PI * 2);
-  context.fill();
-  context.font = `${Math.round(r * 1.2)}px ${EMOJI_FONT}`;
-  context.fillText(emoji, x, y + r * 0.06);
-  context.globalAlpha = 1;
 }
 
 function draw() {
@@ -103,9 +108,9 @@ function draw() {
     context.moveTo(x, DROP_Y);
     context.lineTo(x, HEIGHT);
     context.stroke();
-    drawFruit(current, x, DROP_Y, wait > 0 ? 0.35 : 1);
+    drawFruit(context, current, x, DROP_Y, FRUITS[current].r, wait > 0 ? 0.35 : 1);
   }
-  for (const b of world.bodies) drawFruit(b.kind, b.x, b.y);
+  for (const b of world.bodies) drawFruit(context, b.kind, b.x, b.y, b.r);
 }
 
 let last = 0;
@@ -144,4 +149,7 @@ canvas.addEventListener('keydown', (event) => {
 startButton.addEventListener('click', start);
 
 resize();
+sharpen(nextCanvas, 40, 40);
+showNext();
+drawOrder();
 requestAnimationFrame((time) => { last = time; frame(time); });

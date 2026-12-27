@@ -8,8 +8,8 @@
   <title>과일 합치기 · 노른자 플레이</title>
   <link rel="icon" href="/assets/play-icon.png">
   <link rel="stylesheet" href="/assets/play.css">
-  <link rel="stylesheet" href="./game.css?v=ranking">
-  <script type="module" src="./game.js?v=ranking"></script>
+  <link rel="stylesheet" href="./game.css?v=cartoon">
+  <script type="module" src="./game.js?v=cartoon"></script>
   <script type="module" src="/assets/ranking.js?v=shared"></script>
   <link rel="manifest" href="/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
@@ -28,7 +28,7 @@
     <dl class="scoreboard">
       <div><dt>점수</dt><dd id="score">0</dd></div>
       <div><dt>최고 기록</dt><dd id="best">0</dd></div>
-      <div><dt>다음 과일</dt><dd id="next" class="next-fruit">🍒</dd></div>
+      <div><dt>다음 과일</dt><dd><canvas id="next" class="next-fruit" width="40" height="40" role="img" aria-label="다음 과일"></canvas></dd></div>
     </dl>
     <div class="board">
       <canvas id="field" width="400" height="600" tabindex="0" aria-label="과일이 쌓이는 상자" aria-describedby="game-instructions"></canvas>
@@ -43,7 +43,7 @@
       </div>
     </div>
     <p class="game-instructions" id="game-instructions">과일을 떨어뜨려 같은 과일끼리 합치면 더 큰 과일이 돼요. 과일이 점선 위로 2초 넘게 쌓이면 끝나요. 화면을 눌러 위치를 정하고 손을 떼면 떨어져요. 키보드는 ←→로 옮기고 스페이스로 떨어뜨려요.</p>
-    <p class="fruit-order" aria-label="과일 크기 순서">🍒 🍓 🍇 🍊 🍋 🍎 🍐 🍑 🍍 🍈 🍉</p>
+    <canvas class="fruit-order" id="fruit-order" width="440" height="44" role="img" aria-label="과일 크기 순서: 체리, 딸기, 포도, 귤, 레몬, 사과, 배, 복숭아, 파인애플, 멜론, 수박"></canvas>
     <section class="ranking" aria-labelledby="ranking-title">
       <h2 id="ranking-title">순위</h2>
       <ol id="ranking-list" data-game="fruit-merge"></ol>

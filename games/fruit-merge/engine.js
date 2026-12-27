@@ -4,18 +4,19 @@ export const DROP_Y = 52;
 export const LINE_Y = 104;
 export const DROPPABLE = 5;
 
+// Cherry, strawberry, grape, tangerine, lemon, apple, pear, peach, pineapple, melon, watermelon.
 export const FRUITS = [
-  { emoji: '🍒', r: 15, color: '#f05a6e' },
-  { emoji: '🍓', r: 20, color: '#ff7b7b' },
-  { emoji: '🍇', r: 26, color: '#a678e8' },
-  { emoji: '🍊', r: 31, color: '#ffab3d' },
-  { emoji: '🍋', r: 37, color: '#ffe066' },
-  { emoji: '🍎', r: 44, color: '#ff5a4f' },
-  { emoji: '🍐', r: 51, color: '#cfe67a' },
-  { emoji: '🍑', r: 58, color: '#ffb59b' },
-  { emoji: '🍍', r: 66, color: '#ffd04d' },
-  { emoji: '🍈', r: 75, color: '#b8e08a' },
-  { emoji: '🍉', r: 86, color: '#5cc26a' },
+  { r: 15 },
+  { r: 20 },
+  { r: 26 },
+  { r: 31 },
+  { r: 37 },
+  { r: 44 },
+  { r: 51 },
+  { r: 58 },
+  { r: 66 },
+  { r: 75 },
+  { r: 86 },
 ].map((fruit, index) => ({ ...fruit, points: ((index + 1) * (index + 2)) / 2 }));
 
 const GRAVITY = 1500;
