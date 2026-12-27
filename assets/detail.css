@@ -110,3 +110,7 @@
   .entry-art .calculator-art,
   .entry-art .moon { scale: 1.15; }
 }
+
+.entry-content .entry-ai { display: inline-flex; gap: 0.4rem; align-items: center; margin: -0.4rem 0 1.1rem; padding: 0.3rem 0.7rem 0.3rem 0.6rem; border: 1px solid var(--line); border-radius: 100px; background: white; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+.entry-ai img { display: block; }
+.entry-ai strong { color: var(--ink); font-weight: 800; }
