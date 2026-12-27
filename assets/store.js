@@ -135,13 +135,11 @@ if (features) {
   let current = 0;
   let paused = false;
   const go = (index) => track.scrollTo({ left: slides[index].offsetLeft, behavior: still.matches ? 'auto' : 'smooth' });
-  const phone = matchMedia('(max-width: 600px)');
-  // Follows swipes as well as dot clicks and autoplay; on phones the track takes the current slide's height.
+  // Follows swipes as well as dot clicks and autoplay.
   const sync = () => {
     current = Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth));
     features.dataset.slide = current;
     dots.forEach((dot, index) => dot.setAttribute('aria-current', index === current));
-    track.style.height = phone.matches ? `${slides[current].offsetHeight}px` : '';
   };
   track.addEventListener('scroll', sync, { passive: true });
   addEventListener('resize', sync);

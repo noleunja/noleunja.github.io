@@ -610,8 +610,8 @@ button { cursor: pointer; }
   .top-actions { flex-wrap: wrap; }
   .intro { margin-block: 1.75rem 1.35rem; }
   .feature { display: flex; flex-direction: column; align-items: stretch; min-height: 0; border-radius: 23px; }
-  .feature-picture { position: relative; inset: auto; order: 1; height: min(52vw, 265px); margin-top: -0.75rem; }
-  .feature-picture img { object-position: 50% 52%; }
+  .feature-picture { position: relative; inset: auto; order: 1; flex-grow: 1; height: min(52vw, 265px); margin-top: -0.75rem; }
+  .feature-picture img { position: absolute; inset: 0; object-position: 50% 52%; }
   .feature { background: #bda8ff; }
   .feature::before { display: none; }
   .feature-picture { z-index: -1; }
@@ -677,7 +677,7 @@ button { cursor: pointer; }
 
 /* Featured carousel: one slide per category */
 .features { position: relative; }
-.features-track { position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; border-radius: 30px; }
+.features-track { position: relative; display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; border-radius: 30px; }
 .features-track::-webkit-scrollbar { display: none; }
 .features-track > .feature { flex: 0 0 100%; scroll-snap-align: start; border-radius: 0; }
 .features-dots { position: absolute; right: 1rem; bottom: 0.6rem; display: flex; }
@@ -710,7 +710,7 @@ button { cursor: pointer; }
 .features[data-slide="1"] .features-dots button[aria-current="true"] { background-color: #2f6a58; }
 
 @media (max-width: 600px) {
-  .features-track { align-items: flex-start; border-radius: 23px; transition: height 0.3s; }
+  .features-track { border-radius: 23px; }
   .feature-game .feature-content, .feature-app .feature-content { width: 100%; padding-right: 1.25rem; }
   .feature-game .feature-picture, .feature-app .feature-picture { left: auto; }
   .feature-game .feature-picture::after { background: linear-gradient(#2a1509, transparent); }
