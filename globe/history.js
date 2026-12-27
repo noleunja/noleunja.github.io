@@ -11,7 +11,10 @@ export const ERAS = [
   { to: 1450, name: ['중세', 'Medieval', 'Media', '中世'] },
   { to: 1750, name: ['근세', 'Early modern', 'Moderna', '近世'] },
   { to: 1914, name: ['근대', 'Age of revolutions', 'Revoluciones', '近代'] },
-  { to: Infinity, name: ['현대', 'Contemporary', 'Contemporánea', '現代'] },
+  { to: 1946, name: ['세계대전', 'World wars', 'Guerras mundiales', '世界大戦'] },
+  { to: 1992, name: ['냉전', 'Cold War', 'Guerra Fría', '冷戦'] },
+  { to: 2008, name: ['세계화', 'Globalisation', 'Globalización', 'グローバル化'] },
+  { to: Infinity, name: ['최근', 'Recent', 'Actualidad', '近年'] },
 ];
 
 const e = (year, lat, lon, title, text, ca = false) => ({ year, lat, lon, title, text, ca, era: ERAS.findIndex((era) => year < era.to) });
@@ -451,76 +454,341 @@ export const EVENTS = [
     'Amid war and hunger, protest in Petrograd ended the tsar’s rule, and in autumn Lenin’s Bolsheviks took power. It led to the Soviet Union, the first socialist state.',
     'Entre guerra y hambre, las protestas de Petrogrado acabaron con el zar, y en otoño los bolcheviques de Lenin tomaron el poder. De ahí nació la Unión Soviética, el primer Estado socialista.',
     '戦争と飢えの中、ペトログラードでの抗議により皇帝が退位し、秋にはレーニンのボリシェヴィキが権力を握りました。初の社会主義国家、ソ連の誕生につながりました。']),
+  e(1918, 39.09, -96.77, ['1918년 인플루엔자', 'The 1918 influenza', 'La gripe de 1918', '1918年のインフルエンザ'], [
+    '미국 캔자스의 군 기지에서 초기 집단 감염이 기록된 독감이 전쟁 중의 병력 이동을 타고 세계로 번졌습니다. 발원지는 확실하지 않으며, 수천만 명이 숨진 것으로 추정됩니다.',
+    'Influenza, with an early outbreak recorded at an army camp in Kansas, spread worldwide with the troop movements of the war. Its origin is uncertain; it is estimated to have killed tens of millions.',
+    'La gripe, con un brote temprano registrado en un campamento militar de Kansas, se extendió por el mundo con los movimientos de tropas. Su origen es incierto y se calcula que mató a decenas de millones de personas.',
+    '米国カンザスの陸軍基地で初期の集団感染が記録されたインフルエンザが、戦時の兵の移動とともに世界へ広がりました。発生地は不明で、数千万人が亡くなったと推定されます。']),
   e(1919, 37.57, 126.99, ['3·1 운동', 'March First Movement', 'Movimiento Primero de Marzo', '三・一独立運動'], [
     '서울에서 시작된 독립 만세 시위가 일본의 식민 지배를 받던 한반도 전역으로 퍼졌습니다. 일본은 무력으로 진압했지만, 이 운동은 대한민국 임시정부 수립으로 이어졌습니다.',
     'Demonstrations for independence began in Seoul and spread across Korea, then under Japanese colonial rule. Japan crushed them by force, but they led to the Korean Provisional Government.',
     'Las manifestaciones por la independencia empezaron en Seúl y se extendieron por Corea, entonces colonia japonesa. Japón las reprimió por la fuerza, pero dieron lugar al Gobierno Provisional coreano.',
     'ソウルで始まった独立を求めるデモが、日本の植民地支配下にあった朝鮮半島全域に広がりました。日本は武力で鎮圧しましたが、大韓民国臨時政府の樹立につながりました。']),
+  e(1919, 48.8, 2.12, ['베르사유 조약', 'Treaty of Versailles', 'Tratado de Versalles', 'ヴェルサイユ条約'], [
+    '제1차 세계대전을 끝맺으며 독일에 영토 할양과 군비 제한, 배상금을 지웠습니다. 국제 연맹도 이 조약으로 만들어졌지만, 독일에서는 조약에 대한 불만이 오래 남았습니다.',
+    'The treaty settling the First World War made Germany give up territory, limit its forces and pay reparations. It also created the League of Nations, but resentment of its terms lingered in Germany.',
+    'El tratado que puso fin a la Primera Guerra Mundial obligó a Alemania a ceder territorios, limitar su ejército y pagar reparaciones. Creó también la Sociedad de Naciones, pero dejó un largo resentimiento en Alemania.',
+    '第一次世界大戦の講和条約で、ドイツに領土の割譲、軍備の制限、賠償金を課しました。国際連盟もこの条約で生まれましたが、ドイツでは条約への不満が長く残りました。']),
+  e(1923, 39.93, 32.86, ['튀르키예 공화국 수립', 'The Republic of Turkey', 'La República de Turquía', 'トルコ共和国の成立'], [
+    '제1차 세계대전에서 진 오스만 제국이 무너진 뒤, 무스타파 케말이 앙카라를 수도로 공화국을 세웠습니다. 제국의 옛 아랍 영토는 영국과 프랑스의 위임 통치를 받았습니다.',
+    'After defeat in the First World War brought down the Ottoman Empire, Mustafa Kemal founded a republic with Ankara as its capital. Much of the empire’s former Arab land came under British and French mandates.',
+    'Tras la derrota en la Primera Guerra Mundial y la caída del Imperio otomano, Mustafá Kemal fundó una república con capital en Ankara. Gran parte de sus antiguas tierras árabes quedó bajo mandatos británicos y franceses.',
+    '第一次世界大戦に敗れたオスマン帝国が崩壊した後、ムスタファ・ケマルがアンカラを首都に共和国を建てました。帝国の旧アラブ領の多くは英仏の委任統治下に置かれました。']),
   e(1929, 40.71, -74.01, ['대공황', 'The Great Depression', 'La Gran Depresión', '世界恐慌'], [
     '뉴욕 증시가 폭락한 뒤 은행과 기업이 잇따라 무너지고 불황이 세계로 번졌습니다. 대량 실업과 불안은 독일 나치당 같은 극단적 세력이 커지는 토양이 되었습니다.',
     'After the New York stock market crashed, banks and firms failed and the slump spread worldwide. Mass unemployment and fear helped extremists such as Germany’s Nazi Party to grow.',
     'Tras el desplome de la bolsa de Nueva York quebraron bancos y empresas, y la crisis se hizo mundial. El paro masivo y el miedo favorecieron a extremistas como el partido nazi alemán.',
     'ニューヨークの株価暴落後、銀行や企業が次々と倒れ、不況が世界に広がりました。大量失業と不安は、ドイツのナチ党のような過激な勢力が伸びる土壌となりました。']),
+  e(1930, 20.89, 72.8, ['간디의 소금 행진', 'Gandhi’s Salt March', 'La Marcha de la Sal', 'ガンディーの塩の行進'], [
+    '간디가 영국의 소금 전매에 맞서 단디 바닷가까지 약 390km를 걸어가 소금을 집어 들었습니다. 비폭력 저항은 인도 전역으로 번졌고, 훗날 다른 나라의 민권 운동에도 본보기가 되었습니다.',
+    'Defying Britain’s salt monopoly, Gandhi walked about 390 km to the sea at Dandi and picked up salt. Non-violent protest spread across India and later became a model for civil rights movements elsewhere.',
+    'En desafío al monopolio británico de la sal, Gandhi caminó unos 390 km hasta el mar en Dandi y recogió sal. La protesta no violenta se extendió por la India y fue después un modelo para otros movimientos por los derechos civiles.',
+    '英国の塩の専売に抗い、ガンディーはダンディーの海岸まで約390kmを歩いて塩を手に取りました。非暴力の抵抗はインド各地に広がり、後に他国の公民権運動の手本にもなりました。']),
+  e(1933, 52.52, 13.38, ['히틀러의 집권', 'Hitler takes power', 'Hitler llega al poder', 'ヒトラーの政権掌握'], [
+    '대공황의 실업과 베르사유 조약에 대한 불만 속에서 세력을 키운 나치당의 히틀러가 독일 총리가 되었습니다. 그는 몇 달 만에 다른 정당을 없애고 독재를 세웠으며, 유대인 박해를 시작했습니다.',
+    'Hitler, whose Nazi Party had grown amid Depression unemployment and anger at Versailles, became chancellor of Germany. Within months he banned other parties, built a dictatorship and began persecuting Jews.',
+    'Hitler, cuyo partido nazi había crecido con el paro de la Depresión y el rechazo a Versalles, fue nombrado canciller de Alemania. En pocos meses prohibió los demás partidos, impuso una dictadura y empezó a perseguir a los judíos.',
+    '大恐慌の失業とヴェルサイユ条約への不満の中で勢力を伸ばしたナチ党のヒトラーが、ドイツ首相になりました。数か月で他の政党を禁じて独裁を築き、ユダヤ人への迫害を始めました。']),
+  e(1937, 39.85, 116.21, ['중일 전쟁', 'War between China and Japan', 'Guerra entre China y Japón', '日中戦争'], [
+    '베이징 근교 루거우차오에서 일어난 충돌이 전면전으로 번졌습니다. 일본군은 그해 난징을 점령하고 많은 민간인과 포로를 학살했으며, 전쟁은 1945년까지 이어졌습니다.',
+    'A clash at the Marco Polo Bridge near Beijing grew into full-scale war. Japanese troops took Nanjing that year and massacred great numbers of civilians and prisoners; the war lasted until 1945.',
+    'Un choque en el puente de Marco Polo, cerca de Pekín, derivó en guerra total. Las tropas japonesas tomaron Nankín ese año y masacraron a gran número de civiles y prisioneros; la guerra duró hasta 1945.',
+    '北京近郊の盧溝橋での衝突が全面戦争に広がりました。日本軍は同年に南京を占領して多数の民間人や捕虜を虐殺し、戦争は1945年まで続きました。']),
   e(1939, 54.41, 18.67, ['제2차 세계대전 발발', 'Second World War begins', 'Comienza la Segunda Guerra Mundial', '第二次世界大戦の勃発'], [
     '나치 독일이 폴란드를 침공하자 영국과 프랑스가 선전포고했습니다. 아시아에서는 이미 1937년부터 중일전쟁이 벌어지고 있었고, 전쟁으로 숨진 사람은 6천만~8천5백만 명으로 추산됩니다.',
     'Nazi Germany invaded Poland, and Britain and France declared war. In Asia, Japan and China had been at war since 1937. The war killed an estimated 60 to 85 million people.',
     'La Alemania nazi invadió Polonia, y Gran Bretaña y Francia le declararon la guerra. En Asia, Japón y China luchaban desde 1937. Se calcula que murieron entre 60 y 85 millones de personas.',
     'ナチス・ドイツがポーランドに侵攻し、英仏が宣戦しました。アジアでは1937年から日中戦争が続いていました。大戦の死者は6千万〜8千5百万人と推計されています。']),
+  e(1941, 21.36, -157.95, ['진주만 공습', 'Attack on Pearl Harbor', 'Ataque a Pearl Harbor', '真珠湾攻撃'], [
+    '중국과의 전쟁이 길어지고 미국이 석유 수출을 막자, 일본이 하와이의 미국 함대를 기습했습니다. 미국이 참전하면서 유럽과 아시아의 전쟁은 하나의 세계대전이 되었습니다.',
+    'With its war in China dragging on and US oil cut off, Japan made a surprise attack on the American fleet in Hawaii. The United States entered the war, joining the conflicts in Europe and Asia into one.',
+    'Con la guerra en China estancada y sin petróleo estadounidense, Japón atacó por sorpresa a la flota de Estados Unidos en Hawái. La entrada estadounidense unió las guerras de Europa y Asia en una sola.',
+    '中国との戦争が長引き、米国に石油の輸出を止められた日本が、ハワイの米艦隊を奇襲しました。米国の参戦で、欧州とアジアの戦争は一つの世界大戦になりました。']),
   e(1945, 50.03, 19.18, ['아우슈비츠 해방', 'Auschwitz is liberated', 'Liberación de Auschwitz', 'アウシュビッツ解放'], [
     '소련군이 나치의 강제·절멸 수용소 아우슈비츠를 해방했습니다. 홀로코스트로 유대인 약 600만 명이 학살되었고, 이 비극은 1948년 세계 인권 선언의 배경이 되었습니다.',
     'Soviet troops freed Auschwitz, a Nazi concentration and extermination camp. The Holocaust murdered about six million Jews, and it shaped the 1948 Universal Declaration of Human Rights.',
     'Las tropas soviéticas liberaron Auschwitz, campo nazi de concentración y exterminio. El Holocausto asesinó a unos seis millones de judíos e influyó en la Declaración Universal de Derechos Humanos de 1948.',
     'ソ連軍がナチスの強制・絶滅収容所アウシュビッツを解放しました。ホロコーストでユダヤ人約600万人が殺害され、この悲劇は1948年の世界人権宣言の背景となりました。']),
+  e(1945, 37.78, -122.42, ['유엔 창설', 'The United Nations', 'Las Naciones Unidas', '国際連合の創設'], [
+    '50개국 대표가 샌프란시스코에 모여 유엔 헌장을 만들었고, 그해 10월 유엔이 출범했습니다. 두 번의 세계대전을 되풀이하지 않으려는 약속이었습니다.',
+    'Delegates from 50 countries met in San Francisco to write the UN Charter, and the organisation came into being that October. It was a pledge not to repeat two world wars.',
+    'Delegados de 50 países redactaron en San Francisco la Carta de la ONU, que nació en octubre de ese año. Era el compromiso de no repetir dos guerras mundiales.',
+    '50か国の代表がサンフランシスコに集まって国連憲章をつくり、同年10月に国連が発足しました。二度の世界大戦を繰り返さないための約束でした。']),
   e(1945, 34.39, 132.45, ['히로시마 원자폭탄', 'Atomic bomb on Hiroshima', 'La bomba atómica de Hiroshima', '広島への原爆投下'], [
     '미국이 히로시마에, 사흘 뒤 나가사키에 원자폭탄을 떨어뜨렸습니다. 일본에 강제 동원된 조선인을 포함해 수많은 사람이 숨졌습니다. 일본이 항복하며 전쟁이 끝났고 핵의 시대가 열렸습니다.',
     'The United States dropped an atomic bomb on Hiroshima and, three days later, on Nagasaki. Vast numbers died, including conscripted Koreans. Japan surrendered and the nuclear age began.',
     'Estados Unidos lanzó una bomba atómica sobre Hiroshima y, tres días después, sobre Nagasaki. Murieron muchísimas personas, incluidos coreanos reclutados a la fuerza. Japón se rindió y empezó la era nuclear.',
     'アメリカが広島に、3日後には長崎に原子爆弾を投下しました。動員された朝鮮人を含む多くの人が亡くなりました。日本は降伏して戦争が終わり、核の時代が始まりました。']),
+  e(1945, 37.57, 126.98, ['한국의 광복과 분단', 'Korea is freed and divided', 'Corea, libre y dividida', '朝鮮の解放と分断'], [
+    '일본의 항복으로 35년의 식민 지배가 끝났습니다. 그러나 미국과 소련이 북위 38도선을 경계로 나누어 주둔했고, 1948년 남과 북에 각각 다른 정부가 들어섰습니다.',
+    'Japan’s surrender ended 35 years of colonial rule. But American and Soviet forces occupied either side of the 38th parallel, and in 1948 separate governments were set up in the south and the north.',
+    'La rendición de Japón puso fin a 35 años de dominio colonial. Pero estadounidenses y soviéticos ocuparon cada lado del paralelo 38, y en 1948 se formaron gobiernos distintos en el sur y el norte.',
+    '日本の降伏で35年の植民地支配が終わりました。しかし米国とソ連が北緯38度線を境に分かれて駐留し、1948年に南と北で別々の政府が成立しました。']),
+  e(1947, 38.9, -77.04, ['냉전의 시작', 'The Cold War begins', 'Empieza la Guerra Fría', '冷戦の始まり'], [
+    '미국이 소련의 세력 확대를 막겠다는 트루먼 독트린을 내놓고, 이어 서유럽 재건을 돕는 마셜 플랜을 발표했습니다. 세계는 미국과 소련을 중심으로 갈라졌습니다.',
+    'The United States set out the Truman Doctrine to contain Soviet power, then the Marshall Plan to rebuild Western Europe. Much of the world split into camps around the two superpowers.',
+    'Estados Unidos presentó la Doctrina Truman para contener el poder soviético y luego el Plan Marshall para reconstruir Europa occidental. Gran parte del mundo se dividió en torno a las dos superpotencias.',
+    '米国がソ連の勢力拡大を封じるトルーマン・ドクトリンを打ち出し、続いて西欧の復興を助けるマーシャル・プランを発表しました。世界の多くは米ソを中心に二分されました。']),
   e(1947, 28.61, 77.21, ['인도와 파키스탄의 독립', 'India and Pakistan', 'India y Pakistán', 'インドとパキスタンの独立'], [
     '영국의 지배가 끝나고 인도와 파키스탄이 따로 독립했습니다. 종교에 따른 분할로 1천만 명 넘는 사람이 고향을 떠났고 많은 이가 폭력으로 숨졌습니다.',
     'British rule ended and India and Pakistan became separate independent states. Partition along religious lines uprooted more than ten million people, and many died in the violence.',
     'Terminó el dominio británico y la India y Pakistán nacieron como Estados separados. La partición por religión desplazó a más de diez millones de personas y muchas murieron en la violencia.',
     'イギリスの支配が終わり、インドとパキスタンが別々に独立しました。宗教による分割で1千万人以上が故郷を離れ、多くの人が暴力で亡くなりました。']),
+  e(1948, 32.07, 34.77, ['이스라엘 건국과 중동 전쟁', 'Israel is founded; war follows', 'Nace Israel y estalla la guerra', 'イスラエル建国と中東戦争'], [
+    '영국의 위임 통치가 끝나자 이스라엘이 건국을 선언했고, 이웃 아랍 국가들과 전쟁이 벌어졌습니다. 이 무렵 팔레스타인인 약 70만 명이 고향을 떠나거나 쫓겨났으며, 이를 나크바(대재앙)라 부릅니다.',
+    'As the British mandate ended, Israel declared independence and war broke out with neighbouring Arab states. Some 700,000 Palestinians fled or were driven out in this period, which they call the Nakba, or catastrophe.',
+    'Al terminar el mandato británico, Israel declaró su independencia y estalló la guerra con los países árabes vecinos. Unos 700 000 palestinos huyeron o fueron expulsados en lo que llaman la Nakba, o catástrofe.',
+    '英国の委任統治が終わるとイスラエルが建国を宣言し、周辺のアラブ諸国との戦争が起きました。この時期に約70万人のパレスチナ人が故郷を逃れ、または追われ、ナクバ（大災厄）と呼ばれています。']),
+  e(1949, 39.9, 116.39, ['중화인민공화국 수립', 'The People’s Republic of China', 'La República Popular China', '中華人民共和国の成立'], [
+    '국공 내전에서 이긴 공산당의 마오쩌둥이 베이징에서 새 국가를 선포했습니다. 패배한 국민당 정부는 타이완으로 옮겨 갔습니다.',
+    'After the Communists won the civil war, Mao Zedong proclaimed a new state in Beijing. The defeated Nationalist government moved to Taiwan.',
+    'Tras la victoria comunista en la guerra civil, Mao Zedong proclamó un nuevo Estado en Pekín. El gobierno nacionalista derrotado se trasladó a Taiwán.',
+    '国共内戦に勝った共産党の毛沢東が、北京で新国家の成立を宣言しました。敗れた国民党政府は台湾へ移りました。']),
   e(1950, 37.96, 126.68, ['한국전쟁', 'The Korean War', 'La guerra de Corea', '朝鮮戦争'], [
     '북한군이 38선을 넘어 남침하며 전쟁이 시작되었고, 유엔군과 중국군이 참전했습니다. 1953년 판문점에서 정전협정을 맺었지만 평화협정은 아직 없습니다.',
     'North Korean forces crossed the 38th parallel into the South, and UN and Chinese troops joined the war. An armistice was signed at Panmunjom in 1953, but there is still no peace treaty.',
     'Las fuerzas norcoreanas cruzaron el paralelo 38 e invadieron el Sur; intervinieron tropas de la ONU y de China. En 1953 se firmó el armisticio en Panmunjom, pero sigue sin haber tratado de paz.',
     '北朝鮮軍が38度線を越えて南に侵攻し、国連軍と中国軍も参戦しました。1953年に板門店で休戦協定が結ばれましたが、平和条約はまだありません。']),
+  e(1955, -6.92, 107.61, ['반둥 회의', 'The Bandung Conference', 'La Conferencia de Bandung', 'バンドン会議'], [
+    '식민 지배를 벗어난 나라가 대부분인 아시아·아프리카 29개국이 인도네시아에 모였습니다. 식민주의에 반대하고 어느 진영에도 끌려가지 않겠다는 목소리는 비동맹 운동으로 이어졌습니다.',
+    'Twenty-nine Asian and African countries, most of them newly independent, met in Indonesia. Their stand against colonialism and bloc politics led towards the Non-Aligned Movement.',
+    'Veintinueve países de Asia y África, en su mayoría recién independizados, se reunieron en Indonesia. Su rechazo del colonialismo y de los bloques condujo al Movimiento de Países No Alineados.',
+    '多くが独立したばかりのアジア・アフリカ29か国がインドネシアに集まりました。植民地主義に反対し、どの陣営にも従わないという声は、非同盟運動へつながりました。']),
   e(1957, 5.56, -0.2, ['가나의 독립', 'Ghana’s independence', 'Independencia de Ghana', 'ガーナの独立'], [
     '콰메 은크루마가 이끈 가나가 영국에서 독립했습니다. 아프리카 여러 나라의 독립운동에 힘을 주었고, 1960년 한 해에만 아프리카에서 17개 나라가 독립했습니다.',
     'Led by Kwame Nkrumah, Ghana won independence from Britain. It inspired movements across the continent, and in 1960 alone 17 African countries became independent.',
     'Dirigida por Kwame Nkrumah, Ghana se independizó de Gran Bretaña. Inspiró a otros movimientos del continente: solo en 1960 se independizaron 17 países africanos.',
     'クワメ・エンクルマが率いたガーナがイギリスから独立しました。各地の独立運動を勇気づけ、1960年だけでアフリカの17か国が独立しました。']),
+  e(1957, 45.92, 63.34, ['스푸트니크 1호', 'Sputnik 1', 'Sputnik 1', 'スプートニク1号'], [
+    '소련이 오늘날 카자흐스탄의 바이코누르에서 세계 최초의 인공위성을 쏘아 올렸습니다. 충격을 받은 미국은 이듬해 나사를 세웠고, 우주 경쟁이 시작되었습니다.',
+    'The Soviet Union launched the first artificial satellite from Baikonur, in today’s Kazakhstan. A shaken United States founded NASA the next year, and the space race was on.',
+    'La Unión Soviética lanzó el primer satélite artificial desde Baikonur, en el actual Kazajistán. Estados Unidos, conmocionado, fundó la NASA al año siguiente: comenzaba la carrera espacial.',
+    'ソ連が現在のカザフスタンにあるバイコヌールから、世界初の人工衛星を打ち上げました。衝撃を受けた米国は翌年NASAを設立し、宇宙開発競争が始まりました。']),
+  e(1959, 22.41, -79.96, ['쿠바 혁명', 'The Cuban Revolution', 'La Revolución cubana', 'キューバ革命'], [
+    '피델 카스트로의 반군이 산타클라라를 손에 넣자 독재자 바티스타가 달아났습니다. 새 정부는 미국과 갈라서고 소련과 손잡았습니다.',
+    'When Fidel Castro’s rebels took Santa Clara, the dictator Batista fled. The new government broke with the United States and allied itself with the Soviet Union.',
+    'Cuando los rebeldes de Fidel Castro tomaron Santa Clara, el dictador Batista huyó. El nuevo gobierno rompió con Estados Unidos y se alió con la Unión Soviética.',
+    'フィデル・カストロの反乱軍がサンタクララを押さえると、独裁者バティスタは逃亡しました。新政府は米国と決裂し、ソ連と結びました。']),
+  e(1960, 6.45, 3.39, ['아프리카의 해', 'The Year of Africa', 'El Año de África', 'アフリカの年'], [
+    '나이지리아를 비롯한 17개 나라가 한 해에 독립했습니다. 유엔 총회도 그해 식민 지배를 끝내야 한다고 선언했지만, 식민 시대에 그어진 국경은 대부분 그대로 남았습니다.',
+    'Seventeen countries, Nigeria among them, became independent in a single year. The UN General Assembly declared that colonial rule must end, though most borders drawn in colonial times remained.',
+    'Diecisiete países, entre ellos Nigeria, se independizaron en un solo año. La Asamblea General de la ONU declaró que debía acabar el colonialismo, aunque quedaron casi todas las fronteras coloniales.',
+    'ナイジェリアをはじめ17か国が1年のうちに独立しました。国連総会も植民地支配の終結を宣言しましたが、植民地時代に引かれた国境の多くはそのまま残りました。']),
   e(1962, 23.11, -82.37, ['쿠바 미사일 위기', 'Cuban Missile Crisis', 'Crisis de los misiles', 'キューバ危機'], [
     '소련이 쿠바에 핵미사일을 배치하자 미국이 섬을 봉쇄했습니다. 13일간의 대치 끝에 두 나라가 물러섰고, 핵전쟁을 막기 위한 직통 전화와 군축 협상이 이어졌습니다.',
     'The Soviet Union placed nuclear missiles in Cuba and the United States blockaded the island. After a 13-day standoff both stepped back, and a hotline and arms talks followed.',
     'La URSS instaló misiles nucleares en Cuba y Estados Unidos bloqueó la isla. Tras 13 días de tensión ambos cedieron, y siguieron una línea directa y negociaciones de desarme.',
     'ソ連がキューバに核ミサイルを配備し、アメリカが島を封鎖しました。13日間の対立の末に両国が歩み寄り、直通回線の設置や軍縮交渉につながりました。']),
+  e(1963, 38.89, -77.05, ['워싱턴 행진', 'The March on Washington', 'La Marcha sobre Washington', 'ワシントン大行進'], [
+    '약 25만 명이 인종 차별 철폐를 요구하며 모였고, 마틴 루서 킹이 “나에게는 꿈이 있습니다”라고 연설했습니다. 이듬해 미국은 인종 차별을 금지하는 민권법을 만들었습니다.',
+    'About 250,000 people gathered to demand an end to racial discrimination, and Martin Luther King Jr. gave his “I Have a Dream” speech. The Civil Rights Act followed the next year.',
+    'Unas 250 000 personas exigieron el fin de la discriminación racial y Martin Luther King pronunció su discurso «Tengo un sueño». Al año siguiente se aprobó la Ley de Derechos Civiles.',
+    '約25万人が人種差別の撤廃を求めて集まり、キング牧師が「私には夢がある」と演説しました。翌年、米国で人種差別を禁じる公民権法が成立しました。']),
+  e(1965, 16.06, 108.2, ['베트남 전쟁의 확대', 'The Vietnam War escalates', 'Se agrava la guerra de Vietnam', 'ベトナム戦争の拡大'], [
+    '남베트남을 돕던 미국이 다낭에 지상 전투 부대를 보내며 본격적으로 싸우기 시작했습니다. 한국도 군대를 보냈습니다. 전쟁은 1975년 북베트남의 승리로 끝났고 수백만 명이 숨졌습니다.',
+    'The United States, already aiding South Vietnam, landed ground combat troops at Da Nang. South Korea also sent forces. The war ended in 1975 with a northern victory, after millions of deaths.',
+    'Estados Unidos, que ya apoyaba a Vietnam del Sur, desembarcó tropas de combate en Da Nang. Corea del Sur también envió fuerzas. La guerra acabó en 1975 con la victoria del norte y millones de muertos.',
+    '南ベトナムを支援していた米国が、ダナンに地上戦闘部隊を上陸させました。韓国も派兵しました。戦争は1975年に北ベトナムの勝利で終わり、数百万人が亡くなりました。']),
+  e(1968, 50.08, 14.43, ['프라하의 봄', 'The Prague Spring', 'La Primavera de Praga', 'プラハの春'], [
+    '체코슬로바키아가 검열을 없애며 “인간의 얼굴을 한 사회주의”를 시도하자, 소련이 이끄는 군대가 들어와 짓눌렀습니다. 개혁의 기억은 1989년 동유럽의 변화 때 되살아났습니다.',
+    'When Czechoslovakia ended censorship and tried “socialism with a human face”, Soviet-led troops invaded and crushed it. Its memory returned in the changes that swept Eastern Europe in 1989.',
+    'Cuando Checoslovaquia abolió la censura y ensayó un «socialismo con rostro humano», tropas lideradas por la URSS la invadieron. Su recuerdo revivió en los cambios de Europa del Este en 1989.',
+    'チェコスロバキアが検閲をなくし「人間の顔をした社会主義」を試みると、ソ連の率いる軍が侵攻して押しつぶしました。改革の記憶は1989年の東欧の変化でよみがえりました。']),
   e(1969, 28.61, -80.6, ['아폴로 11호', 'Apollo 11', 'Apolo 11', 'アポロ11号'], [
     '플로리다에서 발사된 아폴로 11호가 인류를 처음으로 달에 내려놓았습니다. 냉전의 우주 경쟁이 낳은 성과였고, 우주에서 본 지구의 모습은 환경에 대한 관심도 키웠습니다.',
     'Launched from Florida, Apollo 11 put the first humans on the Moon. It grew out of the Cold War space race, and views of Earth from space also fed concern for the environment.',
     'Lanzado desde Florida, el Apolo 11 llevó a los primeros humanos a la Luna. Fue fruto de la carrera espacial de la Guerra Fría, y las imágenes de la Tierra avivaron la conciencia ecológica.',
     'フロリダから打ち上げられたアポロ11号が、人類を初めて月に着陸させました。冷戦の宇宙開発競争の成果であり、宇宙から見た地球の姿は環境への関心も高めました。']),
+  e(1973, 29.37, 47.98, ['석유 파동', 'The oil shock', 'La crisis del petróleo', '石油危機'], [
+    '제4차 중동 전쟁이 일어나자 아랍 산유국들이 쿠웨이트에 모여 석유 감산을 결정했고, 이스라엘을 돕는 나라에 수출을 끊었습니다. 기름값이 약 네 배로 뛰며 세계 경제가 흔들렸습니다.',
+    'During the 1973 Arab–Israeli war, Arab oil producers met in Kuwait and agreed to cut output, then embargoed countries backing Israel. Prices roughly quadrupled and shook the world economy.',
+    'Durante la guerra árabe-israelí de 1973, los productores árabes acordaron en Kuwait reducir la producción y embargaron a los países que apoyaban a Israel. El precio casi se cuadruplicó y sacudió la economía mundial.',
+    '第4次中東戦争が起きると、アラブ産油国はクウェートに集まって減産を決め、イスラエルを支援する国への輸出を止めました。原油価格は約4倍になり、世界経済が揺らぎました。']),
+  e(1978, 22.54, 114.06, ['중국의 개혁개방', 'China opens up', 'China se abre', '中国の改革開放'], [
+    '덩샤오핑이 이끄는 중국이 시장 경제와 외국 투자를 받아들이기로 했습니다. 1980년 경제특구가 된 선전은 작은 도시에서 거대한 공업 도시로 자랐습니다.',
+    'Under Deng Xiaoping, China decided to let in markets and foreign investment. Shenzhen, made a special economic zone in 1980, grew from a small town into a vast industrial city.',
+    'Con Deng Xiaoping, China decidió abrirse al mercado y a la inversión extranjera. Shenzhen, zona económica especial desde 1980, pasó de pequeña localidad a enorme ciudad industrial.',
+    '鄧小平の率いる中国が、市場経済と外国投資を取り入れることを決めました。1980年に経済特区となった深圳は、小さな町から巨大な工業都市へ成長しました。']),
+  e(1979, 35.69, 51.39, ['이란 혁명', 'The Iranian Revolution', 'La Revolución iraní', 'イラン革命'], [
+    '거센 시위로 친미 왕정이 무너지고, 호메이니가 이끄는 이슬람 공화국이 들어섰습니다. 이란과 미국은 적대 관계가 되었고 중동의 세력 구도가 바뀌었습니다.',
+    'Mass protests toppled the US-backed shah, and an Islamic republic led by Khomeini took his place. Iran and the United States became adversaries, and the balance of power in the Middle East shifted.',
+    'Las protestas masivas derribaron al sah, respaldado por Estados Unidos, y surgió una república islámica dirigida por Jomeini. Irán y Estados Unidos pasaron a ser adversarios y cambió el equilibrio de Oriente Medio.',
+    '激しい抗議で親米の王政が倒れ、ホメイニの率いるイスラム共和国が成立しました。イランと米国は敵対関係になり、中東の勢力図が変わりました。']),
+  e(1979, 34.53, 69.17, ['소련의 아프가니스탄 침공', 'Soviets invade Afghanistan', 'La URSS invade Afganistán', 'ソ連のアフガニスタン侵攻'], [
+    '소련이 흔들리는 공산 정권을 지키려 군대를 보냈지만, 미국 등의 지원을 받은 무자헤딘과 10년 가까이 싸우다 물러났습니다. 이 전쟁에 모인 외국인 전사들 사이에서 알카에다가 생겨났습니다.',
+    'Soviet troops went in to prop up a shaky communist government, but withdrew after nearly ten years of fighting mujahideen backed by the United States and others. Al-Qaeda grew out of the foreign fighters drawn there.',
+    'La URSS envió tropas para sostener un gobierno comunista tambaleante, pero se retiró tras casi diez años de lucha contra muyahidines apoyados por Estados Unidos y otros. De los combatientes extranjeros surgió Al Qaeda.',
+    'ソ連は揺らぐ共産政権を支えようと派兵しましたが、米国などの支援を受けたムジャヒディンと10年近く戦った末に撤退しました。集まった外国人戦闘員の中からアルカイダが生まれました。']),
+  e(1986, 51.39, 30.1, ['체르노빌 원전 사고', 'The Chernobyl disaster', 'El desastre de Chernóbil', 'チョルノービリ原発事故'], [
+    '우크라이나의 원자로가 폭발해 방사성 물질이 유럽 곳곳으로 퍼졌습니다. 사고를 늦게 알린 소련 정부는 믿음을 잃었고, 정보를 공개하라는 요구가 커졌습니다.',
+    'A reactor in Ukraine exploded and spread radioactive material across much of Europe. The Soviet government’s slowness to admit it cost it trust and strengthened calls for openness.',
+    'Un reactor explotó en Ucrania y esparció material radiactivo por gran parte de Europa. La tardanza soviética en reconocerlo le restó confianza y reforzó las demandas de transparencia.',
+    'ウクライナの原子炉が爆発し、放射性物質が欧州各地に広がりました。公表の遅れたソ連政府は信頼を失い、情報公開を求める声が強まりました。']),
+  e(1987, 37.56, 126.99, ['한국의 6월 민주 항쟁', 'South Korea’s June uprising', 'El levantamiento de junio en Corea del Sur', '韓国の6月民主抗争'], [
+    '전국에서 시민들이 거리로 나와 군사 정권에 맞섰고, 정부는 대통령 직선제를 받아들였습니다. 그해 고친 헌법이 오늘날까지 이어집니다.',
+    'Citizens across the country took to the streets against military-backed rule, and the government accepted direct presidential elections. The constitution revised that year is still in force.',
+    'Ciudadanos de todo el país salieron a la calle contra el régimen militar y el gobierno aceptó la elección directa del presidente. La constitución reformada ese año sigue vigente.',
+    '全国で市民が街頭に出て軍事政権に抗議し、政府は大統領の直接選挙を受け入れました。その年に改正された憲法が今日まで続いています。']),
   e(1989, 52.52, 13.38, ['베를린 장벽 붕괴', 'Fall of the Berlin Wall', 'Caída del Muro de Berlín', 'ベルリンの壁崩壊'], [
     '동독이 국경을 열자 시민들이 장벽으로 몰려들었습니다. 동유럽 공산 정권이 잇따라 무너졌고, 독일은 이듬해 통일했으며, 1991년 소련 해체로 냉전이 끝났습니다.',
     'When East Germany opened its border, crowds poured to the Wall. Communist governments fell across Eastern Europe, Germany reunited in 1990, and the Soviet Union dissolved in 1991.',
     'Cuando la RDA abrió la frontera, la multitud acudió al Muro. Cayeron los regímenes comunistas de Europa del Este, Alemania se reunificó en 1990 y la URSS se disolvió en 1991.',
     '東ドイツが国境を開くと、市民が壁に押し寄せました。東欧の共産党政権が次々と倒れ、ドイツは翌年に統一し、1991年のソ連解体で冷戦が終わりました。']),
+  e(1991, 55.75, 37.62, ['소련 해체', 'The Soviet Union dissolves', 'La disolución de la URSS', 'ソ連の解体'], [
+    '경제난과 개혁, 공화국들의 독립 요구 속에서 소련이 사라지고 러시아와 우크라이나 등 15개 독립국이 남았습니다. 40여 년의 냉전도 막을 내렸습니다.',
+    'Amid economic crisis, reform and demands for independence, the Soviet Union ceased to exist, leaving 15 independent states including Russia and Ukraine. Four decades of Cold War were over.',
+    'Entre la crisis económica, las reformas y las demandas de independencia, la URSS dejó de existir y quedaron 15 Estados, entre ellos Rusia y Ucrania. Terminaban cuatro décadas de Guerra Fría.',
+    '経済危機と改革、共和国の独立要求の中でソ連は消滅し、ロシアやウクライナなど15の独立国が残りました。40年余りの冷戦も幕を閉じました。']),
+  e(1993, 46.23, 6.05, ['월드 와이드 웹 공개', 'The Web opens to all', 'La Web se abre a todos', 'ウェブの無償公開'], [
+    '유럽 입자 물리 연구소(CERN)가 팀 버너스리가 만든 웹 기술을 누구나 무료로 쓰게 했습니다. 웹사이트가 폭발적으로 늘며 정보와 사람이 국경을 넘어 이어졌습니다.',
+    'CERN let anyone use the Web technology created there by Tim Berners-Lee free of charge. Websites multiplied, linking people and information across borders.',
+    'El CERN permitió usar gratis la tecnología web creada allí por Tim Berners-Lee. Los sitios se multiplicaron y conectaron personas e información más allá de las fronteras.',
+    '欧州合同原子核研究機関（CERN）が、ティム・バーナーズ＝リーの生んだウェブ技術を誰でも無償で使えるようにしました。サイトが急増し、情報と人が国境を越えてつながりました。']),
+  e(1993, 50.85, 5.69, ['유럽 연합 출범', 'The European Union', 'La Unión Europea', '欧州連合の発足'], [
+    '네덜란드 마스트리흐트에서 맺은 조약이 발효되어 12개국의 유럽 연합이 출범했습니다. 사람과 물건이 자유롭게 오가는 시장을 넓혔고, 뒤이어 공동 화폐 유로도 만들었습니다.',
+    'The treaty signed in Maastricht, in the Netherlands, took effect and created a European Union of 12 countries. It deepened a market with free movement and led to a shared currency, the euro.',
+    'Entró en vigor el tratado firmado en Maastricht (Países Bajos) y nació la Unión Europea, con 12 países. Profundizó un mercado de libre circulación y dio paso a una moneda común, el euro.',
+    'オランダのマーストリヒトで結ばれた条約が発効し、12か国の欧州連合が発足しました。人と物が自由に行き来する市場を深め、共通通貨ユーロへとつながりました。']),
+  e(1994, -1.94, 30.06, ['르완다 집단 학살', 'The genocide in Rwanda', 'El genocidio de Ruanda', 'ルワンダの虐殺'], [
+    '약 100일 동안 투치족을 중심으로 50만~100만 명이 학살되었습니다. 유엔과 강대국은 제때 막지 못했고, 이 실패는 국제 사회의 책임을 다시 묻게 했습니다.',
+    'In about 100 days, between 500,000 and a million people, mostly Tutsi, were murdered. The UN and major powers failed to stop it, forcing a rethink of the world’s duty to protect.',
+    'En unos 100 días fueron asesinadas entre 500 000 y un millón de personas, en su mayoría tutsis. La ONU y las potencias no lo impidieron, lo que obligó a replantear la responsabilidad internacional.',
+    '約100日の間に、ツチを中心に50万〜100万人が虐殺されました。国連や大国は止められず、この失敗は国際社会の責任を問い直させました。']),
   e(1994, -25.74, 28.21, ['넬슨 만델라 취임', 'Mandela becomes president', 'Mandela, presidente', 'マンデラ大統領就任'], [
     '남아프리카 공화국에서 모든 인종이 참여한 첫 선거가 치러졌고, 27년간 감옥에 갇혔던 만델라가 대통령이 되었습니다. 인종 분리 정책 아파르트헤이트가 막을 내렸습니다.',
     'South Africa held its first election open to all races, and Mandela, imprisoned for 27 years, became president. It marked the end of apartheid.',
     'Sudáfrica celebró sus primeras elecciones abiertas a todas las razas, y Mandela, preso durante 27 años, llegó a la presidencia. Fue el fin del apartheid.',
     '南アフリカで全人種が参加する初の選挙が行われ、27年間投獄されていたマンデラが大統領になりました。人種隔離政策アパルトヘイトが幕を閉じました。']),
+  e(1997, 13.76, 100.5, ['아시아 외환 위기', 'The Asian financial crisis', 'La crisis financiera asiática', 'アジア通貨危機'], [
+    '태국이 바트화 가치를 지키지 못하면서 위기가 인도네시아와 한국 등으로 번졌습니다. 한국은 국제통화기금의 구제 금융을 받았고, 많은 기업이 무너지고 일자리가 사라졌습니다.',
+    'When Thailand could no longer defend the baht, the crisis spread to Indonesia, South Korea and beyond. South Korea took an IMF rescue loan as companies collapsed and jobs vanished.',
+    'Cuando Tailandia no pudo sostener el baht, la crisis se extendió a Indonesia, Corea del Sur y otros países. Corea del Sur recurrió a un rescate del FMI mientras quebraban empresas y se perdían empleos.',
+    'タイがバーツの価値を守れなくなり、危機はインドネシアや韓国などへ広がりました。韓国は国際通貨基金の緊急融資を受け、多くの企業が倒れ、職が失われました。']),
   e(2001, 40.71, -74.01, ['9·11 테러', 'September 11 attacks', 'Atentados del 11-S', '9・11同時多発テロ'], [
     '테러 조직 알카에다가 비행기를 납치해 뉴욕과 워싱턴을 공격했고 약 3천 명이 숨졌습니다. 미국은 아프가니스탄과 이라크에서 전쟁을 벌였고, 세계의 안보 정책이 크게 바뀌었습니다.',
     'Al-Qaeda hijackers attacked New York and Washington, killing nearly 3,000 people. The United States went to war in Afghanistan and later Iraq, and security policy changed worldwide.',
     'Secuestradores de Al Qaeda atacaron Nueva York y Washington y mataron a casi 3000 personas. Estados Unidos fue a la guerra en Afganistán y luego en Irak, y cambió la seguridad en todo el mundo.',
     'アルカイダが旅客機を乗っ取ってニューヨークとワシントンを攻撃し、約3千人が亡くなりました。アメリカはアフガニスタン、続いてイラクで戦争を始め、世界の安全保障政策が大きく変わりました。']),
+  e(2001, 25.29, 51.53, ['중국의 WTO 가입', 'China joins the WTO', 'China entra en la OMC', '中国のWTO加盟'], [
+    '카타르 도하 회의에서 중국의 세계무역기구 가입이 승인되었습니다. 중국은 “세계의 공장”이 되어 값싼 물건을 공급했고, 다른 나라의 제조업 일자리에도 큰 영향을 주었습니다.',
+    'A meeting in Doha, Qatar, approved China’s entry to the World Trade Organization. China became the “workshop of the world”, supplying cheap goods and reshaping factory jobs elsewhere.',
+    'Una reunión en Doha (Catar) aprobó el ingreso de China en la Organización Mundial del Comercio. China se convirtió en la «fábrica del mundo», con productos baratos y gran efecto en el empleo industrial de otros países.',
+    'カタールのドーハでの会議で、中国の世界貿易機関への加盟が承認されました。中国は「世界の工場」として安価な製品を供給し、他国の製造業の雇用にも大きく影響しました。']),
+  e(2003, 33.31, 44.37, ['이라크 전쟁', 'The Iraq War', 'La guerra de Irak', 'イラク戦争'], [
+    '미국이 이끄는 연합군이 대량 살상 무기를 이유로 이라크를 침공해 사담 후세인 정권을 무너뜨렸습니다. 그런 무기는 발견되지 않았고, 이라크는 오랜 폭력에 휩싸였습니다.',
+    'A US-led coalition invaded Iraq, citing weapons of mass destruction, and toppled Saddam Hussein. No such stockpiles were found, and Iraq was plunged into years of violence.',
+    'Una coalición liderada por Estados Unidos invadió Irak alegando armas de destrucción masiva y derrocó a Sadam Huseín. No se hallaron esos arsenales e Irak se hundió en años de violencia.',
+    '米国の率いる連合軍が大量破壊兵器を理由にイラクへ侵攻し、サダム・フセイン政権を倒しました。そうした兵器の備蓄は見つからず、イラクは長い暴力に見舞われました。']),
+  e(2007, 37.78, -122.4, ['스마트폰의 대중화', 'The smartphone goes mainstream', 'El teléfono inteligente se populariza', 'スマートフォンの普及'], [
+    '애플이 샌프란시스코에서 아이폰을 공개했고, 이듬해 안드로이드폰도 나왔습니다. 인터넷이 손안에 들어오며 소통과 일, 뉴스를 접하는 방식이 달라졌습니다.',
+    'Apple unveiled the iPhone in San Francisco, and Android phones followed a year later. With the internet in every pocket, the way people talk, work and get news changed.',
+    'Apple presentó el iPhone en San Francisco y un año después llegaron los teléfonos Android. Con internet en el bolsillo cambió la forma de comunicarse, trabajar e informarse.',
+    'アップルがサンフランシスコでiPhoneを発表し、翌年にはAndroid端末も登場しました。インターネットが手の中に入り、連絡や仕事、ニュースの受け取り方が変わりました。']),
+  e(2008, 40.76, -73.98, ['세계 금융 위기', 'The global financial crisis', 'La crisis financiera mundial', '世界金融危機'], [
+    '미국의 부실한 주택 대출에서 시작된 위기로 투자 은행 리먼 브러더스가 파산했습니다. 대공황의 교훈을 떠올린 각국 정부는 은행을 구제하고 돈을 풀었습니다.',
+    'A crisis rooted in risky US home loans brought down the investment bank Lehman Brothers. Mindful of the Great Depression, governments rescued banks and pumped in money.',
+    'Una crisis nacida de hipotecas de riesgo en Estados Unidos hundió el banco de inversión Lehman Brothers. Con la Gran Depresión en la memoria, los gobiernos rescataron bancos e inyectaron dinero.',
+    '米国の危うい住宅ローンに始まる危機で、投資銀行リーマン・ブラザーズが破綻しました。大恐慌の教訓を踏まえ、各国政府は銀行を救済し資金を供給しました。']),
+  e(2011, 35.04, 9.48, ['아랍의 봄', 'The Arab Spring', 'La Primavera Árabe', 'アラブの春'], [
+    '튀니지의 한 노점상이 분신한 뒤 시작된 시위로 독재자가 물러났습니다. 시위는 휴대 전화와 소셜 미디어를 타고 이집트, 리비아, 시리아 등으로 번졌지만, 일부는 긴 내전으로 이어졌습니다.',
+    'Protests that began after a Tunisian street vendor set himself alight drove out the country’s ruler. Helped by phones and social media, they spread to Egypt, Libya, Syria and beyond, in places turning into long civil wars.',
+    'Las protestas iniciadas tras inmolarse un vendedor ambulante tunecino derribaron al gobernante. Con ayuda de móviles y redes sociales llegaron a Egipto, Libia o Siria, y en algunos lugares acabaron en largas guerras civiles.',
+    'チュニジアの露天商の焼身をきっかけに始まった抗議で、独裁者が退きました。携帯電話やSNSにも助けられてエジプト、リビア、シリアなどへ広がり、一部は長い内戦になりました。']),
+  e(2011, 37.42, 141.03, ['동일본 대지진과 후쿠시마', 'Tōhoku earthquake and Fukushima', 'Terremoto de Tōhoku y Fukushima', '東日本大震災と福島'], [
+    '규모 9.0의 지진과 쓰나미로 2만 명 가까이 숨지거나 실종되었고, 후쿠시마 원전에서 방사성 물질이 새어 나왔습니다. 독일은 이를 계기로 원전 폐쇄를 앞당겼습니다.',
+    'A magnitude 9.0 earthquake and tsunami left nearly 20,000 people dead or missing, and the Fukushima nuclear plant released radioactive material. In response, Germany sped up its exit from nuclear power.',
+    'Un terremoto de magnitud 9,0 y un tsunami dejaron casi 20 000 muertos o desaparecidos, y la central de Fukushima liberó material radiactivo. Alemania aceleró por ello su abandono de la energía nuclear.',
+    'マグニチュード9.0の地震と津波で2万人近くが死亡または行方不明となり、福島の原発から放射性物質が漏れました。これを機にドイツは脱原発を早めました。']),
+  e(2015, 48.94, 2.44, ['파리 기후 협정', 'The Paris climate agreement', 'El Acuerdo de París', 'パリ協定'], [
+    '거의 모든 나라가 지구 평균 기온 상승을 산업화 이전보다 2℃보다 훨씬 낮게, 되도록 1.5℃로 묶기로 뜻을 모았습니다. 산업 혁명 이래 태워 온 화석 연료를 줄이자는 약속입니다.',
+    'Nearly every country agreed to hold warming well below 2°C above pre-industrial levels, and to aim for 1.5°C. It is a pledge to cut back the fossil fuels burned since the Industrial Revolution.',
+    'Casi todos los países acordaron mantener el calentamiento muy por debajo de 2 °C respecto a la era preindustrial y aspirar a 1,5 °C. Es un compromiso para reducir los combustibles fósiles quemados desde la Revolución Industrial.',
+    'ほぼすべての国が、気温上昇を産業化前と比べ2℃より十分低く保ち、1.5℃を目指すことで合意しました。産業革命以来燃やしてきた化石燃料を減らす約束です。']),
   e(2020, 46.23, 6.13, ['코로나19 팬데믹', 'COVID-19 pandemic', 'Pandemia de COVID-19', '新型コロナのパンデミック'], [
     '제네바의 세계보건기구가 코로나19를 팬데믹으로 규정했습니다. 국경과 학교가 닫히고 수백만 명이 숨졌으며, 원격 근무와 새로운 방식의 백신이 빠르게 퍼졌습니다.',
     'The World Health Organization in Geneva described COVID-19 as a pandemic. Borders and schools closed and millions died, while remote work and new kinds of vaccine spread quickly.',
     'La Organización Mundial de la Salud, en Ginebra, calificó la COVID-19 de pandemia. Se cerraron fronteras y escuelas y murieron millones de personas, mientras se extendían el teletrabajo y nuevas vacunas.',
     'ジュネーブの世界保健機関が新型コロナをパンデミックと表明しました。国境や学校が閉ざされ、数百万人が亡くなる一方、リモートワークや新しい方式のワクチンが急速に広まりました。']),
+  e(2022, 50.45, 30.52, ['러시아의 우크라이나 침공', 'Russia invades Ukraine', 'Rusia invade Ucrania', 'ロシアのウクライナ侵攻'], [
+    '2014년 크림반도를 병합한 러시아가 우크라이나를 전면 침공했습니다. 수백만 명이 피란했고 곡물과 에너지 값이 올랐으며, 핀란드와 스웨덴이 나토에 가입했습니다.',
+    'Russia, which had annexed Crimea in 2014, launched a full-scale invasion of Ukraine. Millions fled, grain and energy prices rose, and Finland and Sweden went on to join NATO.',
+    'Rusia, que se había anexionado Crimea en 2014, lanzó una invasión a gran escala de Ucrania. Millones de personas huyeron, subieron los precios de los cereales y la energía, y Finlandia y Suecia entraron en la OTAN.',
+    '2014年にクリミアを併合したロシアが、ウクライナに全面侵攻しました。数百万人が避難し、穀物とエネルギーの価格が上がり、フィンランドとスウェーデンはNATOに加盟しました。']),
+  e(2022, 37.76, -122.41, ['생성형 AI의 확산', 'Generative AI spreads', 'Se extiende la IA generativa', '生成AIの広がり'], [
+    '샌프란시스코의 오픈AI가 챗GPT를 공개하자 두 달 만에 이용자가 약 1억 명으로 추정될 만큼 퍼졌습니다. 웹에 쌓인 방대한 글로 학습한 AI는 일과 교육, 창작을 둘러싼 논쟁을 불러왔습니다.',
+    'OpenAI in San Francisco released ChatGPT, which reached an estimated 100 million users in two months. AI trained on vast amounts of text from the Web set off debates about work, education and creativity.',
+    'OpenAI lanzó ChatGPT en San Francisco y en dos meses alcanzó unos 100 millones de usuarios, según estimaciones. La IA entrenada con enormes cantidades de texto de la Web abrió debates sobre el trabajo, la educación y la creación.',
+    'サンフランシスコのOpenAIがChatGPTを公開し、2か月で利用者は推定約1億人に達しました。ウェブの膨大な文章で学習したAIは、仕事や教育、創作をめぐる議論を呼びました。']),
+  e(2023, 31.5, 34.47, ['가자 전쟁', 'The Gaza war', 'La guerra de Gaza', 'ガザ戦争'], [
+    '하마스가 이끈 공격으로 이스라엘에서 약 1200명이 숨지고 약 250명이 인질로 끌려갔습니다. 이어진 이스라엘의 군사 작전으로 가자 지구에서 수만 명이 숨지고 주민 대부분이 피란했습니다.',
+    'A Hamas-led attack killed about 1,200 people in Israel and took about 250 hostage. Israel’s military campaign that followed killed tens of thousands in Gaza and displaced most of its people.',
+    'Un ataque dirigido por Hamás mató a unas 1200 personas en Israel y tomó unos 250 rehenes. La campaña militar israelí posterior mató a decenas de miles de personas en Gaza y desplazó a la mayoría de su población.',
+    'ハマス主導の攻撃でイスラエルの約1200人が死亡し、約250人が人質に取られました。続くイスラエルの軍事作戦でガザの数万人が死亡し、住民の大半が避難しました。']),
 ];
 
 console.assert(EVENTS.every((ev, i) => ev.title.length === 4 && ev.text.length === 4 && ev.era >= 0 && (!i || EVENTS[i - 1].year <= ev.year)), 'events are in order and in all four languages');
+
+// Cause → events it influenced, by English title. Only human history: older events sit on maps with different continents.
+const INFLUENCE = {
+  'Homo sapiens appears': ['Across the sea to Australia', 'Cave paintings', 'Ice Age land bridge'],
+  'Farming begins': ['Writing begins'],
+  'Writing begins': ['Code of Hammurabi'],
+  'Buddhism begins': ['Jikji is printed'],
+  'Alexandria founded': ['Rome becomes an empire'],
+  'Rome becomes an empire': ['Christianity begins', 'Fall of the Western Roman Empire'],
+  'Christianity begins': ['The Hijra', 'First Crusade takes Jerusalem', 'The Reformation begins'],
+  'Paper is perfected': ['Baghdad founded', 'Jikji is printed', 'The Gutenberg Bible'],
+  'The Hijra': ['Baghdad founded', 'First Crusade takes Jerusalem', 'Mansa Musa’s pilgrimage'],
+  'The Mongol Empire': ['The Black Death in Europe', 'The Mughal Empire'],
+  'Magna Carta': ['US Declaration of Independence'],
+  'Fall of Constantinople': ['Columbus reaches the Americas', 'Vasco da Gama reaches India'],
+  'The Gutenberg Bible': ['The Reformation begins', 'Copernicus moves the Earth'],
+  'Columbus reaches the Americas': ['Fall of the Aztec Empire', 'First voyage around the world', 'The Atlantic slave trade'],
+  'The Reformation begins': ['Peace of Westphalia'],
+  'Copernicus moves the Earth': ['Newton’s Principia'],
+  'Newton’s Principia': ['Sputnik 1'],
+  'The Atlantic slave trade': ['Haiti wins independence', 'The March on Washington'],
+  'Watt’s steam engine': ['Road to the Opium War', 'The Berlin Conference', 'The Paris climate agreement'],
+  'US Declaration of Independence': ['The French Revolution', 'South American independence'],
+  'The French Revolution': ['Haiti wins independence', 'South American independence', 'The Russian Revolution'],
+  'Haiti wins independence': ['South American independence'],
+  'Road to the Opium War': ['The Meiji Restoration', 'The Xinhai Revolution'],
+  'The Meiji Restoration': ['March First Movement', 'War between China and Japan'],
+  'The Berlin Conference': ['Ghana’s independence', 'The Year of Africa'],
+  'The Xinhai Revolution': ['The People’s Republic of China'],
+  'Assassination in Sarajevo': ['The Russian Revolution', 'The 1918 influenza', 'Treaty of Versailles', 'The Republic of Turkey'],
+  'The Russian Revolution': ['The Cold War begins', 'The People’s Republic of China'],
+  'March First Movement': ['Korea is freed and divided'],
+  'Treaty of Versailles': ['Hitler takes power'],
+  'The Great Depression': ['Hitler takes power', 'The global financial crisis'],
+  'Gandhi’s Salt March': ['India and Pakistan', 'The March on Washington'],
+  'Hitler takes power': ['Second World War begins', 'Auschwitz is liberated'],
+  'War between China and Japan': ['Attack on Pearl Harbor', 'The People’s Republic of China'],
+  'Second World War begins': ['Auschwitz is liberated', 'The United Nations', 'The Cold War begins', 'India and Pakistan'],
+  'Attack on Pearl Harbor': ['Atomic bomb on Hiroshima'],
+  'Auschwitz is liberated': ['Israel is founded; war follows'],
+  'The United Nations': ['Israel is founded; war follows', 'The Korean War'],
+  'Atomic bomb on Hiroshima': ['Korea is freed and divided', 'Cuban Missile Crisis'],
+  'Korea is freed and divided': ['The Korean War'],
+  'The Cold War begins': ['The Korean War', 'Sputnik 1', 'Cuban Missile Crisis', 'The Vietnam War escalates', 'Soviets invade Afghanistan', 'The European Union'],
+  'India and Pakistan': ['The Bandung Conference', 'Ghana’s independence'],
+  'Israel is founded; war follows': ['The oil shock', 'The Gaza war'],
+  'The People’s Republic of China': ['The Korean War', 'The Vietnam War escalates', 'China opens up'],
+  'The Bandung Conference': ['The Year of Africa'],
+  'Ghana’s independence': ['The Year of Africa'],
+  'Sputnik 1': ['Apollo 11'],
+  'The Cuban Revolution': ['Cuban Missile Crisis'],
+  'The Prague Spring': ['Fall of the Berlin Wall'],
+  'China opens up': ['China joins the WTO'],
+  'Soviets invade Afghanistan': ['The Soviet Union dissolves', 'September 11 attacks'],
+  'The Chernobyl disaster': ['The Soviet Union dissolves'],
+  'Fall of the Berlin Wall': ['The Soviet Union dissolves', 'The European Union', 'Mandela becomes president'],
+  'The Soviet Union dissolves': ['Russia invades Ukraine'],
+  'The Web opens to all': ['The smartphone goes mainstream', 'The Arab Spring', 'Generative AI spreads'],
+  'September 11 attacks': ['The Iraq War'],
+  'The smartphone goes mainstream': ['The Arab Spring'],
+};
+const indexOf = (title) => EVENTS.findIndex((ev) => ev.title[1] === title);
+export const LINKS = Object.entries(INFLUENCE).flatMap(([from, to]) => to.map((title) => [indexOf(from), indexOf(title)])); // [cause, effect] as positions in EVENTS
+
+console.assert(LINKS.every(([from, to]) => from >= 0 && from < to && EVENTS[from].year > -1e7), 'links name real events, and causes come first');
