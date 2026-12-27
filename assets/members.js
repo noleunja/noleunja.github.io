@@ -543,7 +543,7 @@ async function initializeMembers() {
         thumbnail: defaultThumbnail,
         createdAt: firestore.serverTimestamp(),
       });
-      batch.update(memberRecord(activeMember.uid), { lastSubmissionAt: firestore.serverTimestamp() });
+      batch.update(memberRecord(activeMember.uid), { lastSubmissionAt: firestore.serverTimestamp(), lastSubmissionId: record.id });
       await batch.commit();
       appendSubmissionCard({ uid: activeMember.uid, title, url, category, description, nickname: activeMember.nickname, thumbnail: defaultThumbnail }, record.id);
       setupLikes(document.querySelectorAll('#catalog-results .card-like[hidden]'));

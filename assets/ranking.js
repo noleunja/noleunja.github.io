@@ -84,7 +84,7 @@ form.addEventListener('submit', async (event) => {
     const entry = firestore.doc(entriesIn(db));
     const batch = firestore.writeBatch(db);
     batch.set(entry, { name, score: pendingScore, createdAt: firestore.serverTimestamp() });
-    batch.set(firestore.doc(db, 'playScorePlayers', uid), { lastScoreAt: firestore.serverTimestamp() });
+    batch.set(firestore.doc(db, 'playScorePlayers', uid), { lastScoreAt: firestore.serverTimestamp(), lastEntry: `${game}/${entry.id}` });
     await batch.commit();
     myEntryId = entry.id;
     form.hidden = true;
