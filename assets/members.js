@@ -1,5 +1,5 @@
 import { firebaseConfig } from './firebase-web-config.js';
-import { randomNickname } from './nicknames.js';
+import { allowedName, randomNickname, reservedName } from './nicknames.js?v=names';
 
 const language = document.documentElement.lang;
 const locales = {
@@ -8,12 +8,12 @@ const locales = {
     signInAgain: 'Google 계정으로 다시 로그인해 주세요.',
     ready: '가입했어요. 자동으로 만든 별명은 여기서 바꿀 수 있어요.',
     saved: '별명을 저장했어요.',
-    invalid: '별명은 줄바꿈 없이 24자까지 입력해 주세요.',
+    invalid: '별명은 한글·영문·일본어·숫자·기호로 24자까지 입력해 주세요.',
     popup: '로그인 창이 차단됐어요. 팝업을 허용하고 다시 시도해 주세요.',
     unavailable: '계정 서비스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.',
     categories: { game: '게임', app: '앱', service: '서비스' },
     creatorPrefix: '제작 · ',
-    submissionSaved: '링크를 등록했어요.',
+    submissionSaved: '등록했어요. 심사를 통과하면 몇 분 뒤 목록에 표시돼요.',
     submissionInvalid: '이름과 https 링크, 설명 길이를 확인해 주세요.',
     submissionLinkBlocked: '게임·앱·웹서비스로 바로 가는 링크만 등록할 수 있어요. 문서·시트·드라이브, 이미지, 동영상 링크는 등록할 수 없어요.',
     submissionWait: '등록은 10분에 한 번 할 수 있어요. 잠시 후 다시 시도해 주세요.',
@@ -25,12 +25,12 @@ const locales = {
     signInAgain: 'Sign in with your Google account again.',
     ready: 'Welcome! Your nickname was generated for you. You can change it here.',
     saved: 'Nickname saved.',
-    invalid: 'Enter up to 24 characters on one line.',
+    invalid: 'Use up to 24 English, Spanish, Korean, or Japanese letters, numbers, or symbols.',
     popup: 'The sign-in window was blocked. Allow pop-ups and try again.',
     unavailable: 'Could not connect to the account service. Try again in a moment.',
     categories: { game: 'Game', app: 'App', service: 'Service' },
     creatorPrefix: 'Creator · ',
-    submissionSaved: 'Link registered.',
+    submissionSaved: 'Registered. It appears in the catalog a few minutes later, once it passes review.',
     submissionInvalid: 'Check the name, https link, and description length.',
     submissionLinkBlocked: 'Only links that open a game, app, or web service can be registered. Documents, sheets, drive files, images, and videos are not allowed.',
     submissionWait: 'You can register once every 10 minutes. Try again shortly.',
@@ -42,12 +42,12 @@ const locales = {
     signInAgain: 'Vuelve a iniciar sesión con tu cuenta de Google.',
     ready: '¡Ya eres miembro! Puedes cambiar aquí el apodo generado.',
     saved: 'Apodo guardado.',
-    invalid: 'Escribe hasta 24 caracteres en una sola línea.',
+    invalid: 'Usa hasta 24 letras en español, inglés, coreano o japonés, números o símbolos.',
     popup: 'Se bloqueó la ventana de inicio de sesión. Permite ventanas emergentes e inténtalo de nuevo.',
     unavailable: 'No se pudo conectar con el servicio de cuentas. Inténtalo de nuevo en unos minutos.',
     categories: { game: 'Juego', app: 'App', service: 'Servicio' },
     creatorPrefix: 'Autoría · ',
-    submissionSaved: 'Enlace registrado.',
+    submissionSaved: 'Registrado. Aparecerá en el catálogo en unos minutos, cuando pase la revisión.',
     submissionInvalid: 'Revisa el nombre, el enlace https y la longitud de la descripción.',
     submissionLinkBlocked: 'Solo se pueden registrar enlaces que abran un juego, una app o un servicio web. No se admiten documentos, hojas, archivos de Drive, imágenes ni vídeos.',
     submissionWait: 'Puedes registrar una vez cada 10 minutos. Inténtalo de nuevo en un rato.',
@@ -59,12 +59,12 @@ const locales = {
     signInAgain: 'Googleアカウントでもう一度ログインしてください。',
     ready: '登録しました。自動で作ったニックネームはここで変更できます。',
     saved: 'ニックネームを保存しました。',
-    invalid: 'ニックネームは改行なしで24文字まで入力してください。',
+    invalid: 'ニックネームは日本語・英字・ハングル・数字・記号で24文字まで入力してください。',
     popup: 'ログインウィンドウがブロックされました。ポップアップを許可してもう一度お試しください。',
     unavailable: 'アカウントサービスに接続できませんでした。しばらくしてからもう一度お試しください。',
     categories: { game: 'ゲーム', app: 'アプリ', service: 'サービス' },
     creatorPrefix: '制作 · ',
-    submissionSaved: 'リンクを登録しました。',
+    submissionSaved: '登録しました。審査を通過すると、数分後に一覧に表示されます。',
     submissionInvalid: '名前とhttpsリンク、説明の長さを確認してください。',
     submissionLinkBlocked: 'ゲーム・アプリ・ウェブサービスを直接開くリンクだけ登録できます。ドキュメント、シート、ドライブ、画像、動画のリンクは登録できません。',
     submissionWait: '登録は10分に1回できます。しばらくしてからもう一度お試しください。',
@@ -98,8 +98,8 @@ function allowedLink(url) {
 }
 
 function buildSubmissionCard(data, id) {
-  if (data.workerRejected) return null;
-  if (typeof data.url !== 'string' || !data.url.startsWith('https://')) return null;
+  // Entries get a detail page once they pass review; until then they stay out of the catalog.
+  if (data.workerRejected || typeof data.detailSlug !== 'string' || !/^s-[A-Za-z0-9]+$/.test(data.detailSlug)) return null;
   if (!Object.hasOwn(copy.categories, data.category)) return null;
 
   const li = document.createElement('li');
@@ -109,13 +109,7 @@ function buildSubmissionCard(data, id) {
 
   const a = document.createElement('a');
   a.className = 'card';
-  if (typeof data.detailSlug === 'string' && /^s-[A-Za-z0-9]+$/.test(data.detailSlug)) {
-    a.href = `${{ en: '/en', es: '/es', ja: '/ja' }[language] ?? ''}/details/${data.detailSlug}/`;
-  } else {
-    a.href = data.url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer ugc';
-  }
+  a.href = `${{ en: '/en', es: '/es', ja: '/ja' }[language] ?? ''}/details/${data.detailSlug}/`;
 
   const badge = document.createElement('span');
   badge.className = 'card-kind card-badge';
@@ -169,13 +163,6 @@ function buildSubmissionCard(data, id) {
     li.append(like);
   }
   return li;
-}
-
-function appendSubmissionCard(data, id) {
-  const card = buildSubmissionCard(data, id);
-  if (!card) return;
-  document.querySelector('#catalog-results')?.append(card);
-  document.dispatchEvent(new CustomEvent('playcatalog:updated'));
 }
 
 async function initializeMembers() {
@@ -483,11 +470,11 @@ async function initializeMembers() {
 
     const activeMember = member;
     const proposed = nickname.value.trim().normalize('NFC') || generateNickname();
-    if (proposed.length > 24 || /[\p{Cc}\p{Cf}]/u.test(proposed)) {
+    if (proposed.length > 24 || !allowedName(proposed)) {
       showMessage(copy.invalid);
       return;
     }
-    if (activeMember.email !== 'noleunja.lab@gmail.com' && /노른자|noleunja/u.test(proposed.toLowerCase().replace(/\s/gu, ''))) {
+    if (activeMember.email !== 'noleunja.lab@gmail.com' && reservedName(proposed)) {
       showMessage(copy.reserved);
       return;
     }
@@ -545,8 +532,6 @@ async function initializeMembers() {
       });
       batch.update(memberRecord(activeMember.uid), { lastSubmissionAt: firestore.serverTimestamp(), lastSubmissionId: record.id });
       await batch.commit();
-      appendSubmissionCard({ uid: activeMember.uid, title, url, category, description, nickname: activeMember.nickname, thumbnail: defaultThumbnail }, record.id);
-      setupLikes(document.querySelectorAll('#catalog-results .card-like[hidden]'));
       submissionForm.reset();
       submissionStatus.textContent = copy.submissionSaved;
     } catch (error) {

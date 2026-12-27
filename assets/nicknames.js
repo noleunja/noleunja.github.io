@@ -11,3 +11,7 @@ export function randomNickname(language) {
   const choose = (values) => values[Math.floor(Math.random() * values.length)];
   return `${choose(adjectives)} ${choose(nouns)}`;
 }
+
+// Only scripts the site's languages use, so look-alike letters and invisible characters can't imitate another name.
+export const allowedName = (name) => /^[가-힣ㄱ-ㅎㅏ-ㅣA-Za-zÀ-ÖØ-öø-ÿ0-9\p{Script=Hiragana}\p{Script=Katakana}ー\p{Script=Han}\p{P}\p{S}\uFE0F ]+$/u.test(name);
+export const reservedName = (name) => /노른자|[nñ][oòóôõöø0][l1i][eèéêë3][uùúûü][nñ]j[aàáâãäå4]/u.test(name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''));

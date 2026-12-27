@@ -1,5 +1,5 @@
 import { firebaseConfig } from '/assets/firebase-web-config.js';
-import { randomNickname } from '/assets/nicknames.js';
+import { allowedName, randomNickname, reservedName } from '/assets/nicknames.js?v=names';
 
 const form = document.querySelector('#ranking-form');
 const nameInput = document.querySelector('#ranking-name');
@@ -91,8 +91,8 @@ form.addEventListener('submit', async (event) => {
     start.focus({ preventScroll: true });
     await loadRanking();
   } catch {
-    status.textContent = /노른자|noleunja/u.test(name.toLowerCase().replace(/\s/gu, ''))
-      ? '‘노른자’가 들어간 이름은 쓸 수 없어요.'
+    status.textContent = !allowedName(name) ? '이름은 한글·영문·일본어·숫자·기호로 적어 주세요.'
+      : reservedName(name) ? '‘노른자’가 들어간 이름은 쓸 수 없어요.'
       : '순위를 등록하지 못했어요. 잠시 후 다시 시도해 주세요.';
   } finally {
     button.disabled = false;
