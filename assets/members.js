@@ -54,6 +54,23 @@ const locales = {
     reserved: 'Los apodos con "Noleunja" están reservados.',
     likeLabel: 'Me gusta',
   },
+  ja: {
+    checking: '会員情報を確認しています。',
+    signInAgain: 'Googleアカウントでもう一度ログインしてください。',
+    ready: '登録しました。自動で作ったニックネームはここで変更できます。',
+    saved: 'ニックネームを保存しました。',
+    invalid: 'ニックネームは改行なしで24文字まで入力してください。',
+    popup: 'ログインウィンドウがブロックされました。ポップアップを許可してもう一度お試しください。',
+    unavailable: 'アカウントサービスに接続できませんでした。しばらくしてからもう一度お試しください。',
+    categories: { game: 'ゲーム', app: 'アプリ', service: 'サービス' },
+    creatorPrefix: '制作 · ',
+    submissionSaved: 'リンクを登録しました。',
+    submissionInvalid: '名前とhttpsリンク、説明の長さを確認してください。',
+    submissionLinkBlocked: 'ゲーム・アプリ・ウェブサービスを直接開くリンクだけ登録できます。ドキュメント、シート、ドライブ、画像、動画のリンクは登録できません。',
+    submissionWait: '登録は10分に1回できます。しばらくしてからもう一度お試しください。',
+    reserved: '「Noleunja」を含むニックネームは使えません。',
+    likeLabel: 'いいね',
+  },
 };
 const defaultThumbnail = '/assets/play-icon.png';
 const copy = locales[language] ?? locales.ko;
@@ -92,7 +109,7 @@ function buildSubmissionCard(data, id) {
   const a = document.createElement('a');
   a.className = 'card';
   if (typeof data.detailSlug === 'string' && /^s-[A-Za-z0-9]+$/.test(data.detailSlug)) {
-    a.href = `${{ en: '/en', es: '/es' }[language] ?? ''}/details/${data.detailSlug}/`;
+    a.href = `${{ en: '/en', es: '/es', ja: '/ja' }[language] ?? ''}/details/${data.detailSlug}/`;
   } else {
     a.href = data.url;
     a.target = '_blank';

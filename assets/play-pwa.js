@@ -71,6 +71,7 @@ if (entryShare) {
     ko: { copied: '링크를 복사했어요.', failed: '링크를 복사하지 못했어요.' },
     en: { copied: 'Link copied.', failed: 'Could not copy the link.' },
     es: { copied: 'Enlace copiado.', failed: 'No se pudo copiar el enlace.' },
+    ja: { copied: 'リンクをコピーしました。', failed: 'リンクをコピーできませんでした。' },
   }[document.documentElement.lang] ?? { copied: 'Link copied.', failed: 'Could not copy the link.' };
   const toast = document.createElement('p');
   toast.className = 'share-toast';

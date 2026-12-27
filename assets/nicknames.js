@@ -3,6 +3,7 @@ const words = {
   ko: [['용감한', '다정한', '호기심 많은', '느긋한', '명랑한', '부지런한', '엉뚱한', '포근한'], ['수달', '토끼', '달팽이', '여우', '펭귄', '병아리', '고양이', '고래']],
   en: [['Brave', 'Kind', 'Curious', 'Calm', 'Sunny', 'Swift', 'Playful', 'Cozy'], ['Otter', 'Rabbit', 'Snail', 'Fox', 'Penguin', 'Chick', 'Cat', 'Whale']],
   es: [['Valiente', 'Amable', 'Curioso', 'Tranquilo', 'Alegre', 'Veloz', 'Juguetón', 'Soñador'], ['Castor', 'Conejo', 'Caracol', 'Zorro', 'Pingüino', 'Pollito', 'Gato', 'Delfín']],
+  ja: [['勇敢な', 'やさしい', '好奇心旺盛な', 'のんびり', '陽気な', '働き者の', 'おちゃめな', 'ふわふわ'], ['カワウソ', 'ウサギ', 'カタツムリ', 'キツネ', 'ペンギン', 'ヒヨコ', 'ネコ', 'クジラ']],
 };
 
 export function randomNickname(language) {

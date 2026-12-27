@@ -57,3 +57,6 @@ html:not([lang=ko]) h1 span{display:block}
 html:not([lang=ko]) article{font-size:4.1cqw;letter-spacing:-.02em}
 html:not([lang=ko]) .b{font-size:.94em}
 html:not([lang=ko]) .shout{font-size:1.16em}
+/* Japanese: Japanese fonts, and normal wrapping because the text has no spaces for keep-all to break at. */
+body:lang(ja){font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",Meiryo,system-ui,sans-serif}
+:lang(ja){word-break:normal!important}

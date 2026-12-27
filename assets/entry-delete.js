@@ -5,6 +5,7 @@ const copy = {
   ko: { confirm: '이 서비스를 삭제할까요? 되돌릴 수 없어요.', failed: '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.' },
   en: { confirm: 'Delete this entry? This cannot be undone.', failed: 'Could not delete it. Try again in a moment.' },
   es: { confirm: '¿Eliminar esta entrada? No se puede deshacer.', failed: 'No se pudo eliminar. Inténtalo de nuevo en unos minutos.' },
+  ja: { confirm: 'このサービスを削除しますか?元に戻せません。', failed: '削除できませんでした。しばらくしてからもう一度お試しください。' },
 }[document.documentElement.lang] ?? { confirm: 'Delete this entry? This cannot be undone.', failed: 'Could not delete it. Try again in a moment.' };
 
 if (button) {

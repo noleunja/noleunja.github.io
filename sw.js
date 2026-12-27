@@ -12,7 +12,7 @@ const CALCULATOR_ASSETS = [
 
 const PLAY_CACHE_PREFIX = 'noleunja-play-';
 const PLAY_CACHE = PLAY_CACHE_PREFIX + 'v1';
-const PLAY_LOCALES = new Set(['en', 'es']);
+const PLAY_LOCALES = new Set(['en', 'es', 'ja']);
 const PLAY_OFFLINE = '/play-offline.html';
 const PLAY_PAGES = ['/', PLAY_OFFLINE, ...Array.from(PLAY_LOCALES).flatMap((locale) => [
   `/${locale}/`,

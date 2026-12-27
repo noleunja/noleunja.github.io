@@ -80,6 +80,7 @@ const shareText = {
   ko: { label: '링크 복사', copied: '링크를 복사했어요.', failed: '링크를 복사하지 못했어요.' },
   en: { label: 'Copy link', copied: 'Link copied.', failed: 'Could not copy the link.' },
   es: { label: 'Copiar enlace', copied: 'Enlace copiado.', failed: 'No se pudo copiar el enlace.' },
+  ja: { label: 'リンクをコピー', copied: 'リンクをコピーしました。', failed: 'リンクをコピーできませんでした。' },
 }[locale] ?? { label: 'Copy link', copied: 'Link copied.', failed: 'Could not copy the link.' };
 const shareToast = document.createElement('p');
 shareToast.className = 'share-toast';

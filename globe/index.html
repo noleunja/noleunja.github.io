@@ -28,6 +28,7 @@
   .lab::before { content: ""; position: absolute; left: -3px; top: -3px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); }
   .lab > span { position: absolute; left: 7px; top: -10px; }
   .lab small { display: block; margin-top: -3px; font-size: 10.5px; font-weight: 500; color: #e6edf7; font-variant-numeric: tabular-nums; }
+  .lab.left > span { left: auto; right: 7px; text-align: right; }
   .lab.pin::before { background: #ffd166; width: 7px; height: 7px; left: -4px; top: -4px; }
   #card { left: 16px; bottom: 44px; max-width: min(340px, calc(100vw - 56px)); padding: 12px 14px; border-radius: 12px; background: rgba(8, 14, 24, .72); backdrop-filter: blur(10px); text-shadow: none; }
   #card b { display: block; font-size: 22px; line-height: 1.3; }
@@ -40,6 +41,7 @@
     #card, #status { bottom: 80px; }
     #layers { position: static; width: max-content; margin-top: 8px; } /* the longer English and Spanish labels no longer fit beside the title */
   }
+  :lang(ja) body { font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", Meiryo, system-ui, sans-serif; } /* else the Korean fonts above draw the kanji */
   [hidden] { display: none !important; }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -63,43 +65,43 @@
 
 <script>
 // A classic script, so the page text is filled in at once instead of waiting for three.js to download.
-// Each entry is [한국어, English, Español]. Language: ?lang=, else the browser's, else Korean.
+// Each entry is [한국어, English, Español, 日本語]. Language: ?lang=, else the browser's, else Korean.
 const query = new URLSearchParams(location.search);
-const li = Math.max(0, ['ko', 'en', 'es'].indexOf(query.get('lang') ?? navigator.language.slice(0, 2))), lang = ['ko', 'en', 'es'][li];
+const li = Math.max(0, ['ko', 'en', 'es', 'ja'].indexOf(query.get('lang') ?? navigator.language.slice(0, 2))), lang = ['ko', 'en', 'es', 'ja'][li];
 const T = {
-  home: ['← 노른자 플레이', '← Noleunja Play', '← Noleunja Play'],
-  title: ['실시간 지구', 'Live Earth', 'Tierra en vivo'],
-  site: ['노른자 플레이', 'Noleunja Play', 'Noleunja Play'],
-  layers: ['표시 레이어', 'Layers', 'Capas'],
-  cloud: ['구름', 'Clouds', 'Nubes'],
-  rain: ['강수', 'Precipitation', 'Precipitación'],
-  rainScale: ['약한 비에서 강한 비까지 (0.5~50 mm/h)', 'Light to heavy rain (0.5–50 mm/h)', 'De lluvia débil a fuerte (0,5–50 mm/h)'],
-  city: ['도시 날씨', 'City weather', 'Tiempo en ciudades'],
-  sat: ['위성 구름', 'Satellite clouds', 'Nubes por satélite'],
-  cover: ['운량', 'Cloud cover', 'Nubosidad'],
-  canvas: ['현재 구름과 날씨가 표시된 3D 지구본. 끌어서 돌리고, 클릭하면 그 지점의 날씨를 봅니다.', '3D globe showing current clouds and weather. Drag to rotate; click a point to see its weather.', 'Globo 3D con las nubes y el tiempo actuales. Arrastra para girar; haz clic en un punto para ver su tiempo.'],
-  loading: ['지구를 불러오는 중…', 'Loading Earth…', 'Cargando la Tierra…'],
-  hint: ['끌어서 돌리고, 클릭하면 그 지점의 날씨를 봅니다', 'Drag to rotate; click a point for its weather', 'Arrastra para girar; haz clic en un punto para ver su tiempo'],
-  noSurface: ['지표 이미지를 불러오지 못했습니다. 새로고침해 주세요.', 'Could not load the surface image. Please reload.', 'No se pudo cargar la imagen de la superficie. Recarga la página.'],
-  valid: [(h) => `구름·강수 ${h} 기준`, (h) => `Clouds and precipitation as of ${h}`, (h) => `Nubes y precipitación a las ${h}`],
-  failed: [(w) => `${w} 불러오기 실패`, (w) => `${w} failed to load`, (w) => `No se pudo cargar: ${w}`],
-  pointLoading: [(w) => `${w} 날씨를 불러오는 중…`, (w) => `Loading weather for ${w}…`, (w) => `Cargando el tiempo de ${w}…`],
-  pointFailed: [(w) => `${w} 날씨를 불러오지 못했습니다.`, (w) => `Could not load weather for ${w}.`, (w) => `No se pudo cargar el tiempo de ${w}.`],
-  local: ['현지', 'Local time', 'Hora local'],
-  feels: ['체감', 'Feels like', 'Sensación'],
-  humidity: ['습도', 'Humidity', 'Humedad'],
-  wind: [(d, v) => `${d}풍 ${v} m/s`, (d, v) => `Wind ${d} ${v} m/s`, (d, v) => `Viento ${d} ${v} m/s`],
-  dirs: [['북', '북동', '동', '남동', '남', '남서', '서', '북서'], ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']],
-  credSurface: ['지표·야경·별', 'Surface, night lights, stars', 'Superficie, noche, estrellas'],
-  credRelief: ['지형', 'Relief', 'Relieve'],
-  credGdps: ['캐나다 기상청 GDPS', 'Environment Canada GDPS', 'GDPS (Canadá)'],
-  credWeather: ['날씨', 'Weather', 'Tiempo'],
+  home: ['← 노른자 플레이', '← Noleunja Play', '← Noleunja Play', '← Noleunja Play'],
+  title: ['실시간 지구', 'Live Earth', 'Tierra en vivo', 'リアルタイム地球'],
+  site: ['노른자 플레이', 'Noleunja Play', 'Noleunja Play', 'Noleunja Play'],
+  layers: ['표시 레이어', 'Layers', 'Capas', '表示レイヤー'],
+  cloud: ['구름', 'Clouds', 'Nubes', '雲'],
+  rain: ['강수', 'Precipitation', 'Precipitación', '降水'],
+  rainScale: ['약한 비에서 강한 비까지 (0.5~50 mm/h)', 'Light to heavy rain (0.5–50 mm/h)', 'De lluvia débil a fuerte (0,5–50 mm/h)', '弱い雨から強い雨まで (0.5〜50 mm/h)'],
+  city: ['도시 날씨', 'City weather', 'Tiempo en ciudades', '都市の天気'],
+  sat: ['위성 구름', 'Satellite clouds', 'Nubes por satélite', '衛星の雲'],
+  cover: ['운량', 'Cloud cover', 'Nubosidad', '雲量'],
+  canvas: ['현재 구름과 날씨가 표시된 3D 지구본. 끌어서 돌리고, 클릭하면 그 지점의 날씨를 봅니다.', '3D globe showing current clouds and weather. Drag to rotate; click a point to see its weather.', 'Globo 3D con las nubes y el tiempo actuales. Arrastra para girar; haz clic en un punto para ver su tiempo.', '現在の雲と天気を表示する3D地球儀。ドラッグで回転し、クリックするとその地点の天気を表示します。'],
+  loading: ['지구를 불러오는 중…', 'Loading Earth…', 'Cargando la Tierra…', '地球を読み込み中…'],
+  hint: ['끌어서 돌리고, 클릭하면 그 지점의 날씨를 봅니다', 'Drag to rotate; click a point for its weather', 'Arrastra para girar; haz clic en un punto para ver su tiempo', 'ドラッグで回転、クリックでその地点の天気を表示'],
+  noSurface: ['지표 이미지를 불러오지 못했습니다. 새로고침해 주세요.', 'Could not load the surface image. Please reload.', 'No se pudo cargar la imagen de la superficie. Recarga la página.', '地表の画像を読み込めませんでした。再読み込みしてください。'],
+  valid: [(h) => `구름·강수 ${h} 기준`, (h) => `Clouds and precipitation as of ${h}`, (h) => `Nubes y precipitación a las ${h}`, (h) => `雲・降水 ${h} 時点`],
+  failed: [(w) => `${w} 불러오기 실패`, (w) => `${w} failed to load`, (w) => `No se pudo cargar: ${w}`, (w) => `${w}の読み込みに失敗`],
+  pointLoading: [(w) => `${w} 날씨를 불러오는 중…`, (w) => `Loading weather for ${w}…`, (w) => `Cargando el tiempo de ${w}…`, (w) => `${w} の天気を読み込み中…`],
+  pointFailed: [(w) => `${w} 날씨를 불러오지 못했습니다.`, (w) => `Could not load weather for ${w}.`, (w) => `No se pudo cargar el tiempo de ${w}.`, (w) => `${w} の天気を読み込めませんでした。`],
+  local: ['현지', 'Local time', 'Hora local', '現地'],
+  feels: ['체감', 'Feels like', 'Sensación', '体感'],
+  humidity: ['습도', 'Humidity', 'Humedad', '湿度'],
+  wind: [(d, v) => `${d}풍 ${v} m/s`, (d, v) => `Wind ${d} ${v} m/s`, (d, v) => `Viento ${d} ${v} m/s`, (d, v) => `${d}の風 ${v} m/s`],
+  dirs: [['북', '북동', '동', '남동', '남', '남서', '서', '북서'], ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], ['北', '北東', '東', '南東', '南', '南西', '西', '北西']],
+  credSurface: ['지표·야경·별', 'Surface, night lights, stars', 'Superficie, noche, estrellas', '地表・夜景・星'],
+  credRelief: ['지형', 'Relief', 'Relieve', '地形'],
+  credGdps: ['캐나다 기상청 GDPS', 'Environment Canada GDPS', 'GDPS (Canadá)', 'カナダ気象局 GDPS'],
+  credWeather: ['날씨', 'Weather', 'Tiempo', '天気'],
 };
 const t = (key, ...args) => typeof T[key][li] === 'function' ? T[key][li](...args) : T[key][li];
 document.documentElement.lang = lang;
 document.title = `${t('title')} · ${t('site')}`;
 for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
-document.getElementById('home').href = ['/', '/en/', '/es/'][li];
+document.getElementById('home').href = ['/', '/en/', '/es/', '/ja/'][li];
 document.getElementById('layers').setAttribute('aria-label', t('layers'));
 document.getElementById('rainScale').title = t('rainScale');
 </script>
@@ -327,9 +329,9 @@ sunSprite.scale.setScalar(160);
 scene.add(sunSprite);
 
 // ---- layers and labels
-// [한국어, English, Español, lat, lon]
-const CITIES = [['서울', 'Seoul', 'Seúl', 37.57, 126.98], ['뉴욕', 'New York', 'Nueva York', 40.71, -74.01], ['런던', 'London', 'Londres', 51.51, -0.13], ['도쿄', 'Tokyo', 'Tokio', 35.68, 139.69], ['시드니', 'Sydney', 'Sídney', -33.87, 151.21], ['상파울루', 'São Paulo', 'São Paulo', -23.55, -46.63], ['카이로', 'Cairo', 'El Cairo', 30.04, 31.24], ['델리', 'Delhi', 'Delhi', 28.61, 77.21], ['로스앤젤레스', 'Los Angeles', 'Los Ángeles', 34.05, -118.24], ['모스크바', 'Moscow', 'Moscú', 55.76, 37.62], ['베이징', 'Beijing', 'Pekín', 39.9, 116.4], ['싱가포르', 'Singapore', 'Singapur', 1.35, 103.82], ['요하네스버그', 'Johannesburg', 'Johannesburgo', -26.2, 28.05], ['멕시코시티', 'Mexico City', 'Ciudad de México', 19.43, -99.13], ['파리', 'Paris', 'París', 48.86, 2.35], ['두바이', 'Dubai', 'Dubái', 25.2, 55.27], ['부에노스아이레스', 'Buenos Aires', 'Buenos Aires', -34.6, -58.38], ['라고스', 'Lagos', 'Lagos', 6.52, 3.38], ['방콕', 'Bangkok', 'Bangkok', 13.76, 100.5], ['호놀룰루', 'Honolulu', 'Honolulu', 21.31, -157.86], ['이스탄불', 'Istanbul', 'Estambul', 41.01, 28.98], ['뭄바이', 'Mumbai', 'Bombay', 19.08, 72.88], ['홍콩', 'Hong Kong', 'Hong Kong', 22.32, 114.17], ['자카르타', 'Jakarta', 'Yakarta', -6.21, 106.85], ['시카고', 'Chicago', 'Chicago', 41.88, -87.63], ['밴쿠버', 'Vancouver', 'Vancouver', 49.28, -123.12], ['리마', 'Lima', 'Lima', -12.05, -77.04], ['나이로비', 'Nairobi', 'Nairobi', -1.29, 36.82], ['마드리드', 'Madrid', 'Madrid', 40.42, -3.7], ['로마', 'Rome', 'Roma', 41.9, 12.5], ['베를린', 'Berlin', 'Berlín', 52.52, 13.4], ['레이캬비크', 'Reykjavik', 'Reikiavik', 64.15, -21.94], ['앵커리지', 'Anchorage', 'Anchorage', 61.22, -149.9], ['오클랜드', 'Auckland', 'Auckland', -36.85, 174.76], ['부산', 'Busan', 'Busan', 35.18, 129.08], ['제주', 'Jeju', 'Jeju', 33.5, 126.53]];
-const WMO = [[0, '☀️', '맑음', 'Clear', 'Despejado'], [1, '🌤️', '대체로 맑음', 'Mostly clear', 'Mayormente despejado'], [2, '⛅', '구름 조금', 'Partly cloudy', 'Parcialmente nublado'], [3, '☁️', '흐림', 'Overcast', 'Nublado'], [48, '🌫️', '안개', 'Fog', 'Niebla'], [57, '🌦️', '이슬비', 'Drizzle', 'Llovizna'], [67, '🌧️', '비', 'Rain', 'Lluvia'], [77, '🌨️', '눈', 'Snow', 'Nieve'], [82, '🌧️', '소나기', 'Showers', 'Chubascos'], [86, '🌨️', '소낙눈', 'Snow showers', 'Chubascos de nieve'], [99, '⛈️', '뇌우', 'Thunderstorm', 'Tormenta']];
+// [한국어, English, Español, 日本語, lat, lon]
+const CITIES = [['서울', 'Seoul', 'Seúl', 'ソウル', 37.57, 126.98], ['뉴욕', 'New York', 'Nueva York', 'ニューヨーク', 40.71, -74.01], ['런던', 'London', 'Londres', 'ロンドン', 51.51, -0.13], ['도쿄', 'Tokyo', 'Tokio', '東京', 35.68, 139.69], ['시드니', 'Sydney', 'Sídney', 'シドニー', -33.87, 151.21], ['상파울루', 'São Paulo', 'São Paulo', 'サンパウロ', -23.55, -46.63], ['카이로', 'Cairo', 'El Cairo', 'カイロ', 30.04, 31.24], ['델리', 'Delhi', 'Delhi', 'デリー', 28.61, 77.21], ['로스앤젤레스', 'Los Angeles', 'Los Ángeles', 'ロサンゼルス', 34.05, -118.24], ['모스크바', 'Moscow', 'Moscú', 'モスクワ', 55.76, 37.62], ['베이징', 'Beijing', 'Pekín', '北京', 39.9, 116.4], ['싱가포르', 'Singapore', 'Singapur', 'シンガポール', 1.35, 103.82], ['요하네스버그', 'Johannesburg', 'Johannesburgo', 'ヨハネスブルグ', -26.2, 28.05], ['멕시코시티', 'Mexico City', 'Ciudad de México', 'メキシコシティ', 19.43, -99.13], ['파리', 'Paris', 'París', 'パリ', 48.86, 2.35], ['두바이', 'Dubai', 'Dubái', 'ドバイ', 25.2, 55.27], ['부에노스아이레스', 'Buenos Aires', 'Buenos Aires', 'ブエノスアイレス', -34.6, -58.38], ['라고스', 'Lagos', 'Lagos', 'ラゴス', 6.52, 3.38], ['방콕', 'Bangkok', 'Bangkok', 'バンコク', 13.76, 100.5], ['호놀룰루', 'Honolulu', 'Honolulu', 'ホノルル', 21.31, -157.86], ['이스탄불', 'Istanbul', 'Estambul', 'イスタンブール', 41.01, 28.98], ['뭄바이', 'Mumbai', 'Bombay', 'ムンバイ', 19.08, 72.88], ['홍콩', 'Hong Kong', 'Hong Kong', '香港', 22.32, 114.17], ['자카르타', 'Jakarta', 'Yakarta', 'ジャカルタ', -6.21, 106.85], ['시카고', 'Chicago', 'Chicago', 'シカゴ', 41.88, -87.63], ['밴쿠버', 'Vancouver', 'Vancouver', 'バンクーバー', 49.28, -123.12], ['리마', 'Lima', 'Lima', 'リマ', -12.05, -77.04], ['나이로비', 'Nairobi', 'Nairobi', 'ナイロビ', -1.29, 36.82], ['마드리드', 'Madrid', 'Madrid', 'マドリード', 40.42, -3.7], ['로마', 'Rome', 'Roma', 'ローマ', 41.9, 12.5], ['베를린', 'Berlin', 'Berlín', 'ベルリン', 52.52, 13.4], ['레이캬비크', 'Reykjavik', 'Reikiavik', 'レイキャビク', 64.15, -21.94], ['앵커리지', 'Anchorage', 'Anchorage', 'アンカレッジ', 61.22, -149.9], ['오클랜드', 'Auckland', 'Auckland', 'オークランド', -36.85, 174.76], ['부산', 'Busan', 'Busan', '釜山', 35.18, 129.08], ['제주', 'Jeju', 'Jeju', '済州', 33.5, 126.53]];
+const WMO = [[0, '☀️', '맑음', 'Clear', 'Despejado', '快晴'], [1, '🌤️', '대체로 맑음', 'Mostly clear', 'Mayormente despejado', 'おおむね晴れ'], [2, '⛅', '구름 조금', 'Partly cloudy', 'Parcialmente nublado', '晴れ時々曇り'], [3, '☁️', '흐림', 'Overcast', 'Nublado', '曇り'], [48, '🌫️', '안개', 'Fog', 'Niebla', '霧'], [57, '🌦️', '이슬비', 'Drizzle', 'Llovizna', '霧雨'], [67, '🌧️', '비', 'Rain', 'Lluvia', '雨'], [77, '🌨️', '눈', 'Snow', 'Nieve', '雪'], [82, '🌧️', '소나기', 'Showers', 'Chubascos', 'にわか雨'], [86, '🌨️', '소낙눈', 'Snow showers', 'Chubascos de nieve', 'にわか雪'], [99, '⛈️', '뇌우', 'Thunderstorm', 'Tormenta', '雷雨']];
 const wmo = (code, day) => {
   const w = WMO.find((w) => code <= w[0]) ?? WMO[3];
   return { text: w[2 + li], icon: code <= 1 && !day ? '🌙' : w[1] };
@@ -344,7 +346,9 @@ function label(text, p, cls = '') {
   return { el, p, main, sub };
 }
 const pin = label('', null, 'pin');
-const cities = CITIES.map((c) => label(c[li], toVec(c[3], c[4])));
+const cities = CITIES.map((c) => label(c[li], toVec(c[4], c[5])));
+// Where labels collide, earlier ones win: the clicked point, then the reader's own capital (Seoul, New York, Madrid, Tokyo).
+const home = cities[[0, 1, 28, 3][li]], labelOrder = [pin, home, ...cities.filter((c) => c !== home)];
 
 const stamps = {};
 const stamp = (key, text) => { stamps[key] = text; $('stamp').textContent = Object.values(stamps).filter(Boolean).join(' · '); };
@@ -359,7 +363,7 @@ async function swap(uniform, url, srgb) {
 }
 const METEO = 'https://api.open-meteo.com/v1/forecast?wind_speed_unit=ms&timezone=auto&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation,pressure_msl,is_day';
 async function loadCities() {
-  const res = await fetch(`${METEO}&latitude=${CITIES.map((c) => c[3])}&longitude=${CITIES.map((c) => c[4])}`);
+  const res = await fetch(`${METEO}&latitude=${CITIES.map((c) => c[4])}&longitude=${CITIES.map((c) => c[5])}`);
   if (!res.ok) throw new Error(res.status);
   (await res.json()).forEach(({ current: now, utc_offset_seconds: off }, i) => {
     cities[i].main.textContent = `${CITIES[i][li]} ${wmo(now.weather_code, now.is_day).icon} ${Math.round(now.temperature_2m)}°`;
@@ -440,16 +444,22 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 const v = new THREE.Vector3();
 function placeLabels() {
   const placed = [], showCities = $('cityOn').checked;
-  for (const L of [pin, ...cities]) {
+  for (const L of labelOrder) {
     // A surface point is on the near side when p·camera > 1.
     let show = L.p && (L === pin || showCities) && L.p.dot(camera.position) > 1.03;
     if (show) {
       v.copy(L.p).project(camera);
       const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
-      show = !placed.some((q) => Math.abs(q[0] - x) < 92 && Math.abs(q[1] - y) < 30);
-      if (show) { placed.push([x, y]); L.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+      // Text normally sits right of its dot; near the right edge it flips to the left so it is not cut off.
+      const w = L.el.firstChild.offsetWidth + 15, left = x + w > innerWidth, x0 = left ? x - w : x;
+      show = !placed.some((q) => x0 < q[0] + q[2] && q[0] < x0 + w && Math.abs(q[1] - y) < 32); // a two-line label is 31px tall
+      if (show) {
+        placed.push([x0, y, w]);
+        L.el.classList.toggle('left', left);
+        L.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      }
     }
-    L.el.hidden = !show;
+    L.el.style.visibility = show ? '' : 'hidden'; // not display:none, which would zero the width measured above
   }
 }
 

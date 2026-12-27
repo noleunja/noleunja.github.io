@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Noleunja Play",
+  "short_name": "Noleunja Play",
+  "lang": "ja",
+  "description": "Noleunja Playでブラウザゲーム、Androidアプリ、便利なウェブサービスを楽しめます。",
+  "start_url": "/ja/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#fbfaf7",
+  "icons": [
+    {
+      "src": "/assets/play-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/play-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/play-app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

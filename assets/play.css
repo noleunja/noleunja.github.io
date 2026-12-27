@@ -737,3 +737,7 @@ button { cursor: pointer; }
   .feature-fiction .feature-picture::after { background: linear-gradient(#241c1a, transparent); }
 }
 
+/* Japanese: the Korean fonts above would draw the kana and kanji they happen to contain, and with no spaces between words keep-all would stop lines from wrapping. */
+:root:lang(ja) { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, system-ui, sans-serif; }
+:lang(ja) { word-break: normal !important; }
+:lang(ja) :is(h1, h2, h3) { letter-spacing: -0.02em !important; } /* full-width glyphs collide at the tight tracking set for Hangul and Latin */

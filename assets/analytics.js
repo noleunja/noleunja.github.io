@@ -47,6 +47,13 @@ function gtag() { dataLayer.push(arguments); }
       decline: 'Rechazar',
       settings: 'Configuración de cookies',
     },
+    ja: {
+      label: 'Cookieの同意',
+      message: 'Noleunja Playはアクセス解析のためにGoogle AnalyticsのCookieを使用します。解析用Cookieの使用に同意しますか?',
+      accept: '同意する',
+      decline: '拒否する',
+      settings: 'Cookie設定',
+    },
   };
   const consentText = consentCopy[document.documentElement.lang] ?? consentCopy.en;
 
