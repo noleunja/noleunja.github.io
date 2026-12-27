@@ -62,6 +62,7 @@
   #history article p { margin: 6px 0; }
   #history article:lang(ko) { word-break: keep-all; }
   #when { color: #ffd166; font-weight: 600; }
+  #place { font-weight: 600; }
   #hereNow { color: #9fb3cc; font-size: 12.5px; min-height: 1.5em; }
   #steps { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
   .history #credit { right: auto; max-width: calc(100vw - 32px); padding: 2px 8px; margin-left: -8px; border-radius: 6px; background: rgba(8, 14, 24, .72); }
@@ -110,14 +111,14 @@
 </div>
 <aside id="history" class="ui" hidden>
   <nav id="eras"></nav>
-  <article aria-live="polite"><div id="when"></div><h2 id="what"></h2><p id="story"></p><p id="hereNow"></p></article>
+  <article aria-live="polite"><div id="when"></div><h2 id="what"></h2><p id="story"></p><p id="place"></p><p id="hereNow"></p></article>
   <div id="links"></div>
   <div id="steps"><button type="button" id="prev" data-t="prev"></button><span id="count"></span><button type="button" id="next" data-t="next"></button></div>
   <ol id="events"></ol>
 </aside>
 <aside id="card" class="ui" aria-live="polite" hidden></aside>
 <p id="status" class="ui" role="status" data-t="loading"></p>
-<p id="credit" class="ui"><span data-t="credSurface"></span>: NASA Blue Marble / Black Marble / SVS · <span data-t="credRelief"></span>: three.js<span id="credPaleo" hidden> · <span data-t="credPaleo"></span>: <a href="https://doi.org/10.5281/zenodo.5460860">Scotese &amp; Wright 2018</a>, <a href="https://doi.org/10.5281/zenodo.4485738">Merdith et al. 2021</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</span><span id="credLayers"> · <span data-t="cloud"></span>: EUMETSAT (<a href="https://github.com/matteason/live-cloud-maps">live-cloud-maps</a>) + <a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/" data-t="credGdps"></a> · <span data-t="rain"></span>: GDPS</span> · <span data-t="credWeather"></span>: <a href="https://open-meteo.com/">Open-Meteo</a></p>
+<p id="credit" class="ui"><span data-t="credSurface"></span>: NASA Blue Marble / Black Marble / SVS · <span data-t="credRelief"></span>: three.js<span id="credPaleo" hidden> · <span data-t="credPaleo"></span>: <a href="https://doi.org/10.5281/zenodo.5460860">Scotese &amp; Wright 2018</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</span><span id="credLayers"> · <span data-t="cloud"></span>: EUMETSAT (<a href="https://github.com/matteason/live-cloud-maps">live-cloud-maps</a>) + <a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/" data-t="credGdps"></a> · <span data-t="rain"></span>: GDPS</span> · <span data-t="credWeather"></span>: <a href="https://open-meteo.com/">Open-Meteo</a></p>
 
 <script>
 // A classic script, so the page text is filled in at once instead of waiting for three.js to download.
@@ -159,11 +160,11 @@ const T = {
   prev: ['← 이전', '← Previous', '← Anterior', '← 前へ'],
   next: ['다음 →', 'Next →', 'Siguiente →', '次へ →'],
   hereNow: [(w, h) => `지금 이곳은 ${w}, 현지 시각 ${h}`, (w, h) => `Here right now: ${w}, local time ${h}`, (w, h) => `Aquí ahora: ${w}, hora local ${h}`, (w, h) => `現在のこの場所: ${w}、現地時刻 ${h}`],
-  birth: ['지구의 탄생', 'Birth of the Earth', 'Nacimiento de la Tierra', '地球の誕生'],
+  birth: ['선사 시대', 'Prehistory', 'Prehistoria', '先史時代'],
   today: ['오늘', 'Today', 'Hoy', '現在'],
-  credPaleo: ['옛 지형(가공)', 'Ancient maps (adapted)', 'Mapas antiguos (adaptados)', '古地形（加工）'],
-  mapImagined: ['이 시기의 대륙 지도는 알려져 있지 않아, 땅 모양은 상상으로 그렸습니다.', 'No map of this time is known; the land shown is imagined.', 'No se conoce ningún mapa de esta época; las tierras mostradas son imaginarias.', 'この時代の大陸地図は知られておらず、陸の形は想像図です。'],
-  mapModel: ['당시의 대륙을 과학 모형으로 추정한 지도입니다. 색과 얼음은 이해를 돕는 표현입니다.', 'Land as estimated by scientific models. Colours and ice are illustrative.', 'Tierras según modelos científicos. Los colores y el hielo son orientativos.', '科学モデルで推定した当時の陸地です。色と氷は理解を助けるための表現です。'],
+  credPaleo: ['빙하기 지형(가공)', 'Ice Age map (adapted)', 'Mapa glacial (adaptado)', '氷期の地形（加工）'],
+  mapModel: ['빙하기의 땅과 얼음을 추정해 그린 지도입니다. 색과 얼음 범위는 대략적인 표현입니다.', 'Estimated Ice Age land and ice. Colours and ice limits are approximate.', 'Tierras y hielos estimados de la Edad de Hielo. Los colores y los límites del hielo son aproximados.', '氷期の陸と氷を推定した地図です。色と氷の範囲はおおよその表現です。'],
+  place: [(c, p) => `📍 오늘날의 ${c} · ${p}`, (c, p) => `📍 ${p} · ${c} today`, (c, p) => `📍 ${p} · ${c} en la actualidad`, (c, p) => `📍 現在の${c} · ${p}`],
   noHistory: ['역사 자료를 불러오지 못했습니다. 새로고침해 주세요.', 'Could not load the history data. Please reload.', 'No se pudieron cargar los datos históricos. Recarga la página.', '歴史データを読み込めませんでした。再読み込みしてください。'],
   credSurface: ['지표·야경·별', 'Surface, night lights, stars', 'Superficie, noche, estrellas', '地表・夜景・星'],
   credRelief: ['지형', 'Relief', 'Relieve', '地形'],
@@ -289,9 +290,7 @@ const U = {
   cloudMap: { value: blank }, coverMap: { value: blank }, rainMap: { value: blank },
   cloudSrc: { value: new THREE.Vector2() }, // which cloud sources have arrived: x satellite, y model cover
   cloudOn: { value: 1 }, rainOn: { value: 1 }, overlayGain: { value: 1 },
-  paleoA: { value: blank }, paleoB: { value: blank }, // elevation maps on either side of the moment shown
-  paleo: { value: new THREE.Vector4() }, // blend A to B, ancient map on, plant cover, molten
-  iceLat: { value: new THREE.Vector2(100, 100) }, // latitude where ice begins, north and south
+  iceAgeMap: { value: blank }, iceAge: { value: 0 }, // elevation in the last ice age, and how much of it to show
 };
 
 const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 128), new THREE.ShaderMaterial({
@@ -325,12 +324,11 @@ float noise(vec3 x) {
              mix(mix(hash(i + e.xxy), hash(i + e.yxy), f.x), mix(hash(i + e.xyy), hash(i + e.yyy), f.x), f.y), f.z);
 }
 #if HISTORY
-uniform sampler2D paleoA, paleoB;
-uniform vec4 paleo;
-uniform vec2 iceLat;
-// The maps store sign * sqrt(|metres| / 8000), which keeps most of the 8 bits near sea level.
-float height(sampler2D map, vec2 uv) { float s = texture2D(map, uv).r * 2.0 - 1.0; return s * abs(s) * 8000.0; }
-vec3 ancient(float h, vec3 N) {
+uniform sampler2D iceAgeMap;
+uniform float iceAge;
+// The map stores sign * sqrt(|metres| / 8000), which keeps most of the 8 bits near sea level.
+float height(vec2 uv) { float s = texture2D(iceAgeMap, uv).r * 2.0 - 1.0; return s * abs(s) * 8000.0; }
+vec3 iceAgeColor(float h, vec3 N) {
   float n = noise(N * 9.0) * 0.6 + noise(N * 31.0) * 0.4, lat = asin(clamp(N.y, -1.0, 1.0)) * 57.2958;
   vec3 ocean = mix(vec3(0.012, 0.045, 0.13), vec3(0.03, 0.12, 0.25), smoothstep(-5500.0, -1500.0, h));
   ocean = mix(ocean, vec3(0.08, 0.3, 0.38), smoothstep(-900.0, -20.0, h));
@@ -338,13 +336,13 @@ vec3 ancient(float h, vec3 N) {
   float a = abs(lat) + (n - 0.5) * 14.0;
   vec3 plants = mix(vec3(0.06, 0.13, 0.04), vec3(0.42, 0.33, 0.19), smoothstep(12.0, 20.0, a) * (1.0 - smoothstep(30.0, 38.0, a)));
   plants = mix(plants, vec3(0.1, 0.14, 0.07), smoothstep(50.0, 62.0, a));
-  vec3 land = mix(mix(rock, plants, paleo.z), rock * 0.9, smoothstep(1200.0, 3000.0, h));
+  vec3 land = mix(plants, rock * 0.9, smoothstep(1200.0, 3000.0, h));
   land = mix(land, vec3(0.8), smoothstep(3800.0, 4800.0, h));
-  float edge = (lat > 0.0 ? iceLat.x : iceLat.y) - (n - 0.5) * 12.0;
+  float edge = (lat > 0.0 ? 78.0 : 64.0) - (n - 0.5) * 12.0;
   vec3 col = mix(ocean, land, smoothstep(-15.0, 15.0, h));
   return mix(col * 0.72, vec3(0.78, 0.82, 0.86) * (0.85 + 0.15 * n), smoothstep(-2.0, 2.0, abs(lat) - edge - (h < 0.0 ? 6.0 : 0.0)));
 }
-float ground(vec2 uv) { return mix(max(height(paleoA, uv), 0.0), max(height(paleoB, uv), 0.0), paleo.x) / 6400.0; }
+float ground(vec2 uv) { return max(height(uv), 0.0) / 6400.0; }
 #endif
 void main() {
   vec3 N = normalize(vP);
@@ -361,11 +359,10 @@ void main() {
 
   vec3 albedo = texture2D(dayMap, vUv).rgb;
 #if HISTORY
-  vec3 old = mix(ancient(height(paleoA, vUv), N), ancient(height(paleoB, vUv), N), paleo.x);
-  albedo = mix(albedo, old, paleo.y);
+  albedo = mix(albedo, iceAgeColor(height(vUv), N), iceAge);
   vec2 q = vec2(1.0 / 1024.0, 1.0 / 512.0);
   vec3 No = normalize(N - 3.0 * ((ground(vUv + vec2(q.x, 0.0)) - ground(vUv - vec2(q.x, 0.0))) / cosLat * E + (ground(vUv + vec2(0.0, q.y)) - ground(vUv - vec2(0.0, q.y))) * Nn));
-  Nb = normalize(mix(Nb, No, paleo.y));
+  Nb = normalize(mix(Nb, No, iceAge));
 #endif
 
   float c = cloudAt(vUv, bias);
@@ -389,12 +386,6 @@ void main() {
   vec3 lights = texture2D(nightMap, vUv).rgb;
   lights = max(lights - 0.035, 0.0) * (1.0 - smoothstep(-0.14, 0.02, mu));
   col += lights * lights * vec3(15.0, 12.0, 8.0) * (1.0 - 0.6 * c);
-
-#if HISTORY
-  float lava = 1.0 - abs(noise(N * 5.0 + 3.0 * noise(N * 3.0)) * 2.0 - 1.0);
-  lava = pow(lava, 5.0) + 0.35 * smoothstep(0.5, 0.8, noise(N * 17.0));
-  col = mix(col, (vec3(0.05, 0.012, 0.006) + vec3(1.5, 0.3, 0.03) * lava) * overlayGain, paleo.w);
-#endif
 
   vec3 cloud = mix(0.7, 0.95, c) * (sun * (0.55 * max(mu, 0.0) + 0.45 * max(dot(Nc, sunDir), 0.0)) + sky + moon) / PI;
   col = mix(col, cloud, c);
@@ -599,15 +590,15 @@ function placeLabels() {
 
 // ---- world history
 const agoText = (n) => {
-  const big = (eok, man) => [[Math.floor(n / 1e8), eok], [Math.floor(n % 1e8 / 1e4), man], [n % 1e4, '']].filter(([v]) => v).map(([v, unit]) => v + unit);
+  const big = (man) => [[Math.floor(n / 1e4), man], [n % 1e4, '']].filter(([v]) => v).map(([v, unit]) => v + unit);
   return [
-    `약 ${big('억', '만').join(' ')}${n % 1e4 ? '' : ' '}년 전`,
-    n >= 1e9 ? `${+(n / 1e9).toFixed(2)} billion years ago` : n >= 1e6 ? `${+(n / 1e6).toFixed(1)} million years ago` : `${n.toLocaleString('en')} years ago`,
+    `약 ${big('만').join(' ')}${n % 1e4 ? '' : ' '}년 전`,
+    n >= 1e6 ? `${n / 1e6} million years ago` : `${n.toLocaleString('en')} years ago`,
     n >= 1e6 ? `hace ${(n / 1e6).toLocaleString('es')} millones de años` : `hace ${n.toLocaleString('es')} años`,
-    `約${big('億', '万').join('')}年前`,
+    `約${big('万').join('')}年前`,
   ];
 };
-console.assert(agoText(4.54e9)[0] === '약 45억 4000만 년 전' && agoText(21000)[0] === '약 2만 1000년 전' && agoText(3.3e6)[1] === '3.3 million years ago', 'years-ago format');
+console.assert(agoText(7e6)[0] === '약 700만 년 전' && agoText(21000)[0] === '약 2만 1000년 전' && agoText(3.3e6)[1] === '3.3 million years ago', 'years-ago format');
 const yearText = ({ year, ca }) => {
   if (year <= -1e4) return agoText(-year)[li];
   const y = Math.abs(year), old = year < 0 ? 0 : 1;
@@ -618,37 +609,6 @@ const yearText = ({ year, ca }) => {
     `${ca ? '約' : ''}${old ? '' : '紀元前'}${y}年`,
   ][li];
 };
-// Ages in millions of years of the maps in textures/paleo. 'lgm' is the last ice age, 'early' a made-up map for the time before any model.
-const MAPS = [['lgm', 0], ...Array.from({ length: 55 }, (_, i) => [i * 10, i * 10]), ...[600, 700, 800, 900, 1000].map((a) => [a, a]), ['early', 1100]];
-// [million years ago, plant cover 0-1, latitude where ice begins: north, south]. 100 = no ice. Simplified from the known ice ages.
-const CLIMATE = [[0, 1, 78, 64], [34, 1, 100, 64], [40, 1, 100, 100], [265, 1, 100, 100], [285, 1, 100, 60], [320, 1, 100, 55], [350, 1, 100, 78], [365, 1, 100, 100], [385, 1, 100, 100], [440, 0.3, 100, 100], [470, 0, 100, 100], [640, 0, 100, 100], [660, 0, -4, -4], [715, 0, -4, -4], [740, 0, 100, 100], [1100, 0, 100, 100]];
-const mapAt = (age) => { // position in MAPS, fractional between two maps
-  const i = MAPS.findIndex(([, a], k) => k > 1 && a >= age);
-  return i < 0 ? MAPS.length - 1 : i - (MAPS[i][1] - age) / (MAPS[i][1] - MAPS[i - 1][1]);
-};
-console.assert(mapAt(0) === 1 && mapAt(25) === 3.5 && mapAt(4540) === MAPS.length - 1, 'age to map position');
-// Rest on the nearest map: halfway between two, both coastlines would show at once.
-const past = { maps: [], at: mapAt(4540), on: 1, molten: 1, to: { at: mapAt(4540), on: 1, molten: 1 }, speed: 0 };
-const iceAge = (year) => year === -21000; // the one human-era event with its own map
-function showAge(year) {
-  const age = -year / 1e6, ice = iceAge(year), old = age > 10;
-  past.to = { at: ice ? 0 : old ? Math.round(mapAt(age)) : 1, on: +(old || ice), molten: +(age >= 4500) };
-  past.speed = Math.max(1.5, Math.abs(past.to.at - past.at) / 2.5); // any jump takes about 2.5 seconds, passing through the maps between
-}
-function pastStep(dt) {
-  const toward = (key, step) => { past[key] += Math.max(-step, Math.min(step, past.to[key] - past[key])); };
-  const jump = calm.matches ? 1e9 : 1;
-  toward('at', past.speed * dt * jump);
-  toward('on', dt * jump);
-  toward('molten', dt * jump);
-  const i = Math.min(Math.floor(past.at), MAPS.length - 2), f = past.at - i;
-  U.paleoA.value = past.maps[i] ?? blank;
-  U.paleoB.value = past.maps[i + 1] ?? blank;
-  const age = MAPS[i][1] + (MAPS[i + 1][1] - MAPS[i][1]) * f, k = Math.max(1, CLIMATE.findIndex(([a]) => a >= age));
-  const [a0, ...from] = CLIMATE[k - 1], [a1, ...to] = CLIMATE[k], [green, north, south] = from.map((v, j) => v + (to[j] - v) * (age - a0) / (a1 - a0));
-  U.paleo.value.set(f, past.on, green, past.molten);
-  U.iceLat.value.set(north, south);
-}
 // Links between events, drawn as arcs that flow from cause to effect.
 const flow = { value: 0 };
 const arcMaterial = (color, base, pulse) => new THREE.ShaderMaterial({
@@ -670,10 +630,12 @@ function arc(a, b) {
   scene.add(mesh);
   return mesh;
 }
+const isIceAge = (year) => year === -21000; // the one event with its own map
+let iceAgeGoal = 0;
+const countryName = new Intl.DisplayNames([lang], { type: 'region' });
 async function startHistory() {
-  // 62 small maps, under a megabyte together; without them the ancient world would show as bare ocean.
-  Promise.all(MAPS.map(async ([name], i) => { past.maps[i] = tune(await loader.loadAsync(`textures/paleo/${name}.webp`)); })).catch(() => stamp('history', t('noHistory')));
-  const { ERAS, EVENTS, LINKS } = await import('./history.js?v=links'); // the query keeps a cached older file from being paired with this page
+  swap(U.iceAgeMap, 'textures/ice_age.webp').catch(() => stamp('history', t('noHistory')));
+  const { ERAS, EVENTS, LINKS } = await import('./history.js?v=place'); // the query keeps a cached older file from being paired with this page
   const button = (text, onclick) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick });
   const labels = EVENTS.map((ev, i) => Object.assign(label(ev.title[li], toVec(ev.lat, ev.lon), 'event'), { open: () => open(i) }));
   labels.forEach((L, i) => { L.sub.textContent = yearText(EVENTS[i]); });
@@ -688,8 +650,8 @@ async function startHistory() {
     return item;
   });
   $('events').append(...items);
-  // Each event is one step, so the few thousand years of written history are not squeezed into the last pixel.
-  const stops = ERAS.map((_, k) => EVENTS.findIndex((ev) => ev.era === k) / (EVENTS.length - 1) * 100), hues = ['#c2452d', '#3f8f6b', '#7aa33a', '#c9a23c', '#a8764a', '#6f7fc4', '#8a63b5', '#3f86b8', '#b0567f', '#b5483f', '#5b78a6', '#4a9c93', '#8794a8'];
+  // Each event is one step, so written history is not squeezed into the last pixel after millions of years of prehistory.
+  const stops = ERAS.map((_, k) => EVENTS.findIndex((ev) => ev.era === k) / (EVENTS.length - 1) * 100), hues = ['#a8764a', '#6f7fc4', '#8a63b5', '#3f86b8', '#b0567f', '#b5483f', '#5b78a6', '#4a9c93', '#8794a8'];
   $('time').style.setProperty('--eras', `linear-gradient(90deg, ${hues.map((c, k) => `${c} ${stops[k]}% ${stops[k + 1] ?? 100}%`).join(', ')})`);
   $('time').max = EVENTS.length - 1;
   $('time').oninput = (e) => open(+e.target.value);
@@ -711,7 +673,7 @@ async function startHistory() {
     eraButtons.forEach((b, k) => b.setAttribute('aria-pressed', k === ev.era));
     EVENTS.forEach((other, k) => {
       items[k].hidden = other.era !== ev.era;
-      labels[k].shown = linked.includes(k) || (!items[k].hidden && (ev.year > -1e7 || k === i)); // continents move between geological events, so only one fits the map
+      labels[k].shown = linked.includes(k) || !items[k].hidden;
       items[k].firstChild.setAttribute('aria-current', k === i);
       labels[k].el.classList.toggle('now', k === i);
       labels[k].el.classList.toggle('cause', causes.includes(k));
@@ -722,12 +684,13 @@ async function startHistory() {
     $('when').textContent = yearText(ev);
     $('what').textContent = ev.title[li];
     $('story').textContent = ev.text[li];
-    $('hereNow').textContent = ev.year > -1e7 && !iceAge(ev.year) ? '' : t(ev.year < -1e9 ? 'mapImagined' : 'mapModel');
+    $('hereNow').textContent = isIceAge(ev.year) ? t('mapModel') : '';
     $('time').value = i;
     $('timeYear').textContent = yearText(ev);
     $('timeTitle').textContent = ev.title[li];
     $('time').setAttribute('aria-valuetext', `${yearText(ev)} ${ev.title[li]}`);
-    showAge(ev.year);
+    $('place').textContent = t('place', ev.countries.map((c) => countryName.of(c)).join(' / '), ev.city[li]);
+    iceAgeGoal = +isIceAge(ev.year);
     $('count').textContent = `${i + 1} / ${EVENTS.length}`;
     $('prev').disabled = i === 0;
     $('next').disabled = i === EVENTS.length - 1;
@@ -739,7 +702,7 @@ async function startHistory() {
     fly.radius = linked.length ? fit() : Math.min(camera.position.length(), fit() * 0.75); // links need the whole globe in view
     // The present-day weather is an extra; the history reads fine without it.
     clearTimeout(asking); // dragging the slider passes many events; ask only for the one it stops on
-    if (ev.year > -1e7 && !iceAge(ev.year)) asking = setTimeout(() => weatherAt(ev.lat, ev.lon).then(({ now, off, w }) => {
+    if (!isIceAge(ev.year)) asking = setTimeout(() => weatherAt(ev.lat, ev.lon).then(({ now, off, w }) => {
       if (current === i) $('hereNow').textContent = t('hereNow', `${w.icon} ${w.text} ${Math.round(now.temperature_2m)}°C`, hhmm(Date.now() + off * 1e3, 'UTC'));
     }, () => {}), 400);
   }
@@ -773,7 +736,7 @@ renderer.setAnimationLoop(() => {
     for (const c of cities) if (c.off != null) c.sub.textContent = `${hhmm(now + c.off * 1e3, 'UTC')} ${utc(c.off)}`;
   }
   if (historyMode && !calm.matches) flow.value = now / 2500 % 1;
-  if (historyMode) pastStep(Math.min(0.1, (now - frameAt) / 1e3));
+  U.iceAge.value += (iceAgeGoal - U.iceAge.value) * (calm.matches ? 1 : 1 - Math.exp(-(now - frameAt) / 400));
   if (fly) flyStep(Math.min(0.1, (now - frameAt) / 1e3));
   frameAt = now;
   const dist = camera.position.length();
