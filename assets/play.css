@@ -736,3 +736,10 @@ button { cursor: pointer; }
   .feature-fiction .feature-picture { left: auto; }
   .feature-fiction .feature-picture::after { background: linear-gradient(#241c1a, transparent); }
 }
+
+/* Fruit Merge */
+.art-fruit { font-size: 21px; background: radial-gradient(ellipse at 50% 92%, #fff1c9, #ffd59a 78%); }
+.art-fruit span { position: absolute; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.fruit-big { font-size: 4.4em; translate: -0.2em 0.08em; }
+.fruit-mid { font-size: 2.6em; translate: 1em 0.48em; }
+.fruit-small { font-size: 1.7em; translate: 0.8em -1.25em; rotate: 12deg; }

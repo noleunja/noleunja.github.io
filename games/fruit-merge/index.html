@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf7">
+  <meta name="description" content="같은 과일을 합쳐 점점 큰 과일을 만드는 노른자 플레이 퍼즐 게임. 상자가 꽉 차면 끝나요.">
+  <title>과일 합치기 · 노른자 플레이</title>
+  <link rel="icon" href="/assets/play-icon.png">
+  <link rel="stylesheet" href="/assets/play.css">
+  <link rel="stylesheet" href="./game.css">
+  <script type="module" src="./game.js"></script>
+  <link rel="manifest" href="/play.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/play-app-180.png">
+  <script src="/assets/play-pwa.js?v=language-menu" defer></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
+  <script src="/assets/analytics.js?v=consent"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true"><span></span></span><span>노른자<span class="brand-play"> 플레이</span></span></a>
+    </div>
+  </header>
+  <main class="game">
+    <h1>과일 합치기</h1>
+    <dl class="scoreboard">
+      <div><dt>점수</dt><dd id="score">0</dd></div>
+      <div><dt>최고 기록</dt><dd id="best">0</dd></div>
+      <div><dt>다음 과일</dt><dd id="next" class="next-fruit">🍒</dd></div>
+    </dl>
+    <div class="board">
+      <canvas id="field" width="400" height="600" tabindex="0" aria-label="과일이 쌓이는 상자" aria-describedby="game-instructions"></canvas>
+      <div class="game-overlay" id="overlay">
+        <p class="game-result" id="result" role="status" data-over="게임 끝! 점수"></p>
+        <button id="start" class="feature-action" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="start-label" data-again="다시 하기">게임 시작</span></button>
+      </div>
+    </div>
+    <p class="game-instructions" id="game-instructions">과일을 떨어뜨려 같은 과일끼리 합치면 더 큰 과일이 돼요. 과일이 점선 위로 2초 넘게 쌓이면 끝나요. 화면을 눌러 위치를 정하고 손을 떼면 떨어져요. 키보드는 ←→로 옮기고 스페이스로 떨어뜨려요.</p>
+    <p class="fruit-order" aria-label="과일 크기 순서">🍒 🍓 🍇 🍊 🍋 🍎 🍐 🍑 🍍 🍈 🍉</p>
+    <noscript><p>게임을 플레이하려면 JavaScript를 켜 주세요.</p></noscript>
+  </main>
+</body>
+</html>
