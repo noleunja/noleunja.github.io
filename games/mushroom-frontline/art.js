@@ -1,4 +1,4 @@
-import { BASE_X, FIELD_WIDTH } from './engine.js?v=sound';
+import { BASE_X, FIELD_WIDTH } from './engine.js?v=impact';
 
 const INK = '#281929';
 const PALETTES = [
@@ -273,6 +273,7 @@ export function renderBattle(canvas, battle, ambientTime, reducedMotion) {
   }
   for (const effect of battle.effects) {
     const age = battle.time - effect.time;
+    const impact = effect.kind === 'shot' ? age - .26 : age;
     const x = position(effect.x);
     if (effect.kind === 'blast') {
       const front = width * Math.min(1, age * 2.7);
@@ -290,21 +291,22 @@ export function renderBattle(canvas, battle, ambientTime, reducedMotion) {
       c.font = 'bold 12px system-ui';
       c.textAlign = 'center';
       c.fillText('+' + effect.value, x, ground - 36 * scale - age * 28);
-    } else if (age < .35) {
+    } else if (impact < .35) {
       // Shots reach this branch once they land, so they burst like melee hits.
-      c.globalAlpha = 1 - age / .35;
+      c.globalAlpha = 1 - impact / .35;
       const color = effect.kind === 'spawn' ? '#ffdf9a' : '#ff97b3';
       const y = ground - (effect.kind === 'spawn' ? 3 : 20) * scale;
       const power = effect.heavy ? 2.4 : effect.kind === 'spawn' ? 1 : 1.5;
-      if (running && effect.kind !== 'spawn' && age < (effect.kind === 'shot' ? .32 : .07)) {
-        c.fillStyle = '#fff6d8';
-        c.beginPath();
-        c.arc(x, y, 6 * power * scale, 0, Math.PI * 2);
-        c.fill();
+      if (running && effect.kind !== 'spawn' && impact < .07) {
+        const long = Math.round(9 * power * scale);
+        const thin = Math.round(2 * power * scale);
+        box(c, '#ffd777', x - thin, y - thin, thin * 2, thin * 2);
+        box(c, '#fff6d8', x - long, y - thin / 2, long * 2, thin);
+        box(c, '#fff6d8', x - thin / 2, y - long, thin, long * 2);
       }
       for (let spark = 0; spark < 5 * power; spark++) {
         const angle = spark * Math.PI * .39;
-        const distance = 4 + age * 38 * power;
+        const distance = 4 + impact * 38 * power;
         box(c, color, Math.round(x + Math.cos(angle) * distance), Math.round(y - Math.sin(angle) * distance), 2.5 * scale, 2.5 * scale);
       }
     }

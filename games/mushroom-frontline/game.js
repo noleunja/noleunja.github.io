@@ -1,9 +1,9 @@
 import {
   ALLY_HP, FARM_COSTS, INCOME, MERCENARIES, STAGES, createBattle,
   summon, improveFarm, blast, step
-} from './engine.js?v=sound';
-import { cue, playMusic, restartMusic, setSound } from './audio.js?v=sound';
-import { mercenaryArt, renderBattle } from './art.js?v=sound';
+} from './engine.js?v=impact';
+import { cue, playMusic, restartMusic, setSound } from './audio.js?v=impact';
+import { mercenaryArt, renderBattle } from './art.js?v=impact';
 
 const byId = id => document.getElementById(id);
 const ui = Object.fromEntries([
