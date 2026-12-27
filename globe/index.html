@@ -36,7 +36,32 @@
   #status { left: 50%; bottom: 44px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(8, 14, 24, .62); font-size: 12px; white-space: nowrap; }
   #credit { left: 16px; right: 16px; bottom: 10px; margin: 0; color: #71829a; font-size: 10.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   #credit a { color: inherit; }
+  .lab.event::before { background: #ffd166; }
+  .lab.event > span { padding: 0 4px; margin: 0 -2px; border-radius: 4px; background: rgba(8, 14, 24, .5); }
+  .history #hud::before { content: ""; position: fixed; inset: 0 0 auto; height: 130px; z-index: -1; background: linear-gradient(rgba(0, 0, 0, .75), transparent); }
+  .lab.now { z-index: 1; color: #ffd166; font-size: 14px; }
+  #history { left: 16px; top: 134px; bottom: 44px; width: 340px; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: rgba(8, 14, 24, .78); backdrop-filter: blur(10px); text-shadow: none; overflow-y: auto; overscroll-behavior: contain; }
+  #history button { font: inherit; color: inherit; background: rgba(255, 255, 255, .08); border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  #history button:hover { background: rgba(255, 255, 255, .18); }
+  #history button:focus-visible { outline: 2px solid #ffd166; outline-offset: -2px; }
+  #history button:disabled { opacity: .4; cursor: default; }
+  #history [aria-pressed=true], #history [aria-current=true] { background: #ffd166 !important; color: #14181f; }
+  #eras { display: flex; flex-wrap: wrap; gap: 4px; }
+  #history h2 { margin: 0; font-size: 19px; line-height: 1.35; }
+  #history article { margin: 12px 0; }
+  #history article p { margin: 6px 0; }
+  #history article:lang(ko) { word-break: keep-all; }
+  #when { color: #ffd166; font-weight: 600; }
+  #hereNow { color: #9fb3cc; font-size: 12.5px; min-height: 1.5em; }
+  #steps { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+  .history #credit { right: auto; max-width: calc(100vw - 32px); padding: 2px 8px; margin-left: -8px; border-radius: 6px; background: rgba(8, 14, 24, .72); }
+  #events { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 3px; }
+  #events button { width: 100%; text-align: left; display: flex; gap: 10px; background: none; }
+  #events span { flex: 0 0 104px; white-space: nowrap; font-size: 12.5px; opacity: .75; font-variant-numeric: tabular-nums; }
   @media (max-width: 700px) {
+    #history { top: auto; bottom: 80px; right: 16px; width: auto; height: 40vh; }
+    .history #status { bottom: auto; top: 40%; }
+    .history #layers { display: flex; flex-wrap: wrap; gap: 4px 12px; width: auto; padding: 6px 10px; font-size: 12px; }
     #credit { white-space: normal; } /* attribution must stay readable, so it wraps instead of truncating */
     #card, #status { bottom: 80px; }
     #layers { position: static; width: max-content; margin-top: 8px; } /* the longer English and Spanish labels no longer fit beside the title */
@@ -48,7 +73,7 @@
 </head>
 <body>
 <header id="hud" class="ui">
-  <a id="home" href="/" data-t="home"></a>
+  <a id="home" href="/" data-t="home"></a> · <a id="mode"></a>
   <h1 data-t="title"></h1>
   <p id="clock"></p>
   <p id="stamp"></p>
@@ -59,6 +84,12 @@
 </form>
 </header>
 <div id="labels" aria-hidden="true"></div>
+<aside id="history" class="ui" hidden>
+  <nav id="eras"></nav>
+  <article aria-live="polite"><div id="when"></div><h2 id="what"></h2><p id="story"></p><p id="hereNow"></p></article>
+  <div id="steps"><button type="button" id="prev" data-t="prev"></button><span id="count"></span><button type="button" id="next" data-t="next"></button></div>
+  <ol id="events"></ol>
+</aside>
 <aside id="card" class="ui" aria-live="polite" hidden></aside>
 <p id="status" class="ui" role="status" data-t="loading"></p>
 <p id="credit" class="ui"><span data-t="credSurface"></span>: NASA Blue Marble / Black Marble / SVS · <span data-t="credRelief"></span>: three.js · <span data-t="cloud"></span>: EUMETSAT (<a href="https://github.com/matteason/live-cloud-maps">live-cloud-maps</a>) + <a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/" data-t="credGdps"></a> · <span data-t="rain"></span>: GDPS · <span data-t="credWeather"></span>: <a href="https://open-meteo.com/">Open-Meteo</a></p>
@@ -68,6 +99,7 @@
 // Each entry is [한국어, English, Español, 日本語]. Language: ?lang=, else the browser's, else Korean.
 const query = new URLSearchParams(location.search);
 const li = Math.max(0, ['ko', 'en', 'es', 'ja'].indexOf(query.get('lang') ?? navigator.language.slice(0, 2))), lang = ['ko', 'en', 'es', 'ja'][li];
+const historyMode = query.get('mode') === 'history';
 const T = {
   home: ['← 노른자 플레이', '← Noleunja Play', '← Noleunja Play', '← Noleunja Play'],
   title: ['실시간 지구', 'Live Earth', 'Tierra en vivo', 'リアルタイム地球'],
@@ -92,16 +124,31 @@ const T = {
   humidity: ['습도', 'Humidity', 'Humedad', '湿度'],
   wind: [(d, v) => `${d}풍 ${v} m/s`, (d, v) => `Wind ${d} ${v} m/s`, (d, v) => `Viento ${d} ${v} m/s`, (d, v) => `${d}の風 ${v} m/s`],
   dirs: [['북', '북동', '동', '남동', '남', '남서', '서', '북서'], ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], ['北', '北東', '東', '南東', '南', '南西', '西', '北西']],
+  historyTitle: ['실시간 지구 세계사', 'Live Earth World History', 'Historia mundial en vivo', 'リアルタイム地球 世界史'],
+  historyCanvas: ['세계사 사건이 표시된 실시간 3D 지구본. 모든 사건은 옆의 목록에서도 고를 수 있습니다.', 'Live 3D globe marked with events from world history. Every event can also be chosen from the list.', 'Globo 3D en vivo con acontecimientos de la historia mundial. Todos se pueden elegir también en la lista.', '世界史の出来事を示すリアルタイム3D地球儀。すべての出来事は一覧からも選べます。'],
+  toHistory: ['세계사 보기', 'World history', 'Historia mundial', '世界史を見る'],
+  toLive: ['날씨 보기', 'Live weather', 'Tiempo en vivo', '天気を見る'],
+  eras: ['시대', 'Eras', 'Épocas', '時代'],
+  prev: ['← 이전', '← Previous', '← Anterior', '← 前へ'],
+  next: ['다음 →', 'Next →', 'Siguiente →', '次へ →'],
+  hereNow: [(w, h) => `지금 이곳은 ${w}, 현지 시각 ${h}`, (w, h) => `Here right now: ${w}, local time ${h}`, (w, h) => `Aquí ahora: ${w}, hora local ${h}`, (w, h) => `現在のこの場所: ${w}、現地時刻 ${h}`],
+  noHistory: ['역사 자료를 불러오지 못했습니다. 새로고침해 주세요.', 'Could not load the history data. Please reload.', 'No se pudieron cargar los datos históricos. Recarga la página.', '歴史データを読み込めませんでした。再読み込みしてください。'],
   credSurface: ['지표·야경·별', 'Surface, night lights, stars', 'Superficie, noche, estrellas', '地表・夜景・星'],
   credRelief: ['지형', 'Relief', 'Relieve', '地形'],
   credGdps: ['캐나다 기상청 GDPS', 'Environment Canada GDPS', 'GDPS (Canadá)', 'カナダ気象局 GDPS'],
   credWeather: ['날씨', 'Weather', 'Tiempo', '天気'],
 };
 const t = (key, ...args) => typeof T[key][li] === 'function' ? T[key][li](...args) : T[key][li];
+if (historyMode) Object.assign(T, { title: T.historyTitle, canvas: T.historyCanvas });
 document.documentElement.lang = lang;
+document.documentElement.classList.toggle('history', historyMode);
 document.title = `${t('title')} · ${t('site')}`;
 for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
 document.getElementById('home').href = ['/', '/en/', '/es/', '/ja/'][li];
+document.getElementById('mode').textContent = t(historyMode ? 'toLive' : 'toHistory');
+document.getElementById('mode').href = `?lang=${lang}${historyMode ? '' : '&mode=history'}`;
+for (const id of ['cloudOn', 'rainOn', 'cityOn']) document.getElementById(id).checked = !historyMode; // history starts with a clear map
+document.getElementById('eras').setAttribute('aria-label', t('eras'));
 document.getElementById('layers').setAttribute('aria-label', t('layers'));
 document.getElementById('rainScale').title = t('rainScale');
 </script>
@@ -212,7 +259,7 @@ const U = {
 
 const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 128), new THREE.ShaderMaterial({
   uniforms: U,
-  defines: { VIEW_STEPS: 8, LIGHT_STEPS: 4 },
+  defines: { VIEW_STEPS: 8, LIGHT_STEPS: 4, GLINT: historyMode ? '0.0' : '1.0' }, // under history's fixed light the sun's reflection would sit on the map like a cloud
   vertexShader: VERTEX,
   fragmentShader: /* glsl */`
 uniform sampler2D dayMap, nightMap, reliefMap, cloudMap, coverMap, rainMap;
@@ -270,7 +317,7 @@ void main() {
   vec3 moon = vec3(0.1, 0.13, 0.2); // faint night-side fill so clouds and coasts stay readable, as under moonlight
   vec3 col = albedo * (sun * max(dot(Nb, sunDir), 0.0) * shadow + sky + moon) / PI;
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(V, H), 0.0), 5.0);
-  col += sun * shadow * (1.0 - land) * fres * max(mu, 0.0) * (4.0 * pow(max(dot(N, H), 0.0), 300.0) + 0.2 * pow(max(dot(N, H), 0.0), 25.0));
+  col += GLINT * sun * shadow * (1.0 - land) * fres * max(mu, 0.0) * (4.0 * pow(max(dot(N, H), 0.0), 300.0) + 0.2 * pow(max(dot(N, H), 0.0), 25.0));
 
   vec3 lights = texture2D(nightMap, vUv).rgb;
   lights = max(lights - 0.035, 0.0) * (1.0 - smoothstep(-0.14, 0.02, mu));
@@ -347,8 +394,9 @@ function label(text, p, cls = '') {
 }
 const pin = label('', null, 'pin');
 const cities = CITIES.map((c) => label(c[li], toVec(c[4], c[5])));
-// Where labels collide, earlier ones win: the clicked point, then the reader's own capital (Seoul, New York, Madrid, Tokyo).
-const home = cities[[0, 1, 28, 3][li]], labelOrder = [pin, home, ...cities.filter((c) => c !== home)];
+// Where labels collide, earlier ones win: the clicked point (history mode puts its events first), then the reader's own capital (Seoul, New York, Madrid, Tokyo).
+const home = cities[[0, 1, 28, 3][li]];
+let labelOrder = [pin, home, ...cities.filter((c) => c !== home)];
 
 const stamps = {};
 const stamp = (key, text) => { stamps[key] = text; $('stamp').textContent = Object.values(stamps).filter(Boolean).join(' · '); };
@@ -370,6 +418,12 @@ async function loadCities() {
     cities[i].off = off; // refreshed with the weather, so a daylight-saving change shows within 15 minutes
   });
 }
+async function weatherAt(lat, lon) {
+  const res = await fetch(`${METEO}&latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}`);
+  if (!res.ok) throw new Error(res.status);
+  const { current: now, utc_offset_seconds: off } = await res.json();
+  return { now, off, w: wmo(now.weather_code, now.is_day) };
+}
 async function showPoint(p) {
   const lat = Math.asin(p.y) / RAD, lon = Math.atan2(-p.z, p.x) / RAD;
   const where = `${Math.abs(lat).toFixed(2)}°${lat < 0 ? 'S' : 'N'} ${Math.abs(lon).toFixed(2)}°${lon < 0 ? 'W' : 'E'}`;
@@ -378,11 +432,8 @@ async function showPoint(p) {
   $('card').hidden = false;
   $('card').textContent = t('pointLoading', where);
   try {
-    const res = await fetch(`${METEO}&latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}`);
-    if (!res.ok) throw new Error(res.status);
-    const { current: now, utc_offset_seconds: off } = await res.json();
+    const { now, off, w } = await weatherAt(lat, lon);
     if (pin.p !== p) return; // a newer click won
-    const w = wmo(now.weather_code, now.is_day);
     const wind = t('wind', t('dirs')[Math.round(now.wind_direction_10m / 45) % 8], now.wind_speed_10m.toFixed(1));
     pin.main.textContent = `${w.icon} ${Math.round(now.temperature_2m)}°`;
     $('card').innerHTML = `<small>${where} · ${t('local')} ${hhmm(Date.now() + off * 1e3, 'UTC')} (${utc(off)})</small>
@@ -408,11 +459,13 @@ for (const [what, minutes, load] of sources) {
 }
 $('cloudOn').onchange = (e) => { U.cloudOn.value = +e.target.checked; };
 $('rainOn').onchange = (e) => { U.rainOn.value = +e.target.checked; };
+U.rainOn.value = +$('rainOn').checked;
+U.cloudOn.value = +$('cloudOn').checked;
 
 const quality = hi ? '8k' : '4k';
 loader.loadAsync(`textures/day_${quality}.webp`).then((map) => {
   U.dayMap.value = tune(map, true);
-  status(t('hint'));
+  status(historyMode ? '' : t('hint'));
   setTimeout(status, 6000, '');
 }, () => status(t('noSurface')));
 loader.load(`textures/night_${quality}.webp`, (t) => { U.nightMap.value = tune(t, true); });
@@ -425,6 +478,10 @@ function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  if (historyMode) { // centre the globe in the space the history panel leaves free
+    const small = innerWidth <= 700;
+    camera.setViewOffset(innerWidth, innerHeight, small ? 0 : -178, small ? innerHeight * 0.2 - 10 : 0, innerWidth, innerHeight);
+  }
 }
 addEventListener('resize', resize);
 resize();
@@ -432,10 +489,15 @@ resize();
 camera.position.copy(toVec(+(query.get('lat') ?? 22), +(query.get('lon') ?? -new Date().getTimezoneOffset() / 4))).multiplyScalar(+query.get('d') || fit());
 
 const ray = new THREE.Raycaster(), unit = new THREE.Sphere(new THREE.Vector3(), 1);
-let down = null;
-renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; controls.autoRotate = false; });
+let down = null, fly = null, placed = [];
+renderer.domElement.addEventListener('wheel', () => { fly = null; }, { passive: true });
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; controls.autoRotate = false; fly = null; });
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  if (historyMode) {
+    placed.find(([x, y, w, L]) => L.open && e.clientX > x - 10 && e.clientX < x + w && Math.abs(e.clientY - y) < 18)?.[3].open();
+    return;
+  }
   ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
   const hit = ray.ray.intersectSphere(unit, new THREE.Vector3());
   if (hit) showPoint(hit);
@@ -443,10 +505,11 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 
 const v = new THREE.Vector3();
 function placeLabels() {
-  const placed = [], showCities = $('cityOn').checked;
+  placed = [];
+  const showCities = $('cityOn').checked;
   for (const L of labelOrder) {
     // A surface point is on the near side when p·camera > 1.
-    let show = L.p && (L === pin || showCities) && L.p.dot(camera.position) > 1.03;
+    let show = L.p && (L === pin || (L.open ? L.shown : showCities)) && L.p.dot(camera.position) > 1.03;
     if (show) {
       v.copy(L.p).project(camera);
       const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
@@ -454,7 +517,7 @@ function placeLabels() {
       const w = L.el.firstChild.offsetWidth + 15, left = x + w > innerWidth, x0 = left ? x - w : x;
       show = !placed.some((q) => x0 < q[0] + q[2] && q[0] < x0 + w && Math.abs(q[1] - y) < 32); // a two-line label is 31px tall
       if (show) {
-        placed.push([x0, y, w]);
+        placed.push([x0, y, w, L]);
         L.el.classList.toggle('left', left);
         L.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       }
@@ -463,7 +526,77 @@ function placeLabels() {
   }
 }
 
-let clockAt = 0;
+// ---- world history
+const yearText = ({ year, ca }) => {
+  const y = Math.abs(year), old = year < 0 ? 0 : 1;
+  return [
+    `${ca ? '약 ' : ''}${old ? '' : '기원전 '}${y}년`,
+    `${ca ? 'c. ' : ''}${y}${old ? (y < 1000 ? ' CE' : '') : ' BCE'}`,
+    `${ca ? 'c. ' : ''}${y}${old ? (y < 1000 ? ' d. C.' : '') : ' a. C.'}`,
+    `${ca ? '約' : ''}${old ? '' : '紀元前'}${y}年`,
+  ][li];
+};
+async function startHistory() {
+  const { ERAS, EVENTS } = await import('./history.js');
+  const button = (text, onclick) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick });
+  const labels = EVENTS.map((ev, i) => Object.assign(label(ev.title[li], toVec(ev.lat, ev.lon), 'event'), { open: () => open(i) }));
+  labels.forEach((L, i) => { L.sub.textContent = yearText(EVENTS[i]); });
+  const eraButtons = ERAS.map((era, k) => button(era.name[li], () => open(EVENTS.findIndex((ev) => ev.era === k))));
+  $('eras').append(...eraButtons);
+  const items = EVENTS.map((ev, i) => {
+    const item = document.createElement('li'), b = button('', () => open(i)), year = document.createElement('span');
+    year.textContent = yearText(ev);
+    b.append(year, ev.title[li]);
+    item.append(b);
+    return item;
+  });
+  $('events').append(...items);
+  let current = 0;
+  function open(i) {
+    current = i;
+    const ev = EVENTS[i];
+    eraButtons.forEach((b, k) => b.setAttribute('aria-pressed', k === ev.era));
+    EVENTS.forEach((other, k) => {
+      items[k].hidden = !(labels[k].shown = other.era === ev.era);
+      items[k].firstChild.setAttribute('aria-current', k === i);
+      labels[k].el.classList.toggle('now', k === i);
+    });
+    labelOrder = [labels[i], ...labels.filter((L) => L !== labels[i]), ...cities];
+    $('when').textContent = yearText(ev);
+    $('what').textContent = ev.title[li];
+    $('story').textContent = ev.text[li];
+    $('hereNow').textContent = '';
+    $('count').textContent = `${i + 1} / ${EVENTS.length}`;
+    $('prev').disabled = i === 0;
+    $('next').disabled = i === EVENTS.length - 1;
+    $('history').scrollTop = 0;
+    controls.autoRotate = false;
+    fly = new THREE.Spherical().setFromVector3(labels[i].p);
+    fly.radius = Math.min(camera.position.length(), fit() * 0.75);
+    // The present-day weather is an extra; the history reads fine without it.
+    weatherAt(ev.lat, ev.lon).then(({ now, off, w }) => {
+      if (current === i) $('hereNow').textContent = t('hereNow', `${w.icon} ${w.text} ${Math.round(now.temperature_2m)}°C`, hhmm(Date.now() + off * 1e3, 'UTC'));
+    }, () => {});
+  }
+  $('prev').onclick = () => open(current - 1);
+  $('next').onclick = () => open(current + 1);
+  $('history').hidden = false;
+  open(0);
+}
+if (historyMode) startHistory().catch(() => stamp('history', t('noHistory')));
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), at = new THREE.Spherical();
+function flyStep(dt) {
+  at.setFromVector3(camera.position);
+  const k = calm.matches ? 1 : 1 - Math.exp(-3 * dt);
+  const turn = Math.atan2(Math.sin(fly.theta - at.theta), Math.cos(fly.theta - at.theta)); // the short way round
+  const tilt = fly.phi - at.phi, zoom = fly.radius - at.radius;
+  at.theta += turn * k; at.phi += tilt * k; at.radius += zoom * k;
+  camera.position.setFromSpherical(at);
+  if (k === 1 || Math.abs(turn) + Math.abs(tilt) + Math.abs(zoom) < 1e-3) fly = null;
+}
+
+let clockAt = 0, frameAt = Date.now();
 renderer.setAnimationLoop(() => {
   const now = Date.now(), sun = sunAt(now);
   sunDir.copy(toVec(sun.lat, sun.lon));
@@ -474,9 +607,12 @@ renderer.setAnimationLoop(() => {
     $('clock').textContent = `${new Date(now).toLocaleDateString(lang, { dateStyle: 'medium' })} ${hhmm(now)} · UTC ${hhmm(now, 'UTC')}`;
     for (const c of cities) if (c.off != null) c.sub.textContent = `${hhmm(now + c.off * 1e3, 'UTC')} ${utc(c.off)}`;
   }
+  if (fly) flyStep(Math.min(0.1, (now - frameAt) / 1e3));
+  frameAt = now;
   const dist = camera.position.length();
   controls.rotateSpeed = Math.min(1, (dist - 1) * 0.45);
   controls.update();
+  if (historyMode) sunDir.set(-0.5, 0.6, 1).applyQuaternion(camera.quaternion).normalize(); // no night: the light follows the viewer, from the upper left like a relief map
   // Eye adaptation: open up the exposure when mostly the night side is in view.
   const dark = 1 - THREE.MathUtils.smoothstep(camera.position.dot(sunDir) / dist, -0.75, 0.1);
   renderer.toneMappingExposure = 0.24 * (1 + 2.2 * dark);
