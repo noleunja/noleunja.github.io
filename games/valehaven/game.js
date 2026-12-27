@@ -30,8 +30,8 @@ import {
   resolveCollision,
   xpForLevel,
 } from './shared.js';
-import { buildProceduralEnvMap } from './textures.js';
-import { buildWorld } from './world.js';
+import { buildProceduralEnvMap, loadSky } from './textures.js';
+import { SKY_ROTATION_Y, buildWorld } from './world.js';
 
 const SAVE_KEY = 'valehaven_save_v1';
 
@@ -112,12 +112,19 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 1.12;
 
 const scene = new THREE.Scene();
 scene.environment = buildProceduralEnvMap(renderer);
 const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.4, 380);
 const world = buildWorld(scene);
+loadSky(renderer, SKY_ROTATION_Y, (skyTex, envMap) => {
+  world.skyDome.material.map = skyTex;
+  world.skyDome.material.color.set(0xffffff);
+  world.skyDome.material.needsUpdate = true;
+  scene.environment = envMap;
+  scene.environmentIntensity = 1.35;
+});
 
 // --- Game State ---
 let started = false;
@@ -524,7 +531,7 @@ function spawnFloatingNumber(wx, wy, wz, text, kind = '') {
 function spawnRingEffect(x, z, maxRadius, color, dur = 0.45) {
   const mesh = new THREE.Mesh(
     new THREE.RingGeometry(0.65, 1.0, 28),
-    new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false })
+    new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })
   );
   mesh.rotation.x = -Math.PI * 0.5;
   mesh.position.set(x, getWalkableHeight(x, z) + 0.16, z);
@@ -535,7 +542,7 @@ function spawnRingEffect(x, z, maxRadius, color, dur = 0.45) {
 function spawnPillarEffect(x, z, color, dur = 0.65) {
   const mesh = new THREE.Mesh(
     new THREE.CylinderGeometry(1.15, 1.55, 7.5, 12, 1, true),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false })
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
   );
   mesh.position.set(x, getWalkableHeight(x, z) + 3.6, z);
   scene.add(mesh);
@@ -578,8 +585,8 @@ function spawnBossTelegraph(x, z, radius, dmg) {
 
 function spawnProjectile(fromX, fromY, fromZ, target, color, speed, onHit) {
   const mesh = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.32, 0),
-    new THREE.MeshBasicMaterial({ color })
+    new THREE.SphereGeometry(0.13, 10, 8),
+    new THREE.MeshBasicMaterial({ color, toneMapped: false })
   );
   mesh.position.set(fromX, fromY, fromZ);
   scene.add(mesh);
@@ -1419,8 +1426,8 @@ function tick(now) {
   if (!started) {
     world.update(dt, elapsed, { x: 0, z: -2 });
     const ang = elapsed * 0.12 + 0.35;
-    camera.position.set(Math.sin(ang) * 40, 20 + Math.sin(elapsed * 0.3) * 1.4, Math.cos(ang) * 38 + 4);
-    camera.lookAt(0, 4.5, -6);
+    camera.position.set(Math.sin(ang) * 44, 14 + Math.sin(elapsed * 0.3) * 1.2, Math.cos(ang) * 42 + 4);
+    camera.lookAt(0, 7.5, -6);
     renderer.render(scene, camera);
     return;
   }
@@ -1588,8 +1595,8 @@ function tick(now) {
   for (let i = lootItems.length - 1; i >= 0; i--) {
     const it = lootItems[i];
     it.age += dt;
-    it.mesh.userData.gem.rotation.y += dt * 2.4;
-    it.mesh.userData.gem.position.y = 0.55 + Math.sin(elapsed * 3.5 + i) * 0.16;
+    it.mesh.userData.gem.rotation.y += dt * 0.8;
+    it.mesh.userData.gem.position.y = 0.16 + Math.sin(elapsed * 2.2 + i) * 0.025;
     const d = dist2D(player.x, player.z, it.x, it.z);
     if (d < 2.2) {
       collectLoot(it);
@@ -1704,7 +1711,7 @@ function tick(now) {
   const rawCamY = player.y + Math.sin(cam.pitch) * effDist + 1.8;
   const floorY = getWalkableHeight(camX, camZ) + 1.1;
   camera.position.set(camX, Math.max(rawCamY, floorY), camZ);
-  camera.lookAt(player.x, player.y + 1.85, player.z - Math.cos(cam.yaw) * 1.4);
+  camera.lookAt(player.x, player.y + 1.55, player.z - Math.cos(cam.yaw) * 1.4);
 
   world.update(dt, elapsed, player);
 

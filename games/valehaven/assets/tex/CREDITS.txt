@@ -1,0 +1,18 @@
+All textures in this folder are from Poly Haven (https://polyhaven.com), licensed CC0 (public domain).
+They were resized, colour-adjusted and converted to WebP.
+
+stone     castle_wall_slates
+cobble    cobblestone_05
+grass     forrest_ground_01
+grass2    sparse_grass
+dirt      stony_dirt_path
+rock      rock_face
+sand      coast_sand_01
+slate     roof_slates_02
+clay      clay_roof_tiles_02
+tiles     roof_tiles_14
+wood      weathered_brown_planks
+wooddark  dark_wooden_planks
+plaster   white_plaster_rough_01
+bark      bark_brown_02
+sky       kloofendal_48d_partly_cloudy_puresky (HDRI, top 55%)
