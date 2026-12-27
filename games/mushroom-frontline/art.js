@@ -1,4 +1,4 @@
-import { BASE_X, FIELD_WIDTH } from './engine.js?v=campaign-13';
+import { BASE_X, FIELD_WIDTH } from './engine.js?v=sound';
 
 const INK = '#281929';
 const PALETTES = [
@@ -203,6 +203,7 @@ function drawUnit(c, unit, x, y, scale, time) {
   c.translate(Math.round(x), Math.round(y + rise));
   if (unit.side) c.scale(-1, 1);
   if (unit.swing > 0) c.translate(Math.round(unit.swing * 17 * scale), 0);
+  if (unit.flash > 0) c.translate(-Math.round(unit.flash * 34 * scale), 0);
   if (flicker) c.globalAlpha = .59;
   c.drawImage((unit.side ? shadowArt : mercenaryArt)[unit.type], -Math.round(width / 2), -Math.round(height), Math.round(width), Math.round(height));
   c.restore();
@@ -228,6 +229,16 @@ export function renderBattle(canvas, battle, ambientTime, reducedMotion) {
   c.setTransform(ratio, 0, 0, ratio, 0, 0);
   c.clearRect(0, 0, width, height);
   c.imageSmoothingEnabled = false;
+  // Battle time stands still outside a running battle, which would freeze these mid-impact.
+  const running = battle.phase === 'running';
+  if (running && !reducedMotion) {
+    let shake = 0;
+    for (const effect of battle.effects) {
+      const force = effect.kind === 'blast' ? 9 : effect.heavy ? 3.5 : 0;
+      shake = Math.max(shake, force * (1 - (battle.time - effect.time) / .3));
+    }
+    c.translate(Math.sin(ambientTime * 97) * shake, Math.cos(ambientTime * 83) * shake * .6);
+  }
   const position = x => x * width / FIELD_WIDTH;
   const scale = Math.min(1.43, Math.max(.66, width / 835));
   const ground = Math.round(height * .869);
@@ -279,13 +290,21 @@ export function renderBattle(canvas, battle, ambientTime, reducedMotion) {
       c.font = 'bold 12px system-ui';
       c.textAlign = 'center';
       c.fillText('+' + effect.value, x, ground - 36 * scale - age * 28);
-    } else if (effect.kind !== 'shot' && age < .35) {
+    } else if (age < .35) {
+      // Shots reach this branch once they land, so they burst like melee hits.
       c.globalAlpha = 1 - age / .35;
       const color = effect.kind === 'spawn' ? '#ffdf9a' : '#ff97b3';
       const y = ground - (effect.kind === 'spawn' ? 3 : 20) * scale;
-      for (let spark = 0; spark < 5; spark++) {
+      const power = effect.heavy ? 2.4 : effect.kind === 'spawn' ? 1 : 1.5;
+      if (running && effect.kind !== 'spawn' && age < (effect.kind === 'shot' ? .32 : .07)) {
+        c.fillStyle = '#fff6d8';
+        c.beginPath();
+        c.arc(x, y, 6 * power * scale, 0, Math.PI * 2);
+        c.fill();
+      }
+      for (let spark = 0; spark < 5 * power; spark++) {
         const angle = spark * Math.PI * .39;
-        const distance = 4 + age * 38;
+        const distance = 4 + age * 38 * power;
         box(c, color, Math.round(x + Math.cos(angle) * distance), Math.round(y - Math.sin(angle) * distance), 2.5 * scale, 2.5 * scale);
       }
     }

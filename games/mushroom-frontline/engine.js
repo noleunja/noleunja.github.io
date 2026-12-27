@@ -307,7 +307,7 @@ function act(battle, unit, dt) {
   } else {
     battle.hp[1 - unit.side] = Math.max(0, battle.hp[1 - unit.side] - unit.damage);
   }
-  battle.effects.push({ kind: unit.range >= 70 ? 'shot' : 'hit', x: targetX, from: unit.x, side: unit.side, time: battle.time });
+  battle.effects.push({ kind: unit.range >= 70 ? 'shot' : 'hit', x: targetX, from: unit.x, side: unit.side, heavy: Boolean(unit.splash), base: !opponent, time: battle.time });
 }
 
 export function step(battle, dt) {

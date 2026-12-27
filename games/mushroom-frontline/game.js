@@ -1,8 +1,9 @@
 import {
   ALLY_HP, FARM_COSTS, INCOME, MERCENARIES, STAGES, createBattle,
   summon, improveFarm, blast, step
-} from './engine.js?v=campaign-13';
-import { mercenaryArt, renderBattle } from './art.js?v=campaign-13';
+} from './engine.js?v=sound';
+import { cue, playMusic, restartMusic, setSound } from './audio.js?v=sound';
+import { mercenaryArt, renderBattle } from './art.js?v=sound';
 
 const byId = id => document.getElementById(id);
 const ui = Object.fromEntries([
@@ -27,40 +28,16 @@ const progressKey = 'mushroom-frontline.unlocked';
 const soundKey = 'mushroom-frontline.sound';
 const savedProgress = Number(readPreference(progressKey, 0));
 let unlocked = Number.isInteger(savedProgress) ? Math.max(0, Math.min(savedProgress, STAGES.length - 1)) : 0;
-let soundOn = readPreference(soundKey, 'off') === 'on';
-let audioContext;
+let soundOn = readPreference(soundKey, 'on') === 'on';
 let battle = createBattle();
 let noticeTimeout;
 let pauseFromHelp = false;
-
-function cue(kind) {
-  if (!soundOn) return;
-  const Sound = window.AudioContext || window.webkitAudioContext;
-  if (!Sound) return;
-  try { audioContext ??= new Sound(); }
-  catch { return; }
-  if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  const now = audioContext.currentTime;
-  const [first, last, duration] = {
-    start: [230, 370, .13], summon: [250, 410, .08], farm: [340, 580, .12],
-    blast: [142, 52, .34], won: [430, 680, .27], lost: [230, 88, .25]
-  }[kind];
-  oscillator.type = kind === 'blast' ? 'triangle' : 'sine';
-  oscillator.frequency.setValueAtTime(first, now);
-  oscillator.frequency.exponentialRampToValueAtTime(last, now + duration);
-  gain.gain.setValueAtTime(.001, now);
-  gain.gain.linearRampToValueAtTime(.105, now + .012);
-  gain.gain.exponentialRampToValueAtTime(.001, now + duration);
-  oscillator.connect(gain).connect(audioContext.destination);
-  oscillator.start(now);
-  oscillator.stop(now + duration);
-}
+let hitStop = 0;
 
 function soundButton() {
+  setSound(soundOn);
   ui.sound.setAttribute('aria-pressed', soundOn);
-  ui.sound.setAttribute('aria-label', soundOn ? '효과음 끄기' : '효과음 켜기');
+  ui.sound.setAttribute('aria-label', soundOn ? '소리 끄기' : '소리 켜기');
 }
 
 function notify(message) {
@@ -151,6 +128,7 @@ function reset(stageIndex = battle.stageIndex) {
 function launch() {
   battle.phase = 'running';
   notify('포자를 모아 용병을 소환해!');
+  restartMusic();
   cue('start');
   updateScene();
   updateHud();
@@ -174,6 +152,7 @@ function deploy(type) {
 function fire() {
   if (blast(battle)) {
     cue('blast');
+    hitStop = .08;
     notify('등불 충격파!');
     updateHud();
   }
@@ -286,10 +265,19 @@ function frame(now) {
   lastTime = now;
   const previous = battle.phase;
   const wave = battle.wave;
-  step(battle, delta);
+  const before = battle.time;
+  // A short freeze gives the shockwave its weight.
+  if (hitStop > 0) hitStop -= delta;
+  else step(battle, delta);
+  if (battle.phase === 'running') playMusic(battle.stage.terrain);
+  for (const effect of battle.effects) {
+    // Summons and the shockwave already sounded when the player pressed them.
+    if (effect.time > before) cue(effect.heavy ? 'heavy' : effect.base ? 'base' : effect.kind);
+  }
   if (battle.wave !== wave) {
     const message = battle.wave === battle.stage.waves.length ? '마지막 웨이브!' : '웨이브 ' + battle.wave + ' 시작';
     notify(message);
+    cue('wave');
   }
   if (previous !== battle.phase) {
     if (battle.phase === 'won') {
