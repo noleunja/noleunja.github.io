@@ -19,14 +19,15 @@
   #hud a:hover, #hud a:focus-visible { color: #fff; text-decoration: underline; }
   h1 { margin: 2px 0 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
   #hud p { margin: 0; color: #b6c4d8; font-size: 12px; font-variant-numeric: tabular-nums; }
-  #layers { top: 14px; right: 16px; display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: rgba(8, 14, 24, .62); backdrop-filter: blur(8px); }
+  #layers { top: 14px; right: 16px; pointer-events: auto; display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: rgba(8, 14, 24, .62); backdrop-filter: blur(8px); }
   #layers label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
   #layers input { accent-color: #5aa9ff; margin: 0; }
   #layers i { width: 44px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #19ffe6, #a0ff64, #ffe100, #ff6400, #e60000); }
   #labels { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
   .lab { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12px; font-weight: 600; text-shadow: 0 0 3px #000, 0 1px 4px #000; will-change: transform; }
   .lab::before { content: ""; position: absolute; left: -3px; top: -3px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); }
-  .lab span { position: absolute; left: 7px; top: -10px; }
+  .lab > span { position: absolute; left: 7px; top: -10px; }
+  .lab small { display: block; margin-top: -3px; font-size: 10.5px; font-weight: 500; color: #e6edf7; font-variant-numeric: tabular-nums; }
   .lab.pin::before { background: #ffd166; width: 7px; height: 7px; left: -4px; top: -4px; }
   #card { left: 16px; bottom: 44px; max-width: min(340px, calc(100vw - 56px)); padding: 12px 14px; border-radius: 12px; background: rgba(8, 14, 24, .72); backdrop-filter: blur(10px); text-shadow: none; }
   #card b { display: block; font-size: 22px; line-height: 1.3; }
@@ -34,27 +35,74 @@
   #status { left: 50%; bottom: 44px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(8, 14, 24, .62); font-size: 12px; white-space: nowrap; }
   #credit { left: 16px; right: 16px; bottom: 10px; margin: 0; color: #71829a; font-size: 10.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   #credit a { color: inherit; }
-  @media (max-width: 700px) { #credit { white-space: normal; } #card, #status { bottom: 64px; } } /* attribution must stay readable, so it wraps instead of truncating */
+  @media (max-width: 700px) {
+    #credit { white-space: normal; } /* attribution must stay readable, so it wraps instead of truncating */
+    #card, #status { bottom: 80px; }
+    #layers { position: static; width: max-content; margin-top: 8px; } /* the longer English and Spanish labels no longer fit beside the title */
+  }
   [hidden] { display: none !important; }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header id="hud" class="ui">
-  <a href="/">← 노른자 플레이</a>
-  <h1>실시간 지구</h1>
+  <a id="home" href="/" data-t="home"></a>
+  <h1 data-t="title"></h1>
   <p id="clock"></p>
   <p id="stamp"></p>
-</header>
-<form id="layers" class="ui" aria-label="표시 레이어">
-  <label><input type="checkbox" id="cloudOn" checked>구름</label>
-  <label><input type="checkbox" id="rainOn" checked>강수 <i title="약한 비에서 강한 비까지 (0.5~50 mm/h)"></i></label>
-  <label><input type="checkbox" id="cityOn" checked>도시 날씨</label>
+<form id="layers" class="ui">
+  <label><input type="checkbox" id="cloudOn" checked><span data-t="cloud"></span></label>
+  <label><input type="checkbox" id="rainOn" checked><span data-t="rain"></span> <i id="rainScale"></i></label>
+  <label><input type="checkbox" id="cityOn" checked><span data-t="city"></span></label>
 </form>
+</header>
 <div id="labels" aria-hidden="true"></div>
 <aside id="card" class="ui" aria-live="polite" hidden></aside>
-<p id="status" class="ui" role="status">지구를 불러오는 중…</p>
-<p id="credit" class="ui">지표·야경·별: NASA Blue Marble / Black Marble / SVS · 지형: three.js · 구름: EUMETSAT (<a href="https://github.com/matteason/live-cloud-maps">live-cloud-maps</a>) + <a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/">캐나다 기상청 GDPS</a> · 강수: GDPS · 날씨: <a href="https://open-meteo.com/">Open-Meteo</a></p>
+<p id="status" class="ui" role="status" data-t="loading"></p>
+<p id="credit" class="ui"><span data-t="credSurface"></span>: NASA Blue Marble / Black Marble / SVS · <span data-t="credRelief"></span>: three.js · <span data-t="cloud"></span>: EUMETSAT (<a href="https://github.com/matteason/live-cloud-maps">live-cloud-maps</a>) + <a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/" data-t="credGdps"></a> · <span data-t="rain"></span>: GDPS · <span data-t="credWeather"></span>: <a href="https://open-meteo.com/">Open-Meteo</a></p>
+
+<script>
+// A classic script, so the page text is filled in at once instead of waiting for three.js to download.
+// Each entry is [한국어, English, Español]. Language: ?lang=, else the browser's, else Korean.
+const query = new URLSearchParams(location.search);
+const li = Math.max(0, ['ko', 'en', 'es'].indexOf(query.get('lang') ?? navigator.language.slice(0, 2))), lang = ['ko', 'en', 'es'][li];
+const T = {
+  home: ['← 노른자 플레이', '← Noleunja Play', '← Noleunja Play'],
+  title: ['실시간 지구', 'Live Earth', 'Tierra en vivo'],
+  site: ['노른자 플레이', 'Noleunja Play', 'Noleunja Play'],
+  layers: ['표시 레이어', 'Layers', 'Capas'],
+  cloud: ['구름', 'Clouds', 'Nubes'],
+  rain: ['강수', 'Precipitation', 'Precipitación'],
+  rainScale: ['약한 비에서 강한 비까지 (0.5~50 mm/h)', 'Light to heavy rain (0.5–50 mm/h)', 'De lluvia débil a fuerte (0,5–50 mm/h)'],
+  city: ['도시 날씨', 'City weather', 'Tiempo en ciudades'],
+  sat: ['위성 구름', 'Satellite clouds', 'Nubes por satélite'],
+  cover: ['운량', 'Cloud cover', 'Nubosidad'],
+  canvas: ['현재 구름과 날씨가 표시된 3D 지구본. 끌어서 돌리고, 클릭하면 그 지점의 날씨를 봅니다.', '3D globe showing current clouds and weather. Drag to rotate; click a point to see its weather.', 'Globo 3D con las nubes y el tiempo actuales. Arrastra para girar; haz clic en un punto para ver su tiempo.'],
+  loading: ['지구를 불러오는 중…', 'Loading Earth…', 'Cargando la Tierra…'],
+  hint: ['끌어서 돌리고, 클릭하면 그 지점의 날씨를 봅니다', 'Drag to rotate; click a point for its weather', 'Arrastra para girar; haz clic en un punto para ver su tiempo'],
+  noSurface: ['지표 이미지를 불러오지 못했습니다. 새로고침해 주세요.', 'Could not load the surface image. Please reload.', 'No se pudo cargar la imagen de la superficie. Recarga la página.'],
+  valid: [(h) => `구름·강수 ${h} 기준`, (h) => `Clouds and precipitation as of ${h}`, (h) => `Nubes y precipitación a las ${h}`],
+  failed: [(w) => `${w} 불러오기 실패`, (w) => `${w} failed to load`, (w) => `No se pudo cargar: ${w}`],
+  pointLoading: [(w) => `${w} 날씨를 불러오는 중…`, (w) => `Loading weather for ${w}…`, (w) => `Cargando el tiempo de ${w}…`],
+  pointFailed: [(w) => `${w} 날씨를 불러오지 못했습니다.`, (w) => `Could not load weather for ${w}.`, (w) => `No se pudo cargar el tiempo de ${w}.`],
+  local: ['현지', 'Local time', 'Hora local'],
+  feels: ['체감', 'Feels like', 'Sensación'],
+  humidity: ['습도', 'Humidity', 'Humedad'],
+  wind: [(d, v) => `${d}풍 ${v} m/s`, (d, v) => `Wind ${d} ${v} m/s`, (d, v) => `Viento ${d} ${v} m/s`],
+  dirs: [['북', '북동', '동', '남동', '남', '남서', '서', '북서'], ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']],
+  credSurface: ['지표·야경·별', 'Surface, night lights, stars', 'Superficie, noche, estrellas'],
+  credRelief: ['지형', 'Relief', 'Relieve'],
+  credGdps: ['캐나다 기상청 GDPS', 'Environment Canada GDPS', 'GDPS (Canadá)'],
+  credWeather: ['날씨', 'Weather', 'Tiempo'],
+};
+const t = (key, ...args) => typeof T[key][li] === 'function' ? T[key][li](...args) : T[key][li];
+document.documentElement.lang = lang;
+document.title = `${t('title')} · ${t('site')}`;
+for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+document.getElementById('home').href = ['/', '/en/', '/es/'][li];
+document.getElementById('layers').setAttribute('aria-label', t('layers'));
+document.getElementById('rainScale').title = t('rainScale');
+</script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -62,7 +110,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const RAD = Math.PI / 180, $ = (id) => document.getElementById(id);
 const toVec = (lat, lon) => new THREE.Vector3(Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.sin(lat * RAD), -Math.cos(lat * RAD) * Math.sin(lon * RAD));
-const hhmm = (d, timeZone) => new Date(d).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone });
+const hhmm = (d, timeZone) => new Date(d).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
+const utc = (s) => `UTC${s < 0 ? '-' : '+'}${Math.floor(Math.abs(s) / 3600)}${s % 3600 ? ':' + String(Math.abs(s) % 3600 / 60).padStart(2, '0') : ''}`;
+console.assert(utc(32400) === 'UTC+9' && utc(19800) === 'UTC+5:30' && utc(-12600) === 'UTC-3:30', 'UTC offset format');
 
 // Subsolar point and Greenwich sidereal time (Astronomical Almanac low-precision formulas, ~0.01°).
 function sunAt(ms) {
@@ -81,7 +131,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 document.body.prepend(renderer.domElement);
-renderer.domElement.setAttribute('aria-label', '현재 구름과 날씨가 표시된 3D 지구본. 끌어서 돌리고, 클릭하면 그 지점의 날씨를 봅니다.');
+renderer.domElement.setAttribute('aria-label', t('canvas'));
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 2000);
@@ -277,22 +327,24 @@ sunSprite.scale.setScalar(160);
 scene.add(sunSprite);
 
 // ---- layers and labels
-const CITIES = [['서울', 37.57, 126.98], ['뉴욕', 40.71, -74.01], ['런던', 51.51, -0.13], ['도쿄', 35.68, 139.69], ['시드니', -33.87, 151.21], ['상파울루', -23.55, -46.63], ['카이로', 30.04, 31.24], ['델리', 28.61, 77.21], ['로스앤젤레스', 34.05, -118.24], ['모스크바', 55.76, 37.62], ['베이징', 39.9, 116.4], ['싱가포르', 1.35, 103.82], ['요하네스버그', -26.2, 28.05], ['멕시코시티', 19.43, -99.13], ['파리', 48.86, 2.35], ['두바이', 25.2, 55.27], ['부에노스아이레스', -34.6, -58.38], ['라고스', 6.52, 3.38], ['방콕', 13.76, 100.5], ['호놀룰루', 21.31, -157.86], ['이스탄불', 41.01, 28.98], ['뭄바이', 19.08, 72.88], ['홍콩', 22.32, 114.17], ['자카르타', -6.21, 106.85], ['시카고', 41.88, -87.63], ['밴쿠버', 49.28, -123.12], ['리마', -12.05, -77.04], ['나이로비', -1.29, 36.82], ['마드리드', 40.42, -3.7], ['로마', 41.9, 12.5], ['베를린', 52.52, 13.4], ['레이캬비크', 64.15, -21.94], ['앵커리지', 61.22, -149.9], ['오클랜드', -36.85, 174.76], ['부산', 35.18, 129.08], ['제주', 33.5, 126.53]];
-const WMO = [[0, '맑음', '☀️'], [1, '대체로 맑음', '🌤️'], [2, '구름 조금', '⛅'], [3, '흐림', '☁️'], [48, '안개', '🌫️'], [57, '이슬비', '🌦️'], [67, '비', '🌧️'], [77, '눈', '🌨️'], [82, '소나기', '🌧️'], [86, '소낙눈', '🌨️'], [99, '뇌우', '⛈️']];
+// [한국어, English, Español, lat, lon]
+const CITIES = [['서울', 'Seoul', 'Seúl', 37.57, 126.98], ['뉴욕', 'New York', 'Nueva York', 40.71, -74.01], ['런던', 'London', 'Londres', 51.51, -0.13], ['도쿄', 'Tokyo', 'Tokio', 35.68, 139.69], ['시드니', 'Sydney', 'Sídney', -33.87, 151.21], ['상파울루', 'São Paulo', 'São Paulo', -23.55, -46.63], ['카이로', 'Cairo', 'El Cairo', 30.04, 31.24], ['델리', 'Delhi', 'Delhi', 28.61, 77.21], ['로스앤젤레스', 'Los Angeles', 'Los Ángeles', 34.05, -118.24], ['모스크바', 'Moscow', 'Moscú', 55.76, 37.62], ['베이징', 'Beijing', 'Pekín', 39.9, 116.4], ['싱가포르', 'Singapore', 'Singapur', 1.35, 103.82], ['요하네스버그', 'Johannesburg', 'Johannesburgo', -26.2, 28.05], ['멕시코시티', 'Mexico City', 'Ciudad de México', 19.43, -99.13], ['파리', 'Paris', 'París', 48.86, 2.35], ['두바이', 'Dubai', 'Dubái', 25.2, 55.27], ['부에노스아이레스', 'Buenos Aires', 'Buenos Aires', -34.6, -58.38], ['라고스', 'Lagos', 'Lagos', 6.52, 3.38], ['방콕', 'Bangkok', 'Bangkok', 13.76, 100.5], ['호놀룰루', 'Honolulu', 'Honolulu', 21.31, -157.86], ['이스탄불', 'Istanbul', 'Estambul', 41.01, 28.98], ['뭄바이', 'Mumbai', 'Bombay', 19.08, 72.88], ['홍콩', 'Hong Kong', 'Hong Kong', 22.32, 114.17], ['자카르타', 'Jakarta', 'Yakarta', -6.21, 106.85], ['시카고', 'Chicago', 'Chicago', 41.88, -87.63], ['밴쿠버', 'Vancouver', 'Vancouver', 49.28, -123.12], ['리마', 'Lima', 'Lima', -12.05, -77.04], ['나이로비', 'Nairobi', 'Nairobi', -1.29, 36.82], ['마드리드', 'Madrid', 'Madrid', 40.42, -3.7], ['로마', 'Rome', 'Roma', 41.9, 12.5], ['베를린', 'Berlin', 'Berlín', 52.52, 13.4], ['레이캬비크', 'Reykjavik', 'Reikiavik', 64.15, -21.94], ['앵커리지', 'Anchorage', 'Anchorage', 61.22, -149.9], ['오클랜드', 'Auckland', 'Auckland', -36.85, 174.76], ['부산', 'Busan', 'Busan', 35.18, 129.08], ['제주', 'Jeju', 'Jeju', 33.5, 126.53]];
+const WMO = [[0, '☀️', '맑음', 'Clear', 'Despejado'], [1, '🌤️', '대체로 맑음', 'Mostly clear', 'Mayormente despejado'], [2, '⛅', '구름 조금', 'Partly cloudy', 'Parcialmente nublado'], [3, '☁️', '흐림', 'Overcast', 'Nublado'], [48, '🌫️', '안개', 'Fog', 'Niebla'], [57, '🌦️', '이슬비', 'Drizzle', 'Llovizna'], [67, '🌧️', '비', 'Rain', 'Lluvia'], [77, '🌨️', '눈', 'Snow', 'Nieve'], [82, '🌧️', '소나기', 'Showers', 'Chubascos'], [86, '🌨️', '소낙눈', 'Snow showers', 'Chubascos de nieve'], [99, '⛈️', '뇌우', 'Thunderstorm', 'Tormenta']];
 const wmo = (code, day) => {
   const w = WMO.find((w) => code <= w[0]) ?? WMO[3];
-  return { text: w[1], icon: code <= 1 && !day ? '🌙' : w[2] };
+  return { text: w[2 + li], icon: code <= 1 && !day ? '🌙' : w[1] };
 };
 function label(text, p, cls = '') {
   const el = document.createElement('div');
   el.className = 'lab ' + cls;
-  el.append(document.createElement('span'));
-  el.firstChild.textContent = text;
+  el.innerHTML = '<span><span></span><small></small></span>';
+  const [main, sub] = el.firstChild.children;
+  main.textContent = text;
   $('labels').append(el);
-  return { el, p };
+  return { el, p, main, sub };
 }
 const pin = label('', null, 'pin');
-const cities = CITIES.map(([name, lat, lon]) => label(name, toVec(lat, lon)));
+const cities = CITIES.map((c) => label(c[li], toVec(c[3], c[4])));
 
 const stamps = {};
 const stamp = (key, text) => { stamps[key] = text; $('stamp').textContent = Object.values(stamps).filter(Boolean).join(' · '); };
@@ -305,47 +357,48 @@ async function swap(uniform, url, srgb) {
   uniform.value = next;
   if (old !== blank) old.dispose();
 }
-const METEO = 'https://api.open-meteo.com/v1/forecast?wind_speed_unit=ms&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation,pressure_msl,is_day';
+const METEO = 'https://api.open-meteo.com/v1/forecast?wind_speed_unit=ms&timezone=auto&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,precipitation,pressure_msl,is_day';
 async function loadCities() {
-  const res = await fetch(`${METEO}&latitude=${CITIES.map((c) => c[1])}&longitude=${CITIES.map((c) => c[2])}`);
+  const res = await fetch(`${METEO}&latitude=${CITIES.map((c) => c[3])}&longitude=${CITIES.map((c) => c[4])}`);
   if (!res.ok) throw new Error(res.status);
-  (await res.json()).forEach(({ current: now }, i) => {
-    cities[i].el.firstChild.textContent = `${CITIES[i][0]} ${wmo(now.weather_code, now.is_day).icon} ${Math.round(now.temperature_2m)}°`;
+  (await res.json()).forEach(({ current: now, utc_offset_seconds: off }, i) => {
+    cities[i].main.textContent = `${CITIES[i][li]} ${wmo(now.weather_code, now.is_day).icon} ${Math.round(now.temperature_2m)}°`;
+    cities[i].off = off; // refreshed with the weather, so a daylight-saving change shows within 15 minutes
   });
 }
 async function showPoint(p) {
   const lat = Math.asin(p.y) / RAD, lon = Math.atan2(-p.z, p.x) / RAD;
   const where = `${Math.abs(lat).toFixed(2)}°${lat < 0 ? 'S' : 'N'} ${Math.abs(lon).toFixed(2)}°${lon < 0 ? 'W' : 'E'}`;
   pin.p = p;
-  pin.el.firstChild.textContent = '';
+  pin.main.textContent = '';
   $('card').hidden = false;
-  $('card').textContent = `${where} 날씨를 불러오는 중…`;
+  $('card').textContent = t('pointLoading', where);
   try {
-    const res = await fetch(`${METEO}&timezone=auto&latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}`);
+    const res = await fetch(`${METEO}&latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}`);
     if (!res.ok) throw new Error(res.status);
-    const { current: now, timezone } = await res.json();
+    const { current: now, utc_offset_seconds: off } = await res.json();
     if (pin.p !== p) return; // a newer click won
     const w = wmo(now.weather_code, now.is_day);
-    const wind = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'][Math.round(now.wind_direction_10m / 45) % 8];
-    pin.el.firstChild.textContent = `${w.icon} ${Math.round(now.temperature_2m)}°`;
-    $('card').innerHTML = `<small>${where} · 현지 ${hhmm(Date.now(), timezone)}</small>
+    const wind = t('wind', t('dirs')[Math.round(now.wind_direction_10m / 45) % 8], now.wind_speed_10m.toFixed(1));
+    pin.main.textContent = `${w.icon} ${Math.round(now.temperature_2m)}°`;
+    $('card').innerHTML = `<small>${where} · ${t('local')} ${hhmm(Date.now() + off * 1e3, 'UTC')} (${utc(off)})</small>
       <b>${w.icon} ${now.temperature_2m.toFixed(1)}°C</b>
-      ${w.text} · 체감 ${Math.round(now.apparent_temperature)}°<br>
-      습도 ${now.relative_humidity_2m}% · ${wind}풍 ${now.wind_speed_10m.toFixed(1)} m/s<br>
-      구름 ${now.cloud_cover}% · 강수 ${now.precipitation} mm · ${Math.round(now.pressure_msl)} hPa`;
+      ${w.text} · ${t('feels')} ${Math.round(now.apparent_temperature)}°<br>
+      ${t('humidity')} ${now.relative_humidity_2m}% · ${wind}<br>
+      ${t('cloud')} ${now.cloud_cover}% · ${t('rain')} ${now.precipitation} mm · ${Math.round(now.pressure_msl)} hPa`;
   } catch {
-    if (pin.p === p) $('card').textContent = `${where} 날씨를 불러오지 못했습니다.`;
+    if (pin.p === p) $('card').textContent = t('pointFailed', where);
   }
 }
 
 const sources = [
-  ['위성 구름', 30, async () => { await swap(U.cloudMap, `https://clouds.matteason.co.uk/images/${hi ? '4096x2048' : '2048x1024'}/clouds.jpg`); U.cloudSrc.value.x = 1; }],
-  ['운량', 30, async () => { await swap(U.coverMap, geomet('TotalCloudCover')); U.cloudSrc.value.y = 1; stamp('valid', `구름·강수 ${hhmm(hourly())} 기준`); }],
-  ['강수', 30, () => swap(U.rainMap, geomet('PrecipRate'), true)],
-  ['도시 날씨', 15, loadCities],
+  [t('sat'), 30, async () => { await swap(U.cloudMap, `https://clouds.matteason.co.uk/images/${hi ? '4096x2048' : '2048x1024'}/clouds.jpg`); U.cloudSrc.value.x = 1; }],
+  [t('cover'), 30, async () => { await swap(U.coverMap, geomet('TotalCloudCover')); U.cloudSrc.value.y = 1; stamp('valid', t('valid', hhmm(hourly()))); }],
+  [t('rain'), 30, () => swap(U.rainMap, geomet('PrecipRate'), true)],
+  [t('city'), 15, loadCities],
 ];
 for (const [what, minutes, load] of sources) {
-  const run = () => load().then(() => stamp(what, ''), () => stamp(what, `${what} 불러오기 실패`));
+  const run = () => load().then(() => stamp(what, ''), () => stamp(what, t('failed', what)));
   run();
   setInterval(run, minutes * 6e4);
 }
@@ -353,17 +406,16 @@ $('cloudOn').onchange = (e) => { U.cloudOn.value = +e.target.checked; };
 $('rainOn').onchange = (e) => { U.rainOn.value = +e.target.checked; };
 
 const quality = hi ? '8k' : '4k';
-loader.loadAsync(`textures/day_${quality}.webp`).then((t) => {
-  U.dayMap.value = tune(t, true);
-  status('끌어서 돌리고, 클릭하면 그 지점의 날씨를 봅니다');
+loader.loadAsync(`textures/day_${quality}.webp`).then((map) => {
+  U.dayMap.value = tune(map, true);
+  status(t('hint'));
   setTimeout(status, 6000, '');
-}, () => status('지표 이미지를 불러오지 못했습니다. 새로고침해 주세요.'));
+}, () => status(t('noSurface')));
 loader.load(`textures/night_${quality}.webp`, (t) => { U.nightMap.value = tune(t, true); });
 loader.load('textures/relief_4k.jpg', (t) => { U.reliefMap.value = tune(t); });
 loader.load('textures/stars_4k.webp', (t) => { stars.material.map = tune(t, true); stars.material.needsUpdate = true; });
 
 // ---- view
-const query = new URLSearchParams(location.search);
 const fit = () => 1.18 / Math.sin(Math.atan(Math.tan(20 * RAD) * Math.min(1, camera.aspect)));
 function resize() {
   camera.aspect = innerWidth / innerHeight;
@@ -394,7 +446,7 @@ function placeLabels() {
     if (show) {
       v.copy(L.p).project(camera);
       const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
-      show = !placed.some((q) => Math.abs(q[0] - x) < 92 && Math.abs(q[1] - y) < 22);
+      show = !placed.some((q) => Math.abs(q[0] - x) < 92 && Math.abs(q[1] - y) < 30);
       if (show) { placed.push([x, y]); L.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
     }
     L.el.hidden = !show;
@@ -409,7 +461,8 @@ renderer.setAnimationLoop(() => {
   stars.rotation.y = -sun.gmst;
   if (now - clockAt > 1000) {
     clockAt = now;
-    $('clock').textContent = `${new Date(now).toLocaleDateString('ko-KR')} ${hhmm(now)} · UTC ${hhmm(now, 'UTC')}`;
+    $('clock').textContent = `${new Date(now).toLocaleDateString(lang, { dateStyle: 'medium' })} ${hhmm(now)} · UTC ${hhmm(now, 'UTC')}`;
+    for (const c of cities) if (c.off != null) c.sub.textContent = `${hhmm(now + c.off * 1e3, 'UTC')} ${utc(c.off)}`;
   }
   const dist = camera.position.length();
   controls.rotateSpeed = Math.min(1, (dist - 1) * 0.45);
