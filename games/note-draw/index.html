@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf7">
+  <meta name="description" content="멜로디를 듣고 오선지에 음표를 직접 그려 맞추는 노른자 플레이 음악 게임.">
+  <title>음표 그리기 · 노른자 플레이</title>
+  <link rel="icon" href="/assets/play-icon.png">
+  <link rel="stylesheet" href="/assets/play.css">
+  <link rel="stylesheet" href="./game.css">
+  <script type="module" src="./game.js"></script>
+  <link rel="manifest" href="/play.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/play-app-180.png">
+  <script src="/assets/play-pwa.js?v=language-menu" defer></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
+  <script src="/assets/analytics.js?v=consent"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true"><span></span></span><span>노른자<span class="brand-play"> 플레이</span></span></a>
+    </div>
+  </header>
+  <main class="game">
+    <h1>음표 그리기</h1>
+    <dl class="scoreboard">
+      <div><dt>점수</dt><dd id="score">0</dd></div>
+      <div><dt>최고 기록</dt><dd id="best">0</dd></div>
+      <div><dt>남은 기회</dt><dd id="lives">3</dd></div>
+    </dl>
+    <div class="board">
+      <canvas id="staff" tabindex="0" role="application" aria-label="음표를 그리는 오선지" aria-describedby="game-instructions"></canvas>
+      <div class="game-overlay" id="overlay">
+        <p class="game-result" id="result" role="status"></p>
+        <button id="start" class="feature-action" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="start-label">게임 시작</span></button>
+      </div>
+    </div>
+    <p class="game-status" id="status" role="status"></p>
+    <div class="controls">
+      <button id="listen" type="button" disabled>다시 듣기</button>
+      <button id="check" class="feature-action" type="button" disabled>정답 확인</button>
+    </div>
+    <p class="game-instructions" id="game-instructions">소리를 켜고 멜로디를 들은 뒤, 오선지에 음표를 손가락이나 마우스로 그려요. 보라색 첫 음은 미리 알려 드려요. 음의 높이만 맞으면 정답이고, 박자는 자동으로 채워져요. 틀린 음표는 그 자리에 다시 그리면 돼요. 키보드는 ←→로 자리를 고르고 ↑↓로 음을 옮겨요.</p>
+    <noscript><p>게임을 플레이하려면 JavaScript를 켜 주세요.</p></noscript>
+  </main>
+</body>
+</html>
