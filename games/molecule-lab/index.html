@@ -33,18 +33,17 @@
   <aside class="card" id="card" hidden>
     <div class="tabs" id="tabs"></div>
     <h2><span id="card-formula"></span> <small id="card-name"></small></h2>
-    <p class="tags"><b id="card-state"></b><b id="card-toxic">독성</b></p>
+    <p class="tags"><b id="card-state"></b><b id="card-fire" hidden>불이 붙음</b><b id="card-toxic">독성</b></p>
     <p id="card-temps"></p>
     <p id="card-fact"></p>
     <p id="card-eq"></p>
   </aside>
 
   <section class="dock" id="dock" aria-label="실험 도구">
-    <p id="message" role="status">주기율표에서 원소를 골라 플라스크에 넣고, 합치기를 누르세요.</p>
+    <p id="message" role="status">주기율표에서 원소를 골라 플라스크에 넣고, 합치는 방법을 고르세요.</p>
     <div class="row mix">
       <div class="contents" id="contents" aria-label="플라스크 안"></div>
       <button id="empty" type="button">비우기</button>
-      <button id="combine" type="button">합치기</button>
     </div>
     <div class="row heat">
       <label for="temp">온도</label>

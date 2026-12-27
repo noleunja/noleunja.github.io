@@ -32,6 +32,7 @@ sub { font-size: .7em; line-height: 0; }
 .tags [data-state=liquid] { background: #1a6fb8; }
 .tags [data-state=gas] { background: #8a5a12; }
 .tags [data-state=dec], #card-toxic { background: #b3261e; }
+#card-fire { background: #b8480b; }
 #card-temps, #card-eq { color: var(--soft); font-size: 14px; }
 #card-eq { font-weight: 600; color: var(--ink); }
 
@@ -42,8 +43,6 @@ sub { font-size: .7em; line-height: 0; }
 .contents:empty::before { content: "플라스크가 비었어요"; color: var(--soft); }
 .contents button { flex: none; padding: 0 10px; }
 .contents i { font-style: normal; color: var(--soft); }
-#combine { background: var(--go); border-color: var(--go); color: #fff; font-weight: 800; padding: 0 20px; }
-#combine:hover:enabled { background: #b93414; }
 .heat input { flex: 1; min-width: 60px; height: 32px; margin: 0; appearance: none; background: none; cursor: pointer; }
 .heat input::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--cold), #cfe3ee 50%, #f3b23c 72%, var(--go)); }
 .heat input::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--cold), #cfe3ee 50%, #f3b23c 72%, var(--go)); }
@@ -53,7 +52,8 @@ sub { font-size: .7em; line-height: 0; }
 .switch { grid-column: 1 / -1; display: flex; gap: 6px; }
 .switch button { min-height: 34px; }
 #open-table { background: var(--go); border-color: var(--go); color: #fff; }
-#in-flask { margin-left: 8px; font-weight: 600; }
+.puts { display: flex; flex-wrap: wrap; gap: 6px; }
+#in-flask { font-weight: 600; }
 .tray { grid-column: 1 / -1; display: flex; gap: 6px; overflow-x: auto; padding: 3px; margin: -3px; min-height: 70px; align-items: center; }
 .tray button { flex: 1 0 62px; height: 64px; padding: 4px 6px; display: grid; align-content: center; justify-items: start; position: relative; border-bottom: 5px solid var(--c); line-height: 1.15; }
 .tray button b { font-size: 21px; }
@@ -102,7 +102,7 @@ dialog h3 { margin: 16px 0 8px; }
   .atom { gap: 10px; padding: 6px 8px; font-size: 12px; line-height: 1.35; }
   .atom svg { width: 84px; height: 84px; }
   .atom h3 { font-size: 16px; }
-  .atom button { margin-top: 4px; min-height: 36px; }
+  .atom button { margin-top: 4px; min-height: 36px; padding: 0 8px; font-size: 13px; }
   #table { max-height: 96dvh; padding: 12px; }
   #table > p { font-size: 12px; }
   .periodic small { display: none; }

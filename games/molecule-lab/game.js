@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ELEMENTS, JOINS, KINDS, METHODS, MOLECULES, REACTIONS, SPLITS, QUESTS, USABLE, bonding, canMix, combine, decompose, layout, roomState, sharing, shells, stateAt } from './chem.js';
+import { ELEMENTS, JOINS, KINDS, MAX_ITEMS, METHODS, MOLECULES, REACTIONS, SPLITS, QUESTS, USABLE, bonding, burning, canMix, combine, decompose, layout, roomState, sharing, shells, stateAt } from './chem.js';
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7,7 +7,6 @@ const sub = (f) => f.replace(/([A-Za-z)])(\d+)/g, '$1<sub>$2</sub>');
 const eul = (w) => { const n = w.replace(/ \(.*/, '').charCodeAt(w.replace(/ \(.*/, '').length - 1) - 0xac00; return w + (n % 28 ? '을' : '를'); };
 const iga = (w) => eul(w).replace(/을$/, '이').replace(/를$/, '가');
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const MAX_ITEMS = 24;
 const RULES = { ...REACTIONS, ...SPLITS };
 const STATE = { solid: '고체', liquid: '액체', gas: '기체', dec: '분해' };
 
@@ -333,6 +332,7 @@ let made = [];         // 방금 만든 물질들. 있으면 items는 이 물질
 let peek = null;       // 카드에 펼쳐 둔 원소
 let selected = 0, busy = false, temp = 25, tray = 'made', hintOn = false;
 let quest = null, shake = 0, lastEq = '';
+let fire = [];         // 발화점을 넘어 타고 있는 물질
 const tokens = [];     // 플라스크에 떠 있는 모형 { id, mesh, slot }
 
 // 100°C 안팎을 세밀하게, 양 끝은 넓게
@@ -351,8 +351,8 @@ function drawQuest() {
   $('count').textContent = `${total}/${QUESTS.length}`;
   $('hint').hidden = $('skip').hidden = !quest;
   if (!quest) { $('quest-text').textContent = '모든 물질과 반응을 찾았어요! 이제 진짜 화학자예요.'; return; }
-  const m = MOLECULES[quest], r = RULES[quest];
-  const recipe = m ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') : r.how ? `${METHODS[r.how]} 분해${r.minT > 25 ? `, ${r.minT}°C 이상` : r.how === 'electric' ? ', 액체 상태에서' : ''}` : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.by ? `, ${r.by.map((h) => JOINS[h]).join(' 또는 ')}${r.minT ? ` (${r.minT}°C 이상)` : ''}` : ''}`;
+  const m = MOLECULES[quest], r = RULES[m?.via ?? quest];
+  const recipe = m && !m.via ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') + (m.alloy ? `, ${m.mp}°C 이상` : '') : r.how ? `${METHODS[r.how]} 분해${r.minT > 25 ? `, ${r.minT}°C 이상` : r.how === 'electric' ? ', 액체 상태에서' : ''}` : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.by ? `, ${r.by.map((h) => JOINS[h]).join(' 또는 ')}${r.minT ? ` (${r.minT}°C 이상)` : ''}` : ''}`;
   $('quest-text').innerHTML = (m ?? r).q + (hintOn ? `<br>→ ${recipe}` : '');
 }
 const inFlask = () => {
@@ -364,7 +364,6 @@ function drawContents() {
   const counts = new Map();
   for (const i of items) counts.set(i, (counts.get(i) ?? 0) + 1);
   $('contents').innerHTML = [...counts].map(([id, n]) => `<button type="button" data-remove="${id}" aria-label="${(ELEMENTS[id] ?? MOLECULES[id]).name} 하나 빼기">${sub(id)}${n > 1 ? ` ×${n}` : ''} <i aria-hidden="true">−</i></button>`).join('');
-  $('combine').disabled = busy || !items.length;
   $('empty').disabled = busy || !items.length;
 }
 function drawTray() {
@@ -382,6 +381,7 @@ const electronText = (el) => {
 function drawCard(full = true) {
   const m = made[selected];
   $('card').hidden = !m && !peek;
+  $('card-fire').hidden = !burning([m?.id ?? peek], temp).length;
   if (!m && !peek) return;
   if (!m) {
     if (!full) return;
@@ -406,8 +406,9 @@ function drawCard(full = true) {
   $('card-name').textContent = m.name;
   $('card-toxic').hidden = !m.toxic;
   $('card-temps').textContent = m.sub !== undefined ? `승화점 ${m.sub}°C (고체에서 바로 기체로)` : [m.mp !== undefined && `녹는점 ${m.mp}°C`, m.bp !== undefined && `끓는점 ${m.bp}°C`, m.dec !== undefined && `분해 약 ${m.dec}°C`].filter(Boolean).join(' · ');
+  if (m.ignite) $('card-temps').textContent += ` · 발화점 약 ${m.ignite}°C`;
   $('card-fact').textContent = m.fact ?? `${electronText(m.id).shells} 있어요.`;
-  $('card-eq').innerHTML = (m.s ? sharing(m) : bonding(m.id)) + (lastEq && `<br>${lastEq}`);
+  $('card-eq').innerHTML = (MOLECULES[m.id] ? sharing(m) : bonding(m.id)) + (lastEq && `<br>${lastEq}`);
 }
 function recordStates() {
   let changed = false;
@@ -424,13 +425,22 @@ function addToken(id) {
   mesh.scale.setScalar(small);
   mesh.position.set(0, TOP + 1.3, 0);
   flask.add(mesh);
-  tokens.push({ id, mesh, seed: Math.random() * 9 });
+  tokens.push({ id, mesh, small, seed: Math.random() * 9 });
 }
 function reset() {
   items = []; made = []; selected = 0; lastEq = ''; peek = null;
   clearTokens(); showModel(null); grains.visible = false;
 }
-function draw() { drawContents(); drawCard(); drawQuest(); }
+function draw() { drawContents(); drawCard(); drawQuest(); checkFire(); }
+// 새로 불이 붙었거나 다 꺼졌으면 알린다. fresh: 앞선 안내를 지우고 새로 쓴다
+function checkFire(fresh = false) {
+  const now = burning(items, temp), lit = now.filter((m) => !fire.includes(m)), out = fire.length && !now.length && items.length;
+  fire = now;
+  if (lit.length) sfx.fire();
+  const text = lit.length ? `🔥 ${lit.map((m) => `${m.name}(발화점 약 ${m.ignite}°C)`).join(', ')}에 불이 붙었어요! 발화점을 넘으면 불꽃을 대지 않아도 공기 속 산소와 만나 스스로 타요.`
+    : out ? '발화점 아래로 식어서 불이 꺼졌어요. 실제로는 한번 붙은 불은 온도를 낮춰도 계속 탈 수 있어요.' : '';
+  if (text) say(fresh ? text : `${$('message').innerHTML} ${text}`);
+}
 
 function setMade(list, eq) {
   clearTokens();
@@ -449,7 +459,7 @@ function setMade(list, eq) {
   recordStates();
 }
 
-function put(id) {
+function put(id, n = 1) {
   if (busy) return;
   // 만든 물질과 반응할 짝이 아니면 새 실험으로 본다
   if (made.length && !made.some((m) => canMix(m.id, id))) reset();
@@ -459,11 +469,12 @@ function put(id) {
     made = []; selected = 0; lastEq = ''; grains.visible = false; showModel(null);
     keep.forEach(addToken);
   }
-  items.push(id);
-  addToken(id); sfx.drop();
-  if (ELEMENTS[id] && peek !== id) showModel(peek = id);
+  n = Math.min(n, MAX_ITEMS - items.length);
+  for (let k = 0; k < n; k++) { items.push(id); addToken(id); }
+  sfx.drop();
+  if (ELEMENTS[id]) { if (peek !== id) showModel(peek = id); tray = 'join'; drawTray(); } // 원자를 넣었으면 다음 차례는 합치기
   const d = ELEMENTS[id] ?? MOLECULES[id];
-  say(`${eul(d.name)} 넣었어요.${d.kind ? ` ${bonding(id)}` : ''}`);
+  say(`${n > 1 ? `${d.name} ${n}개를` : eul(d.name)} 넣었어요.${items.length >= MAX_ITEMS ? ` 플라스크가 가득 찼어요(최대 ${MAX_ITEMS}개).` : d.kind ? ` ${bonding(id)}` : ''}`);
   draw();
 }
 function remove(id) {
@@ -487,17 +498,13 @@ function heatUpTo(t) { $('temp').value = Math.ceil((50 + 50 * Math.sqrt((t - 25)
 function mix(how) {
   if (busy) return;
   if (!items.length) { say('플라스크가 비었어요. 주기율표에서 원소를 고르거나 만든 물질을 꺼내세요.'); sfx.nope(); return; }
-  const need = how === 'heat' && combine(items, 1500, 'heat').reaction;
-  if (need?.by?.includes('heat') && temp < need.minT) { heatUpTo(need.minT); return; }
+  const need = how === 'heat' && combine(items, 1500, 'heat').minT;
+  if (need && temp < need) { heatUpTo(need); return; }
   const out = combine(items, temp, how);
   if (how === 'spark') { sfx.zap(); burst('#7fd0ff'); }
   if (how === 'light') { glow.color.set('#fff3b0'); glow.intensity = calm ? 25 : 120; }
   if (out.type === 'none') { say(out.text); sfx.nope(); if (!calm) shake = Math.max(shake, 0.12); return; }
-  if (out.type === 'cold') {
-    say(out.text); sfx.nope();
-    if (how === 'mix') { tray = 'join'; drawTray(); }
-    return;
-  }
+  if (out.type === 'cold') { say(out.text); sfx.nope(); return; }
   return react(out);
 }
 async function split(how) {
@@ -509,6 +516,7 @@ async function split(how) {
   if (out.type === 'reaction') return react(out);
   reset();
   items = out.atoms; items.forEach(addToken);
+  tray = 'join'; drawTray();
   sfx.zap(); burst('#9fd8ff');
   say(`${eul(out.m.name)} 원자 ${items.length}개로 쪼갰어요. 결합을 모두 끊으려면 큰 에너지가 필요해요. 이 원자들로 다시 합쳐 보세요.`);
   draw();
@@ -631,6 +639,7 @@ function frame(now) {
     V.set(Math.cos(a) * r, y + (calm ? 0 : Math.sin(t * 1.6 + k.seed) * 0.05), Math.sin(a) * r);
     if (gather) V.set(Math.cos(t * 14 + i) * 0.12, 0.8, Math.sin(t * 14 + i) * 0.12);
     const p = k.mesh.position;
+    k.mesh.scale.setScalar(k.small * Math.min(1, Math.cbrt(24 / tokens.length))); // 많이 넣으면 작게 그려 겹치지 않게 한다
     if (p.y > NECK && !gather) V.set(0, 0.9, 0);
     p.lerp(V, 1 - Math.exp(-dt * (gather ? 12 : p.y > NECK ? 9 : 5)));
     if (MOLECULES[k.id] && !calm) k.mesh.rotation.y += dt * 0.7;
@@ -649,6 +658,13 @@ function frame(now) {
     if (temp > 40 && !(busy && !flask.visible)) {
       const h = Math.min(1, (temp - 40) / 700);
       puff(0, 0.62, 0, { spread: 0.05 + h * 0.05, speed: 0.1, up: 0.9 + h * 0.9, size: 0.3 + h * 0.4, life: 0.4 + h * 0.15, color: h > 0.35 ? '#5aa2ff' : '#ff9b38', alpha: 0.7, hot: 1, grow: -0.6, drag: 0 });
+    }
+    if (fire.length && flask.visible) {
+      // 플라스크 안에서 넓게 일어나 병목으로 좁아지는 불꽃. 밝은 벽 앞에서도 제 색이 보이게 hot을 낮춰 배경을 가린다
+      const c = pick(fire).flame ?? '#ff7a1a';
+      for (let k = 0; k < 2; k++) puff(0, FLASK_Y + 0.35, 0, { spread: 0.55, speed: 0.12, up: 2.1, size: 0.85, life: 0.5 + Math.random() * 0.5, color: c, alpha: 0.42, hot: 0.12, grow: -0.75, drag: 0.3 });
+      puff(0, FLASK_Y + TOP - 0.15, 0, { spread: 0.18, speed: 0.12, up: 1.5, size: 0.6, life: 0.3 + Math.random() * 0.3, color: c, alpha: 0.6, hot: 0.12, grow: -0.7, drag: 0.4 });
+      glow.color.set(fire[0].flame ?? '#ff8a2a'); glow.intensity = Math.max(glow.intensity, calm ? 14 : 18 + Math.random() * 10);
     }
     if (temp < 0 && Math.random() < 0.35) {
       const a = Math.random() * 6.28;
@@ -716,7 +732,7 @@ document.querySelector('.switch').addEventListener('click', (e) => { const b = e
 $('periodic').innerHTML = Object.entries(ELEMENTS).map(([e, d]) => `<button type="button" data-add="${e}" class="${USABLE.has(e) ? 'usable' : ''}" style="--c:${d.color};--period:${d.at[1] + (d.at[1] > 6 ? 2 : 1)};--group:${d.at[0] + 1}" aria-label="${d.n}번 ${d.name} ${e}${USABLE.has(e) ? ', 물질을 만들 수 있음' : ''}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('');
 $('open-table').addEventListener('click', () => { openAtom(peek ?? 'O'); $('table').showModal(); });
 $('periodic').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) openAtom(b.dataset.add); });
-$('atom').addEventListener('click', (e) => { const b = e.target.closest('[data-put]'); if (b) put(b.dataset.put); });
+$('atom').addEventListener('click', (e) => { const b = e.target.closest('[data-put]'); if (b) put(b.dataset.put, +b.dataset.n); });
 function openAtom(el) {
   const d = ELEMENTS[el], counts = shells(el), t = electronText(el), gap = 72 / counts.length;
   const rings = counts.map((n, i) => {
@@ -724,14 +740,13 @@ function openAtom(el) {
     return `<circle r="${r}" class="orbit"/>` + Array.from({ length: n }, (_, k) => `<circle cx="${(Math.sin((k / n) * 6.2832) * r).toFixed(1)}" cy="${(-Math.cos((k / n) * 6.2832) * r).toFixed(1)}" r="${n > 18 ? 2.4 : 3.6}" class="${last ? 'outer' : 'inner'}"/>`).join('');
   }).join('');
   $('atom').innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="18" fill="${d.color}" stroke="#14312c"/>${rings}<text y="5" text-anchor="middle">${el}</text></svg>
-    <div><h3>${d.n}번 ${d.name} (${el})</h3><p><b>${t.total}</b></p><p>${t.shells} 있어요.</p><p>${t.bond}</p><button type="button" data-put="${el}">플라스크에 넣기</button> <span id="in-flask">${inFlask()}</span></div>`;
+    <div><h3>${d.n}번 ${d.name} (${el})</h3><p><b>${t.total}</b></p><p>${t.shells} 있어요.</p><p>${t.bond}</p><div class="puts">${[1, 5, 10].map((n) => `<button type="button" data-put="${el}" data-n="${n}" aria-label="${d.name} ${n}개 플라스크에 넣기">+${n}개</button>`).join('')}</div><span id="in-flask">${inFlask()}</span></div>`;
   $('periodic').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
   $('periodic').querySelector(`[data-add=${el}]`).setAttribute('aria-pressed', 'true');
 }
-$('combine').addEventListener('click', () => mix('mix'));
 $('empty').addEventListener('click', () => { if (busy) return; reset(); say('플라스크를 비웠어요.'); draw(); });
 function heatTo() {
-  const before = states();
+  const before = states(), told = $('message').innerHTML;
   temp = toTemp(+$('temp').value);
   $('temp-out').textContent = `${temp}°C`;
   $('temp').setAttribute('aria-valuetext', `${temp}도`);
@@ -746,7 +761,8 @@ function heatTo() {
   drawCard(false);
   // 섞어 둔 물질이 반응 온도에 닿으면 저절로 반응한다
   if (!busy) { const out = decompose(items, temp, 'heat'); if (out.type === 'reaction') { react(out); return; } }
-  if (!made.length && !busy) { const out = combine(items, temp); if (out.reaction?.minT && out.type === 'reaction') mix('mix'); }
+  if ((!made.length || new Set(items).size === 1) && !busy) { const out = combine(items, temp); if (out.minT) mix('mix'); }
+  if (!busy) checkFire($('message').innerHTML === told);
 }
 $('temp').addEventListener('input', heatTo);
 $('room').addEventListener('click', () => { $('temp').value = 50; heatTo(); });
