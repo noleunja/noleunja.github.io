@@ -702,9 +702,9 @@ $('tray').addEventListener('click', (e) => { const b = e.target.closest('[data-a
 $('contents').addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b) remove(b.dataset.remove); });
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { selected = +b.dataset.tab; showModel(made[selected].id); drawCard(); } });
 document.querySelector('.switch').addEventListener('click', (e) => { const b = e.target.closest('[data-tray]'); if (b) { tray = b.dataset.tray; drawTray(); } });
-$('periodic').innerHTML = Object.entries(ELEMENTS).map(([e, d]) => `<button type="button" data-add="${e}" class="${USABLE.has(e) ? 'usable' : ''}" style="--c:${d.color};grid-area:${d.at[1] + (d.at[1] > 6 ? 2 : 1)}/${d.at[0] + 1}" aria-label="${d.n}번 ${d.name} ${e}${USABLE.has(e) ? ', 물질을 만들 수 있음' : ''}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('');
+$('periodic').innerHTML = Object.entries(ELEMENTS).map(([e, d]) => `<button type="button" data-add="${e}" class="${USABLE.has(e) ? 'usable' : ''}" style="--c:${d.color};--period:${d.at[1] + (d.at[1] > 6 ? 2 : 1)};--group:${d.at[0] + 1}" aria-label="${d.n}번 ${d.name} ${e}${USABLE.has(e) ? ', 물질을 만들 수 있음' : ''}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('');
 $('open-table').addEventListener('click', () => { openAtom(peek ?? 'O'); $('table').showModal(); });
-$('periodic').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) { openAtom(b.dataset.add); $('atom').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } });
+$('periodic').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) openAtom(b.dataset.add); });
 $('atom').addEventListener('click', (e) => { const b = e.target.closest('[data-put]'); if (b) put(b.dataset.put); });
 function openAtom(el) {
   const d = ELEMENTS[el], counts = shells(el), t = electronText(el), gap = 72 / counts.length;
