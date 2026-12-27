@@ -40,7 +40,7 @@
   </aside>
 
   <section class="dock" id="dock" aria-label="실험 도구">
-    <p id="message" role="status">원소를 눌러 플라스크에 넣고, 합치기를 누르세요.</p>
+    <p id="message" role="status">주기율표에서 원소를 골라 플라스크에 넣고, 합치기를 누르세요.</p>
     <div class="row mix">
       <div class="contents" id="contents" aria-label="플라스크 안"></div>
       <button id="empty" type="button">비우기</button>
@@ -53,10 +53,9 @@
       <button id="room" type="button">실온</button>
     </div>
     <div class="switch">
-      <button type="button" data-tray="elements" aria-pressed="true">원소</button>
-      <button type="button" data-tray="made" aria-pressed="false">만든 물질</button>
+      <button type="button" id="open-table">주기율표</button>
+      <button type="button" data-tray="made" aria-pressed="true">만든 물질</button>
       <button type="button" data-tray="split" aria-pressed="false">분해</button>
-      <button type="button" id="open-table">주기율표 118</button>
     </div>
     <div class="tray" id="tray"></div>
   </section>
