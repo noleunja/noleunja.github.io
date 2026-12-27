@@ -204,7 +204,7 @@ const countIn = (formula) => {
 };
 export { countIn };
 
-// 합치는 방법. by가 없는 반응은 섞기만 해도 일어난다
+// 합성 방법. by가 없는 반응은 섞기만 해도 일어난다
 export const JOINS = { mix: '그냥 섞기', heat: '가열하기', spark: '불꽃 튀기기', light: '빛 쪼이기', catalyst: '촉매 넣기' };
 // 반응물과 생성물은 화학 반응식에서 읽는다. minT: 가열이나 촉매로 반응이 시작되는 대략의 온도(°C)
 // 한 물질끼리 이어지는 반응은 물질 id와 겹치지 않게 +를 앞에 붙인다
