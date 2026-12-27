@@ -8,8 +8,9 @@
   <title>음표 그리기 · 노른자 플레이</title>
   <link rel="icon" href="/assets/play-icon.png">
   <link rel="stylesheet" href="/assets/play.css">
-  <link rel="stylesheet" href="./game.css">
-  <script type="module" src="./game.js"></script>
+  <link rel="stylesheet" href="./game.css?v=ranking">
+  <script type="module" src="./game.js?v=ranking"></script>
+  <script type="module" src="/assets/ranking.js?v=unit"></script>
   <link rel="manifest" href="/play.webmanifest">
   <link rel="apple-touch-icon" href="/assets/play-app-180.png">
   <script src="/assets/play-pwa.js?v=language-menu" defer></script>
@@ -33,15 +34,31 @@
       <canvas id="staff" tabindex="0" role="application" aria-label="음표를 그리는 오선지" aria-describedby="game-instructions"></canvas>
       <div class="game-overlay" id="overlay">
         <p class="game-result" id="result" role="status"></p>
+        <form class="ranking-form" id="ranking-form" hidden>
+          <label class="sr-only" for="ranking-name">순위에 남길 이름</label>
+          <input id="ranking-name" maxlength="24" autocomplete="nickname" enterkeyhint="done">
+          <button type="submit">순위 등록</button>
+        </form>
         <button id="start" class="feature-action" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="start-label">게임 시작</span></button>
       </div>
     </div>
     <p class="game-status" id="status" role="status"></p>
+    <fieldset class="nudge" id="nudge" aria-label="음표 고치기" disabled>
+      <button type="button" data-key="ArrowLeft">◀ 이전</button>
+      <button type="button" data-key="ArrowDown">▼ 낮게</button>
+      <button type="button" data-key="ArrowUp">▲ 높게</button>
+      <button type="button" data-key="ArrowRight">다음 ▶</button>
+    </fieldset>
     <div class="controls">
       <button id="listen" type="button" disabled>다시 듣기</button>
       <button id="check" class="feature-action" type="button" disabled>정답 확인</button>
     </div>
-    <p class="game-instructions" id="game-instructions">소리를 켜고 멜로디를 들은 뒤, 오선지에 음표를 손가락이나 마우스로 그려요. 보라색 첫 음은 미리 알려 드려요. 음의 높이만 맞으면 정답이고, 박자는 자동으로 채워져요. 틀린 음표는 그 자리에 다시 그리면 돼요. 키보드는 ←→로 자리를 고르고 ↑↓로 음을 옮겨요.</p>
+    <p class="game-instructions" id="game-instructions">소리를 켜고 멜로디를 들은 뒤, 오선지에 음표를 손가락이나 마우스로 그려요. 보라색 첫 음은 미리 알려 드려요. 음의 높이만 맞으면 정답이고, 박자는 자동으로 채워져요. 음이 어긋나면 다시 그리거나, ◀▶로 자리를 고르고 ▲▼로 한 음씩 옮겨요. 아래 숫자를 눌러도 자리를 고를 수 있어요. 키보드는 방향키를 써요.</p>
+    <section class="ranking" aria-labelledby="ranking-title">
+      <h2 id="ranking-title">순위</h2>
+      <ol id="ranking-list" data-game="note-draw"></ol>
+      <p class="ranking-status" id="ranking-status" role="status">순위를 불러오고 있어요.</p>
+    </section>
     <noscript><p>게임을 플레이하려면 JavaScript를 켜 주세요.</p></noscript>
   </main>
 </body>

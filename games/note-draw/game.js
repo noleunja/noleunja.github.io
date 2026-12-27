@@ -4,9 +4,9 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('staff');
 const context = canvas.getContext('2d');
 
-const HEIGHT = 300;
-const SPACING = 26; // between staff lines
-const BOTTOM = 210; // y of the lowest staff line (E, step 2)
+const HEIGHT = 340;
+const SPACING = 34; // between staff lines, wide enough for a fingertip
+const BOTTOM = 240; // y of the lowest staff line (E, step 2)
 const LEFT = 58; // room for the clef
 const LIVES = 3;
 const PEN_PAUSE = 700; // ms to add a stem before the drawing is read
@@ -78,12 +78,12 @@ function drawNote(x, step, beats, color) {
     context.stroke();
   }
   context.beginPath();
-  context.ellipse(x, y, 14, 10, -0.35, 0, Math.PI * 2);
+  context.ellipse(x, y, 16, 12, -0.35, 0, Math.PI * 2);
   if (beats < 2) context.fill();
   context.stroke();
   if (beats < 4) {
     const up = step < 6;
-    const stemX = x + (up ? 13 : -13);
+    const stemX = x + (up ? 15 : -15);
     const end = y + (up ? -80 : 80);
     context.beginPath();
     context.moveTo(stemX, y);
@@ -93,7 +93,7 @@ function drawNote(x, step, beats, color) {
   }
   if (beats === 1.5 || beats === 3) {
     context.beginPath();
-    context.arc(x + 20, y - (step % 2 ? 0 : SPACING / 4), 3, 0, Math.PI * 2);
+    context.arc(x + 22, y - (step % 2 ? 0 : SPACING / 4), 3, 0, Math.PI * 2);
     context.fill();
   }
 }
@@ -101,7 +101,10 @@ function drawNote(x, step, beats, color) {
 function drawClef() {
   context.strokeStyle = COLORS.drawn;
   context.lineWidth = 3.5;
-  const g = BOTTOM - SPACING; // the curl wraps the G line
+  context.save();
+  context.translate(0, BOTTOM - SPACING); // the curl wraps the G line
+  context.scale(1, SPACING / 26);
+  const g = 0;
   context.beginPath();
   context.moveTo(29, g + 10);
   context.bezierCurveTo(14, g + 8, 18, g - 17, 33, g - 15);
@@ -111,13 +114,14 @@ function drawClef() {
   context.bezierCurveTo(20, g - 90, 22, g - 66, 26, g - 44);
   context.lineTo(38, g + 44);
   context.bezierCurveTo(38, g + 60, 20, g + 58, 20, g + 46);
+  context.restore();
   context.stroke();
 }
 
 function draw() {
   context.clearRect(0, 0, width, HEIGHT);
   context.lineCap = context.lineJoin = 'round';
-  if (phase === 'draw' && document.activeElement === canvas) {
+  if (phase === 'draw') {
     context.fillStyle = '#f1eafb';
     context.fillRect(slotX(slot) - slotWidth() / 2, 0, slotWidth(), HEIGHT);
   }
@@ -164,6 +168,11 @@ function setNote(index, step) {
   say(`${index + 1}번째 음 ${noteName(step)}`);
 }
 
+function selectSlot(index) {
+  slot = index;
+  say(`${slot + 1}번째 음 ${notes[slot] ? noteName(notes[slot].step) : '비어 있음'}`);
+}
+
 function readInk() {
   clearTimeout(penTimer);
   if (!ink.length) return;
@@ -172,7 +181,9 @@ function readInk() {
   if (head) {
     const index = Math.max(0, Math.min(tune().notes.length - 1, Math.floor((head.x - LEFT) / slotWidth())));
     const step = Math.max(0, Math.min(MAX_STEP, Math.round(2 + (BOTTOM - head.y) / (SPACING / 2))));
-    if (index === 0) say('첫 음은 이미 정해져 있어요. 다음 칸부터 그려 주세요.');
+    // Tapping a slot number only selects the slot.
+    if (index > 0 && head.y > HEIGHT - 35) selectSlot(index);
+    else if (index === 0) say('첫 음은 이미 정해져 있어요. 다음 칸부터 그려 주세요.');
     else setNote(index, step);
   } else if (!notes.some((note) => note?.state === 'drawn')) {
     say('음표 머리를 동그랗게 그려 주세요.');
@@ -182,6 +193,7 @@ function readInk() {
 
 function startRound() {
   phase = 'draw';
+  $('nudge').disabled = false;
   notes = [{ step: tune().notes[0][0], state: 'given' }];
   slot = 1;
   ink = [];
@@ -204,11 +216,14 @@ function start() {
   $('overlay').hidden = true;
   $('listen').disabled = false;
   startRound();
+  // On phones the title would push the buttons off screen.
+  document.querySelector('.scoreboard').scrollIntoView({ block: 'start' });
   canvas.focus({ preventScroll: true });
 }
 
 function finish(message) {
   phase = 'idle';
+  $('nudge').disabled = true;
   $('check').disabled = true;
   if (score > best) {
     best = score;
@@ -219,6 +234,8 @@ function finish(message) {
   $('start-label').textContent = '다시 하기';
   $('overlay').hidden = false;
   $('start').focus();
+  // ranking.js offers to post the score.
+  document.dispatchEvent(new CustomEvent('game:end', { detail: { score } }));
 }
 
 function check() {
@@ -238,6 +255,7 @@ function check() {
   }
   if (!wrong) {
     phase = 'solved';
+    $('nudge').disabled = true;
     score += (answer.length - 1) * 10;
     $('score').textContent = score;
     $('check').textContent = round + 1 === rounds.length ? '결과 보기' : '다음 곡';
@@ -245,6 +263,7 @@ function check() {
     playMelody();
   } else {
     lives--;
+    slot = notes.findIndex((note) => note.state === 'wrong');
     $('lives').textContent = lives;
     if (lives) say(`${wrong}개가 달라요. ✕ 표시된 음표를 다시 그려 주세요.`);
     else {
@@ -288,22 +307,25 @@ function liftPen(event) {
 canvas.addEventListener('pointerup', liftPen);
 canvas.addEventListener('pointercancel', liftPen);
 
-canvas.addEventListener('keydown', (event) => {
-  if (phase !== 'draw') return;
-  const last = tune().notes.length - 1;
-  if (event.key === 'ArrowLeft') slot = Math.max(1, slot - 1);
-  else if (event.key === 'ArrowRight') slot = Math.min(last, slot + 1);
-  else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+// Shared by the arrow keys and the on-screen buttons. Returns whether the key was used.
+function nudge(key) {
+  if (phase !== 'draw') return false;
+  readInk();
+  if (key === 'ArrowLeft') selectSlot(Math.max(1, slot - 1));
+  else if (key === 'ArrowRight') selectSlot(Math.min(tune().notes.length - 1, slot + 1));
+  else if (key === 'ArrowUp' || key === 'ArrowDown') {
     const from = notes[slot]?.step ?? notes[0].step;
-    const move = !notes[slot] ? 0 : event.key === 'ArrowUp' ? 1 : -1;
+    const move = !notes[slot] ? 0 : key === 'ArrowUp' ? 1 : -1;
     setNote(slot, Math.max(0, Math.min(MAX_STEP, from + move)));
-  } else return;
-  event.preventDefault();
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') say(`${slot + 1}번째 음 ${notes[slot] ? noteName(notes[slot].step) : '비어 있음'}`);
+  } else return false;
   draw();
+  return true;
+}
+canvas.addEventListener('keydown', (event) => { if (nudge(event.key)) event.preventDefault(); });
+$('nudge').addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (button) nudge(button.dataset.key);
 });
-canvas.addEventListener('focus', draw);
-canvas.addEventListener('blur', draw);
 $('start').addEventListener('click', start);
 $('listen').addEventListener('click', playMelody);
 $('check').addEventListener('click', check);
