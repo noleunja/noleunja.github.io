@@ -5,7 +5,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #b9d3cb; col
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #scene:active { cursor: grabbing; }
 h1, h2, h3, p { margin: 0; }
-button { font: inherit; font-weight: 600; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; min-height: 40px; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+button { font: inherit; font-weight: 600; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; min-height: 40px; padding: 0 12px; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
 button:hover { border-color: var(--ink); }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 3px solid #1d5fd6; outline-offset: 2px; }
@@ -52,8 +52,8 @@ sub { font-size: .7em; line-height: 0; }
 .switch { grid-column: 1 / -1; display: flex; gap: 6px; }
 .switch button { min-height: 34px; }
 #open-table { background: var(--go); border-color: var(--go); color: #fff; }
-.puts { display: flex; flex-wrap: wrap; gap: 6px; }
-#in-flask { font-weight: 600; }
+.puts { display: flex; gap: 6px; }
+#fill { flex: none; font-variant-numeric: tabular-nums; }
 .tray { grid-column: 1 / -1; display: flex; gap: 6px; overflow-x: auto; padding: 3px; margin: -3px; min-height: 70px; align-items: center; }
 .tray button { flex: 1 0 62px; height: 64px; padding: 4px 6px; display: grid; align-content: center; justify-items: start; position: relative; border-bottom: 5px solid var(--c); line-height: 1.15; }
 .tray button b { font-size: 21px; }
@@ -71,8 +71,9 @@ dialog h3 { margin: 16px 0 8px; }
 .grid .got { background: #e3f0ea; }
 .dots { letter-spacing: 2px; font-size: 12px; }
 
-#table { width: min(1260px, calc(100vw - 24px)); }
-.atom { flex: none; display: flex; align-items: center; gap: 16px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: #e3f0ea; }
+/* 높이를 고정해야 설명이 바뀌어도 표가 밀리지 않아 같은 칸을 이어서 누를 수 있다 */
+#table { width: min(1260px, calc(100vw - 24px)); height: min(86vh, 860px); }
+.atom { flex: none; min-height: 168px; display: flex; align-items: center; gap: 16px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: #e3f0ea; }
 .atom svg { flex: none; width: 136px; height: 136px; }
 .atom .orbit { fill: none; stroke: #8fa9a2; stroke-width: 1; }
 .atom .inner { fill: #2d7fd0; }
@@ -80,9 +81,14 @@ dialog h3 { margin: 16px 0 8px; }
 .atom text { font-size: 15px; font-weight: 800; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
 .atom h3 { margin: 0 0 4px; font-size: 18px; }
 .atom button { margin-top: 8px; background: var(--go); border-color: var(--go); color: #fff; }
-.periodic [aria-pressed=true] { background: #ffe9a8; }
+.atom [data-step^="-"] { background: var(--paper); border-color: var(--line); color: inherit; }
+.atom .formula { flex: none; min-width: 136px; text-align: center; font-size: 26px; font-weight: 800; }
+#table [data-add][aria-pressed=true] { background: #ffe9a8; }
+#table [data-count]::after { content: attr(data-count); position: absolute; bottom: -4px; right: -3px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--go); color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; }
+#table .tabs { margin-top: 8px; }
+#shelf button { position: relative; border-bottom: 5px solid var(--c); }
 #table[open] { display: flex; flex-direction: column; }
-#table .scroll { flex: 0 1 auto; min-height: 220px; overflow: auto; margin-top: 12px; padding: 4px; }
+#table .scroll { flex: 1 1 0; min-height: 160px; overflow: auto; margin-top: 12px; padding: 4px; }
 .periodic { display: grid; grid-template-columns: repeat(18, minmax(62px, 1fr)); grid-template-rows: repeat(7, 50px) 8px repeat(2, 50px); gap: 4px; }
 .periodic button { grid-area: var(--period) / var(--group); position: relative; min-height: 0; min-width: 0; padding: 3px 4px; display: grid; align-content: end; justify-items: start; line-height: 1.15; border-radius: 5px; border-bottom: 5px solid var(--c); }
 .periodic .usable { border: 2px solid var(--ink); border-bottom: 5px solid var(--c); background: #e3f0ea; }
@@ -101,9 +107,10 @@ dialog h3 { margin: 16px 0 8px; }
   .tray button { height: 58px; }
   .atom { gap: 10px; padding: 6px 8px; font-size: 12px; line-height: 1.35; }
   .atom svg { width: 84px; height: 84px; }
+  .atom .formula { min-width: 84px; max-width: 120px; font-size: 16px; overflow-wrap: anywhere; }
   .atom h3 { font-size: 16px; }
   .atom button { margin-top: 4px; min-height: 36px; padding: 0 8px; font-size: 13px; }
-  #table { max-height: 96dvh; padding: 12px; }
+  #table { height: 96dvh; max-height: 96dvh; padding: 12px; }
   #table > p { font-size: 12px; }
   .periodic small { display: none; }
   .periodic button { padding: 2px; justify-items: center; }
