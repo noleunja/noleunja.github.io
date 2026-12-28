@@ -341,7 +341,9 @@ const tokens = [];     // 플라스크에 떠 있는 모형 { id, mesh, slot }
 
 // 100°C 안팎을 세밀하게, 양 끝은 넓게
 const toTemp = (v) => { const u = (v - 50) / 50; return Math.round(u < 0 ? 25 - 290 * (-u) ** 1.6 : 25 + 1475 * u ** 2); };
-const say = (html) => { $('message').innerHTML = html; };
+// 좁은 화면에서는 펼친 설명 카드가 결과를 가리므로 새 결과가 나오면 접는다
+const say = (html) => { $('message').innerHTML = html; openCard(false); };
+const openCard = (open) => { $('card').classList.toggle('open', open); $('card-more').setAttribute('aria-expanded', open); };
 const isDone = (k) => (MOLECULES[k] ? !!found[k] : done.includes(k));
 const states = () => made.map((m) => stateAt(m, temp));
 
@@ -861,7 +863,8 @@ function heatTo() {
 $('temp').addEventListener('input', heatTo);
 $('room').addEventListener('click', () => { $('temp').value = 50; heatTo(); });
 $('hint').addEventListener('click', () => { hintOn = !hintOn; drawQuest(); });
-$('skip').addEventListener('click', () => { nextQuest(quest); drawQuest(); });
+const sayGoal = (lead) => say(`${lead} 원소를 뽑거나 골라 넣어 시작해 보세요. 막히면 힌트를 눌러 보세요.`);
+$('skip').addEventListener('click', () => { nextQuest(quest); drawQuest(); if (quest) sayGoal('목표를 바꿨어요.'); else say('도감에서 고르면 다시 해 볼 수 있어요.'); });
 $('spawn').addEventListener('click', () => put(nextElement()));
 $('trash').addEventListener('click', () => {
   if (busy) return;
@@ -927,10 +930,7 @@ $('board').addEventListener('click', (e) => {
 });
 const drawMute = () => $('mute').setAttribute('aria-pressed', muted);
 $('mute').addEventListener('click', () => { muted = !muted; save(); drawMute(); });
-$('card-more').addEventListener('click', () => {
-  const open = $('card').classList.toggle('open');
-  $('card-more').setAttribute('aria-expanded', open);
-});
+$('card-more').addEventListener('click', () => openCard(!$('card').classList.contains('open')));
 $('open-book').addEventListener('click', () => {
   const dots = (id) => ['solid', 'liquid', 'gas'].map((s) => (found[id].includes(s) ? '●' : '○')).join('');
   $('book-molecules').innerHTML = Object.values(MOLECULES).map((m) => found[m.id]
@@ -948,7 +948,7 @@ $('book').addEventListener('click', (e) => {
   const b = e.target.closest('[data-goal]');
   if (!b) return;
   quest = b.dataset.goal; hintOn = false; drawQuest(); $('book').close();
-  say('도감에서 고른 목표예요. 원소를 뽑거나 골라 넣어 시작해 보세요. 막히면 힌트를 눌러 보세요.');
+  sayGoal('도감에서 고른 목표예요.');
 });
 
 nextQuest();

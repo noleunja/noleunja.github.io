@@ -19,12 +19,15 @@ sub { font-size: .7em; line-height: 0; }
 .bar button { display: flex; align-items: center; gap: 6px; padding: 0 9px; }
 :is(.bar, .quest, .card, .acts, .tray) svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #mute[aria-pressed=true] .on, #mute[aria-pressed=false] .off { display: none; }
-.quest { position: fixed; top: 62px; left: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: min(480px, calc(100vw - 356px)); padding: 8px 8px 8px 14px; border-radius: 4px; background: var(--label); box-shadow: 0 2px 0 rgba(20, 49, 44, .22); }
+/* 문구가 길면 아래로 늘어나고, 접힌 설명 카드보다 위에 온다 */
+.quest { position: fixed; z-index: 1; top: 62px; left: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: min(480px, calc(100vw - 356px)); padding: 8px 8px 8px 14px; border-radius: 4px; background: var(--label); box-shadow: 0 2px 0 rgba(20, 49, 44, .22); }
+.quest { pointer-events: none; } /* 늘어나 판에 걸쳐도 타일을 누를 수 있다 */
+.quest button { pointer-events: auto; }
 .quest p { flex: 1; font-weight: 700; }
 .quest button { flex: none; width: 44px; padding: 0 10px; background: none; border-color: #a58a2c; }
 #hint[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--label); }
 
-.card { position: fixed; top: 62px; right: 12px; width: 320px; max-height: calc(100vh - var(--dock, 300px) - 86px); overflow: auto; padding: 16px 18px; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 0 rgba(20, 49, 44, .22); display: grid; gap: 10px; }
+.card { position: fixed; top: 62px; right: 12px; width: 320px; padding: 16px 18px; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 0 rgba(20, 49, 44, .22); display: grid; gap: 10px; }
 #card-more { display: none; width: 44px; padding: 0 10px; }
 /* 카드가 위로 펼쳐지므로 접혀 있을 때 위를 가리킨다 */
 #card-more[aria-expanded=true] svg { rotate: 180deg; }
@@ -81,7 +84,7 @@ sub { font-size: .7em; line-height: 0; }
 .cell > * { pointer-events: none; }
 .board .cell:focus-visible { outline: 3px solid #1d5fd6; outline-offset: 2px; }
 .ghost { position: fixed; top: 0; left: 0; z-index: 10; pointer-events: none; box-shadow: 0 8px 14px rgba(20, 49, 44, .4); }
-#message { flex: 0 0 100%; max-height: calc(4.5em + 8px); padding: 8px 6px 0 0; border-top: 1px solid #a58a2c; line-height: 1.5; overflow: auto; font-weight: 500; }
+#message { flex: 0 0 100%; padding: 8px 6px 0 0; border-top: 1px solid #a58a2c; line-height: 1.5; font-weight: 500; }
 .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 /* 온도계: 유리관의 기둥이 손잡이까지 차고, 아래 구부에 온도를 적는다. 영하는 파랗다 */
 .heat.cold { --now: var(--cold); }
@@ -141,11 +144,10 @@ dialog h3 { margin: 16px 0 8px; }
 #elements i { position: absolute; top: 6px; right: 8px; font-style: normal; font-size: 12px; font-weight: 500; color: var(--soft); }
 #find { flex: 1 1 150px; min-width: 0; max-width: 360px; min-height: 44px; padding: 0 12px; border: 1px solid var(--soft); border-radius: 10px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
 
-@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
-  body { font-size: 14px; }
-  .dock { grid-template: none / minmax(0, 1fr) 54px; left: 0; right: 0; width: auto; transform: none; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
-  .quest { width: calc(100vw - 24px); padding-left: 10px; }
-  .card { top: auto; bottom: calc(var(--dock, 300px) + 8px); left: 10px; right: 10px; width: auto; max-height: 45vh; padding: 8px 8px 8px 14px; gap: 6px 8px; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+/* 자리가 좁은 화면에서는 설명 카드를 접어 두고, 펼치면 내용만큼 늘어나 다른 것 위에 온다 */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait), (max-height: 480px) and (orientation: landscape) {
+  .card { padding: 8px 8px 8px 14px; gap: 6px 8px; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+  .card.open { z-index: 2; }
   .card > p:not(.tags) { grid-column: 1 / -1; }
   .card:not(.open) > p:not(.tags) { display: none; }
   .card:not(.open) h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -153,10 +155,15 @@ dialog h3 { margin: 16px 0 8px; }
   .card h2 { font-size: 20px; }
   .card h2 small { display: inline; font-size: 14px; }
   .card .use { font-size: 13px; padding: 4px 8px; }
+}
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  body { font-size: 14px; }
+  .dock { grid-template: none / minmax(0, 1fr) 54px; left: 0; right: 0; width: auto; transform: none; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
+  .quest { width: calc(100vw - 24px); padding-left: 10px; }
+  .card { top: auto; bottom: calc(var(--dock, 300px) + 8px); left: 10px; right: 10px; width: auto; }
   .dock > :not(.board, .heat) { grid-column: 1 / -1; }
   .heat { grid-row: auto; }
   .board { grid-row: auto; grid-template-columns: repeat(6, minmax(0, 1fr)); --row: clamp(38px, 5.4vh, 64px); gap: 5px; padding: 8px; border-radius: 14px; }
-  #message { max-height: calc(3em + 8px); }
   .atom { gap: 10px; padding: 6px 8px; font-size: 12px; line-height: 1.35; }
   .atom svg { width: 84px; height: 84px; }
   .atom .formula { min-width: 84px; max-width: 120px; font-size: 16px; overflow-wrap: anywhere; }
@@ -173,18 +180,26 @@ dialog h3 { margin: 16px 0 8px; }
   .cell[data-kind=molecule] small { display: none; }
 }
 
-@media (max-height: 700px) and (max-width: 760px) { .board { --row: 38px; } }
+@media (max-height: 700px) and (max-width: 760px) {
+  .board { --row: 38px; }
+  .card.open { top: 62px; bottom: auto; } /* 위로 늘리면 화면 밖으로 나간다 */
+  #card-more svg { rotate: 180deg; }
+  #card-more[aria-expanded=true] svg { rotate: 0deg; }
+}
 /* 눕힌 휴대폰 */
 @media (max-height: 480px) and (orientation: landscape) {
   .atom { position: static; }
   #table .scroll { scroll-padding: 0; }
   .bar h1 { visibility: hidden; }
-  .quest { top: 10px; left: 64px; width: calc(100vw - 328px); padding: 4px 4px 4px 12px; gap: 4px 8px; font-size: 13px; }
+  .quest { top: 10px; left: 64px; width: calc(100vw - 368px); padding: 4px 4px 4px 12px; gap: 4px 8px; font-size: 13px; }
   .quest button { min-height: 36px; }
-  .card { width: 240px; max-height: 130px; padding: 10px 12px; }
+  .card.open { left: auto; right: 12px; width: 420px; font-size: 13px; }
+  .card:not(.open) { width: 280px; }
+  #card-more svg { rotate: 180deg; }
+  #card-more[aria-expanded=true] svg { rotate: 0deg; }
   .dock { gap: 6px 12px; }
   .board { --row: 38px; }
-  #message { max-height: calc(3em + 4px); padding-top: 4px; }
+  #message { padding-top: 4px; }
   .heat label { display: none; }
   .heat output { height: 28px; }
 }
