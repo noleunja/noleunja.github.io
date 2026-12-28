@@ -119,3 +119,57 @@ nav,main{padding-inline:12px}nav{height:55px;gap:3px}.brand{font-size:18px;gap:6
 #reading:empty{display:none}
 @media(max-width:485px){.pin{width:30px}.pin em{font-size:14px;color:var(--pin);background:#11171e;border-radius:3px;min-width:12px}.pin.guide:after{inset:3px 0}}
 @media(max-width:375px){.pin{width:28px}}
+
+/* Expanded workbench and component inspectors */
+#expand{padding:0 8px;min-width:0;min-height:28px;background:#2a3643;color:#c1d6e9;font-size:12px}
+#board.extended{height:clamp(525px,64.5vh,675px)}
+.extended #slots{grid-template-rows:repeat(3,1fr)}
+#parts button{min-width:0}
+#parts button[data-part=fixed]{background:#3c3426;box-shadow:inset 0 0 0 1px #806438;color:#ffdb86}
+#parts button[data-part=gate]{grid-column:span 2}
+#parts button[data-part=gate] .art{max-width:85px}
+#parts button svg{height:41px}
+#parts button:enabled:hover{box-shadow:inset 0 0 0 1px var(--gold)}
+.resPreview{display:flex;align-items:center;gap:12px;margin:0 0 10px;line-height:1.5}
+.resPreview>div:first-child{width:33%;max-width:110px}
+.resPreview svg{width:100%;height:65px}
+.resPreview strong{color:var(--gold)}
+#calc,.measure{font:14px/1.55 var(--mono);color:var(--mint)}
+.resChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.resChoices strong{display:block;text-align:center;margin-bottom:5px;color:#e4edf5;font-size:14px}
+#content .resChoices button,.blank{height:31px;min-height:31px;display:flex;margin:0 0 4px;padding:0 8px;font-size:13px;gap:6px;border-radius:7px}
+#content .resChoices button[aria-pressed=true],.kitOptions button.active{background:#493f2a;box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--gold)}
+.resChoices i{width:16px;height:16px;box-shadow:0 0 0 1px #ffffff55 inset;border-radius:50%;flex:none}
+.resChoices em{font:600 12px var(--mono);margin-left:auto}
+.presets,.kitOptions{display:grid;gap:5px;margin:10px 0;grid-template-columns:repeat(5,1fr)}
+#content .presets button,.kitOptions button{margin:0;min-height:34px;justify-content:center;font-size:12px;padding:0 3px}
+#content #confirmR{background:var(--gold);color:#231907;justify-content:center;position:sticky;bottom:0}
+.kitOptions{grid-template-columns:repeat(3,1fr)}
+#controls table{width:100%;margin-top:10px;border-collapse:collapse;text-align:center;font:14px/1.65 var(--mono)}
+#controls th{border-bottom:1px solid var(--line)}
+#controls tr.current{background:#24433e;color:var(--mint);font-weight:bold}
+#changeR{color:var(--gold);width:100%}
+dialog:has(#confirmR){max-height:95dvh}
+dialog:has(#confirmR)>.row{position:sticky;top:0;background:var(--panel);z-index:2}
+@media(max-width:780px){
+ #board.extended{height:clamp(400px,102vw,510px)}
+ #parts button svg{height:31px}
+ #parts button[data-part=npn]{font-size:10px}
+ #tag i{width:5px}
+ .tools{gap:4px}
+ .tools #count{display:none}
+ #content:has(.resChoices){padding:8px}
+ #content .resChoices button,.blank{height:33px;min-height:33px;font-size:12px;padding:0 5px;gap:4px}
+ .resChoices i{width:13px;height:13px}
+ .resPreview{margin:0;gap:8px;font-size:13px}
+ #calc{font-size:12px}
+ .resChoices em{font-size:11px}
+ #content .presets button{font-size:11px}
+}
+@media(max-width:370px){
+ .tools #benchTitle svg{display:none}
+ #parts button[data-part=npn]{font-size:9px}
+ .tools button{padding-inline:3px}
+ #content .resChoices button{font-size:11px;gap:2px}
+}
+

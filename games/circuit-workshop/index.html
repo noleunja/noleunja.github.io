@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10151b">
 <title>회로공방 · 노른자 플레이</title>
-<meta name="description" content="전선을 잇고, 빛을 밝히고, 주파수를 맞춰 보세요. 12가지 아날로그 회로 퍼즐과 자유 실험실.">
+<meta name="description" content="전선을 잇고, 빛을 밝히고, 주파수를 맞춰 보세요. 18가지 아날로그·논리 회로 퍼즐과 자유 실험실.">
 <meta property="og:image" content="https://play.noleunja.com/assets/circuit-workshop.webp">
 <link rel="icon" href="/assets/play-icon.png">
-<link rel="stylesheet" href="lab.css">
-<script defer src="network.js"></script>
-<script defer src="lab.js"></script>
+<link rel="stylesheet" href="lab.css?v=2">
+<script defer src="network.js?v=2"></script>
+<script defer src="kit.js?v=2"></script>
+<script defer src="lab.js?v=2"></script>
 </head>
 <body>
 <header><nav>
@@ -28,7 +29,7 @@
 <div class="layout">
 <div class="bench">
 <section class="panel">
-<div class="row tools"><h2 id="benchTitle">작업대</h2><span id="count"></span><div class="spacer"></div><button id="undo" title="되돌리기"></button><button id="reset" title="처음부터"></button></div>
+<div class="row tools"><h2 id="benchTitle">작업대</h2><span id="count"></span><button id="expand" title="작업대 크기 조절">+3칸</button><div class="spacer"></div><button id="undo" title="되돌리기"></button><button id="reset" title="처음부터"></button></div>
 <div id="board"><div id="slots"></div><svg id="cables" xmlns="http://www.w3.org/2000/svg"></svg><div id="pins"></div></div>
 <div id="status" role="status"></div>
 </section>
@@ -45,3 +46,4 @@
 </main>
 <dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><div class="spacer"></div><button id="close" aria-label="닫기">✕</button></div><div id="content"></div></dialog>
 </body></html>
+

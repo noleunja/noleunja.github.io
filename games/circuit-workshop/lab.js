@@ -15,10 +15,10 @@ const paths={
  check:'M3 12l6 6L21 6',wire:'M3 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M6 9v3q0 6 6 6h3'
 }
 const icon=(key,size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key]}"/></svg>`
-const names={bat:'전지',sw:'스위치',lamp:'전구',res:'가변 저항',osc:'발진기',spk:'스피커'}
+const names={bat:'전지',sw:'스위치',lamp:'전구',res:'가변 저항',osc:'발진기',spk:'스피커',fixed:'고정 저항',cap:'커패시터',ind:'인덕터',npn:'트랜지스터',gate:'논리 회로'}
 const waveNames={sine:'사인파',triangle:'삼각파',square:'사각파'}
 const fmt=i=>String(i).padStart(2,'0')
-const make=t=>t?{t,r:t==='osc'?5000:100,c:100,on:false,wave:'sine'}:null
+const make=t=>t?{t,r:t==='osc'?5000:t==='fixed'?220:100,c:100,uf:1,mh:10,kind:'AND',bits:[false,false],on:false,wave:'sine'}:null
 let serial=0
 function art(p,load={},live=false){
  const id='a'+serial++,on=p.on,lit=load.light>0
@@ -28,7 +28,7 @@ function art(p,load={},live=false){
  }
  const fill=n=>'url(#'+id+n+')'
  const metal=fill('m'),black=fill('k'),gold=fill('g')
- const svg={
+ const svg=kitArt(p,load)||{
  bat:`<g transform="rotate(0 60 46)"><rect x="46" y="3" width="28" height="12" rx="3" fill="${metal}"/><rect x="32" y="11" width="56" height="77" rx="6" fill="${black}" stroke="#89949c"/><path d="M32 40V16Q32 10 38 10H82Q88 10 88 16V40Z" fill="${gold}"/><path stroke="#513411" stroke-width="4" d="M52 25h16m-8-8v16"/><rect x="32" y="38" width="56" height="3" fill="#f3d392"/><path d="M65 45 49 64h10l-4 11 16-19H60z" fill="#ffc45c"/><path stroke="#b8c1c5" stroke-width="3" d="M54 80h12"/><rect x="32" y="84" width="56" height="5" rx="2" fill="${metal}"/></g>`,
  sw:`<rect x="24" y="6" width="72" height="80" rx="13" fill="#10161a" stroke="#727e86" stroke-width="2"/><rect x="31" y="12" width="58" height="68" rx="7" fill="#450f0d"/><g transform="${on?'translate(0 4)':'translate(0 -3)'}"><rect x="33" y="14" width="54" height="60" rx="6" fill="${fill('r')}" stroke="#ff8e72"/><path d="M34 ${on?69:19}h52" stroke="#ffba8b" stroke-width="3" opacity=".68"/><path d="M60 24v13" stroke="#fff8dc" stroke-width="4"/><circle cx="60" cy="55" r="7" stroke="#ffefda" fill="none" stroke-width="3"/></g><circle cx="81" cy="24" r="3" fill="${on?'#ffef88':'#63150c'}"/>`,
  lamp:`<rect x="41" y="65" width="38" height="19" rx="7" fill="${metal}"/><path d="M49 84h22l-6 6H55z" fill="#10151a"/><path d="M42 66C42 53 30 52 30 32a30 30 0 0 1 60 0C90 52 78 53 78 66Z" fill="${fill('b')}" stroke="${lit?'#ffe99a':'#b5c5cf'}" stroke-width="2"/><path d="M38 30q1-14 16-20" fill="none" stroke="#fff" stroke-width="5" opacity=".65" stroke-linecap="round"/><path d="M55 65 48 35l7 6 5-8 5 8 7-6-7 30" fill="none" stroke="${lit?'#fffef1':'#544c42'}" stroke-width="3" stroke-linejoin="round"/><path d="M40 69h40m-40 6h40m-38 6h36" stroke="#565f68" stroke-width="2"/>`,
@@ -86,6 +86,24 @@ const missions=[
  ['마지막 조율','밝기 25%, 음량 50%, 660 ± 4 Hz 사인파를 한 회로에서 만드세요.',
   '전지로 발진기에 전원을 공급하세요. 전지 → 100 Ω 저항 → 전구 → 전지, 발진기 출력 → 100 Ω 저항 → 스피커 → 출력으로 두 고리를 만드세요. 발진기는 47 nF, 5.13 kΩ이에요.',
   ['bat','osc','spk','res','lamp','res'],[],s=>s.brightness===25&&s.volume===50&&near(s.hz,660,4)&&s.wave==='sine'],
+ ['색띠 읽기','갈색·검정·갈색·금색 저항을 넣어 전구를 25% 밝기로 켜세요.',
+  '고정 저항을 고르고 첫째 갈색(1), 둘째 검정(0), 배수 갈색(×10)을 선택하세요. 100 Ω 저항을 전지 +와 전구 위 단자 사이에 연결하세요.',
+  ['bat',null,'lamp'],[[1,9]],s=>s.brightness===25&&parts.some((p,i)=>p?.t==='fixed'&&p.r===100&&near(s.loads[i].v*100,250,2))],
+ ['고음을 통과시켜라','318 Hz에서 커패시터를 직렬로 연결해 음량을 68~70%로 맞추세요.',
+  '발진기 오른쪽 위와 스피커 위쪽 사이에 커패시터를 넣으세요. 용량을 4.7 µF로 바꾸면 약 68%가 돼요.',
+  audioParts,[...supply,[7,9]],s=>near(s.hz,318,1)&&near(s.volume,69,1)&&parts.some((p,i)=>p?.t==='cap'&&s.loads[i].a>1)],
+ ['코일의 저항','318 Hz에서 인덕터를 직렬로 연결해 음량을 72~74%로 맞추세요.',
+  '발진기 오른쪽 위와 스피커 위쪽 사이에 인덕터를 놓고 47 mH를 선택하세요. 주파수가 높을수록 코일이 교류의 흐름을 더 많이 막아요.',
+  audioParts,[...supply,[7,9]],s=>near(s.hz,318,1)&&near(s.volume,73,1)&&parts.some((p,i)=>p?.t==='ind'&&s.loads[i].a>1)],
+ ['작은 신호로 켜기','스위치로 트랜지스터의 B 단자를 제어해 전구를 켜세요.',
+  '전구 아래쪽을 C에, E를 전지 −에 연결하세요. 스위치 오른쪽과 B를 잇고 스위치를 켜세요. C에서 E로 전류가 흐르기 시작해요.',
+  ['bat','sw','lamp',null,'npn'],[[0,4],[0,8]],s=>s.brightness>95&&parts.some((p,i)=>p?.t==='npn'&&s.loads[i].on&&s.loads[i].d>.01)&&parts.some((p,i)=>p?.t==='sw'&&p.on&&!circuit(parts.map((q,j)=>i===j?{...q,on:false}:q),wires).brightness)],
+ ['둘 중 하나만','게이트를 XOR로 바꾸고 두 스위치 중 하나만 켜 전구를 밝히세요.',
+  '논리 회로를 누르고 XOR를 선택하세요. 입력 A와 B가 다를 때만 Y가 1이 돼요. 두 스위치를 모두 켜면 전구가 꺼지는지도 확인하세요.',
+  ['bat','sw','lamp',null,'gate','sw'],[[0,4],[0,20],[5,16],[21,17],[19,1],[18,8],[9,1]],s=>s.brightness>90&&parts.some((p,i)=>p?.t==='gate'&&p.kind==='XOR'&&s.loads[i].on&&s.loads[i].connected.every(Boolean)&&s.loads[i].v>4.8)&&parts.filter(p=>p?.t==='sw'&&p.on).length===1],
+ ['공진점을 찾아라','10 µF와 10 mH를 직렬로 이은 뒤 503 ± 3 Hz에서 음량 100%를 만드세요.',
+  '커패시터 10 µF, 인덕터 10 mH를 선택하세요. 발진기의 축전기를 100 nF로 두고 저항을 3.16 kΩ 근처로 조절하면 두 리액턴스가 서로 상쇄돼요.',
+  ['bat','osc','spk','cap','ind'],[...supply,[7,9],[6,12],[13,16],[17,8]],s=>near(s.hz,503,3)&&s.volume===100&&parts.some((p,i)=>p?.t==='cap'&&p.uf===10&&s.loads[i].a>1)&&parts.some((p,i)=>p?.t==='ind'&&p.mh===10&&s.loads[i].a>1)],
  ['자유 실험실','부품을 배치하고 원하는 회로를 만들어 보세요. 작업은 이 기기에 저장돼요.',
   '전지에서 전구로 가는 길과 전지로 돌아오는 길을 만드세요. 소리는 발진기 왼쪽에 전원을 연결한 뒤 오른쪽에 스피커를 이으면 나요.',
   ['bat'],[],()=>false]
@@ -93,11 +111,16 @@ const missions=[
 const free=missions.length-1, key='noleunja:circuit-workshop:v1'
 let saved={}
 try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+// Version 1 kept the free workbench at index 12.
+if(saved.version!==2){
+ if(saved.drafts?.[12]){saved.drafts[free]=saved.drafts[12];delete saved.drafts[12]}
+ if(saved.level===12)saved.level=free
+}
 let done=new Set(saved.done||[]),drafts=saved.drafts||{},muted=!!saved.muted,level,parts,wires,state,selected,start,historyStack=[],won=false
 const copy=obj=>JSON.parse(JSON.stringify(obj))
 function save(){
  drafts[level]={parts,wires}
- try{localStorage.setItem(key,JSON.stringify({level,muted,done:[...done],drafts}))}catch{}
+ try{localStorage.setItem(key,JSON.stringify({version:2,level,muted,done:[...done],drafts}))}catch{}
 }
 function checkpoint(){
  historyStack.push(copy({parts,wires,selected}))
@@ -113,7 +136,7 @@ function enter(i,fresh=false){
   if(i===0)parts[1].on=true
   wires=copy(m[4])
  }
- selected=[2,5,8,9,10].includes(i)?1:null
+ selected=[2,5,8,9,10,17].includes(i)?1:[15,16].includes(i)?4:null
  start=null;historyStack=[]
  $('title').textContent=m[0]
  $('task').textContent=m[1]
@@ -150,15 +173,23 @@ document.addEventListener('visibilitychange',sound)
 window.addEventListener('pagehide',()=>{if(master)master.gain.value=0})
 window.addEventListener('pageshow',sound)
 function labels(p){
+ if(p.t==='gate')return ['A','B','Y','G']
+ if(p.t==='npn')return ['B','C','E']
  if(p.t==='osc')return ['+','−','∿','⏚']
  return p.t==='bat'?['+','−']:['','']
 }
 function caption(p,i){
+ const l=state.loads[i]
+ if(p.t==='fixed')return '<b>'+ohms(p.r)+'</b>'
+ if(p.t==='cap')return '<b>'+farad(p.uf)+'</b>'
+ if(p.t==='ind')return '<b>'+henry(p.mh)+'</b>'
+ if(p.t==='gate')return '<b>'+Number(l.bits[0])+(p.kind==='NOT'?'':' '+Number(l.bits[1]))+' → '+Number(l.on)+'</b>'
+ if(p.t==='npn')return '<b>'+(l.on?'ON':'OFF')+'</b>'
  return {bat:'전지 <b>5 V</b>',lamp:'전구 <b>'+state.loads[i].light+'%</b>',sw:'<b>'+(p.on?'ON':'OFF')+'</b>',spk:'음량 <b>'+state.loads[i].volume+'%</b>',res:'<b>'+p.r+' Ω</b>',osc:'<b>'+(state.run?Math.round(state.hz)+' Hz':'발진기')+'</b>'}[p.t]
 }
 function render(sliding=false){
  state=circuit(parts,wires)
- won=level!==free&&!state.overload&&missions[level][5](state)
+ won=level!==free&&!state.overload&&!state.unstable&&missions[level][5](state)
  if(won)done.add(level)
  save();sound()
  $('tag').innerHTML=level===free?'SANDBOX':'MISSION '+fmt(level+1)+' <span>'+missions.slice(0,free).map((_,i)=>'<i class="'+(i===level?'here':done.has(i)?'done':'')+'"></i>').join('')+'</span>'
@@ -169,14 +200,17 @@ function render(sliding=false){
  $('audio').innerHTML=icon(muted?'mute':'audio')
  $('audio').title=muted?'소리 켜기':'소리 끄기'
  $('audio').setAttribute('aria-label',$('audio').title)
- $('count').textContent=parts.filter(Boolean).length+' / 6'
+ $('count').textContent=parts.filter(Boolean).length+' / '+parts.length
+ board.classList.toggle('extended',parts.length>6)
+ $('expand').textContent=parts.length===6?'+3칸':'−3칸'
+ $('expand').disabled=parts.slice(6).some(Boolean)
  $('undo').disabled=!historyStack.length&&start===null
  $('slots').innerHTML=parts.map((p,i)=>{
   const l=state.loads[i]
   return '<button data-slot="'+i+'" aria-label="'+(p?names[p.t]:'빈자리')+' '+(i+1)+'" class="slot '+(p?'':'empty ')+(selected===i?'chosen ':'')+(l.light?'lit powered':'')+'" style="--bright:'+l.light/100+'">'+(p?art(p,l,state.run)+'<span class="caption">'+caption(p,i)+'</span>':icon('plus'))+'</button>'
  }).join('')
  $('parts').innerHTML=Object.keys(names).map(t=>{
-  const max=['bat','osc'].includes(t)?1:2
+  const max=['bat','osc'].includes(t)?1:['lamp','spk'].includes(t)?2:9
   return '<button data-part="'+t+'" '+(parts.filter(p=>p?.t===t).length>=max||parts.every(Boolean)?'disabled':'')+'>'+art(make(t))+names[t]+'</button>'
  }).join('')
  drawWires()
@@ -191,8 +225,10 @@ function status(msg,mode=''){
 }
 function message(){
  if(start!==null)return status('연결할 다른 단자를 누르세요. 같은 단자를 누르면 취소돼요.')
+ if(state.unstable)return status('출력이 안정되지 않아요. 출력과 입력이 되먹임으로 연결됐는지 확인하세요.','bad')
  if(state.overload)return status('단락으로 전원이 차단됐어요. 연결을 되돌리거나 저항을 넣으세요.','bad')
- if(won)return status(level===free-1&&done.size===free?'12개 미션을 모두 해결했어요!':'미션 성공! '+['전류가 흐르는 길이 완성됐어요.','스위치를 닫아 전류가 흘러요.','저항이 커질수록 전구는 어두워져요.','전압이 반이면 전력은 ¼이 돼요.','병렬인 두 전구에 같은 전압이 걸려요.','440 Hz는 초당 440번 진동해요.','교류 신호가 소리로 바뀌었어요.','저항으로 신호의 크기를 줄였어요.','축전기 용량이 커지면 주파수가 낮아져요.','440 Hz보다 한 옥타브 높은 소리예요.','빛과 소리를 동시에 만들었어요.','세 가지 목표를 모두 맞췄어요.'][level],'ok')
+ if(won)return status(level===free-1&&done.size===free?'18개 미션을 모두 해결했어요!':'미션 성공! '+['전류가 흐르는 길이 완성됐어요.','스위치를 닫아 전류가 흘러요.','저항이 커질수록 전구는 어두워져요.','전압이 반이면 전력은 ¼이 돼요.','병렬인 두 전구에 같은 전압이 걸려요.','440 Hz는 초당 440번 진동해요.','교류 신호가 소리로 바뀌었어요.','저항으로 신호의 크기를 줄였어요.','축전기 용량이 커지면 주파수가 낮아져요.','440 Hz보다 한 옥타브 높은 소리예요.','빛과 소리를 동시에 만들었어요.','세 가지 목표를 모두 맞췄어요.','10 × 10 = 100 Ω이에요.','커패시터는 높은 주파수를 더 잘 통과시켜요.','인덕터는 낮은 주파수를 더 잘 통과시켜요.','베이스 신호로 전구를 켰어요.','입력이 다를 때만 출력이 1이에요.','코일과 커패시터의 리액턴스가 상쇄됐어요.'][level],'ok')
+ if(level===12&&!parts.some(p=>p?.t==='fixed'))return status('부품함의 고정 저항을 눌러 세 색띠를 고르세요.')
  if(state.reversed)return status('발진기 전원 극성이 반대예요. 왼쪽 +와 − 연결을 바꿔 보세요.','bad')
  if(level===0&&!parts[1]?.on&&parts[1]?.t==='sw')return status('빨간 스위치를 눌러 켜세요.')
  if(level===9&&wires.some(w=>w.includes(6)&&w.includes(8)))return status('전선을 빼려면 연결된 두 단자를 다시 누르세요.')
@@ -219,10 +255,10 @@ function drawWires(){
   const b=$('slots').children[i].getBoundingClientRect()
   labels(p).forEach((label,j)=>{
    const id=i*4+j
-   const inline=p.t==='res'||p.t==='sw'
-   const right=p.t==='bat'||j>=2||inline&&j===1
-   const x=(right?b.right:b.left)-box.left,y=b.top-box.top+b.height*(!inline&&j%2?.728:.272)
-   const color=p.t==='bat'||p.t==='osc'&&j<2?(j?blue:red):p.t==='spk'||j>=2?mint:inline?gray:j?blue:red
+   const inline=['res','fixed','cap','ind','sw'].includes(p.t)
+   const right=p.t==='bat'||j>=2||inline&&j===1||p.t==='npn'&&j===1
+   const x=(right?b.right:b.left)-box.left,y=b.top-box.top+b.height*(p.t==='npn'?[.5,.272,.728][j]:!inline&&j%2?.728:.272)
+   const color=p.t==='npn'?['#ffcb5c',mint,blue][j]:p.t==='gate'?['#ffcb5c','#ffcb5c',mint,blue][j]:p.t==='bat'||p.t==='osc'&&j<2?(j?blue:red):p.t==='spk'||j>=2?mint:inline?gray:j?blue:red
    coords[id]={x,y,side:right?1:-1,color,i}
    const used=wires.some(w=>w.includes(id))
    const guide=tutorial()&&(id===1||id===9)
@@ -233,12 +269,13 @@ function drawWires(){
  function line(a,b){
   const u=coords[a],v=coords[b],{x,y}=u
   const dx=v.x-x,dy=v.y-y
-  if(Math.abs(u.i%3-v.i%3)===1&&u.side*dx>0&&v.side*dx<0&&Math.abs(dy)<H*.32)
+  if(Math.abs(u.i%3-v.i%3)===1&&u.side*dx>0&&v.side*dx<0&&Math.floor(u.i/3)===Math.floor(v.i/3))
    return 'M'+x+' '+y+' C'+[x+dx*.4,y+11,v.x-dx*.4,v.y+11,v.x,v.y].join(' ')
   const step=Math.min(35,W*.048)*(a%2&&b%2?.61:1)
   const X=x+u.side*step,Y=v.x+v.side*step
-  const lane=(u.i<3&&v.i<3&&y<H*.25&&v.y<H*.25)?H*.036:
-    (u.i>=3&&v.i>=3&&y>H*.75&&v.y>H*.75)?H*.965:H*(a%2&&b%2?.528:.47)
+  const rows=parts.length/3,top=Math.floor(Math.min(u.i,v.i)/3),bottom=Math.floor(Math.max(u.i,v.i)/3)
+  const row=top===bottom&&Math.max(y,v.y)<(top+.5)*H/rows?top:top+1
+  const lane=row===0?H*.07/rows:row===rows?H*(1-.07/rows):H*(row+(a%2&&b%2?.056:-.06))/rows
   const points=[[x,y],[X,y],[X,lane],[Y,lane],[Y,v.y],[v.x,v.y]]
   let d='M'+x+' '+y
   for(let k=1;k<5;k++){
@@ -268,11 +305,13 @@ function togglePin(id){
  }
  render()
 }
-function add(t,slot){
+function add(t,slot,resistance){
  if(slot==null)slot=selected!==null&&!parts[selected]?selected:parts.findIndex(p=>!p)
  if(slot<0||parts[slot])return
+ if(t==='fixed'&&!resistance)return resistorPicker(220,r=>add(t,slot,r))
  checkpoint()
  parts[slot]=make(t);start=null;selected=slot
+ if(resistance)parts[slot].r=resistance
  render()
 }
 function selectSlot(i){
@@ -300,11 +339,19 @@ function activate(el){
  if('wire'in d){checkpoint();wires.splice(+d.wire,1);start=null;render()}
 }
 const selector='[data-pin],[data-slot],[data-part],[data-wire]'
-let drag
+// A touch release can also dispatch a compatibility click on the UI
+// just opened at that position (e.g. the resistor picker). Consume it once.
+let drag,handledAt=-Infinity
+document.addEventListener('pointerdown',()=>{handledAt=-Infinity},true)
+document.addEventListener('click',e=>{
+ if(e.detail>0&&performance.now()-handledAt<650){
+  handledAt=-Infinity;e.preventDefault();e.stopImmediatePropagation()
+ }
+},true)
 function slotAt(e){
  const b=board.getBoundingClientRect()
  if(e.clientX<b.left||e.clientX>=b.right||e.clientY<b.top||e.clientY>=b.bottom)return null
- return Math.floor(3*(e.clientX-b.left)/b.width)+(e.clientY>b.top+b.height/2?3:0)
+ return Math.floor(3*(e.clientX-b.left)/b.width)+3*Math.floor((e.clientY-b.top)*parts.length/(3*b.height))
 }
 function pinAt(e){
  const b=board.getBoundingClientRect()
@@ -349,6 +396,7 @@ function endDrag(e){
  ghost?.remove()
  for(const n of $('slots').children)n.classList.remove('drop')
  if(e.type==='pointercancel'){drawWires();return}
+ handledAt=performance.now()
  if(!active){activate(el);return}
  if(pin!=null){
   const to=pinAt(e)
@@ -367,6 +415,12 @@ document.addEventListener('click',e=>{
  const el=e.target.closest(selector)
  if(el&&e.detail===0&&!el.disabled)activate(el)
 })
+$('expand').onclick=()=>{
+ checkpoint()
+ if(parts.length===6)parts.push(null,null,null)
+ else{parts.length=6;if(selected>=6)selected=null}
+ start=null;render()
+}
 $('remove').onclick=()=>{
  checkpoint()
  parts[selected]=null
@@ -391,6 +445,7 @@ function controls(){
   return
  }
  const l=state.loads[selected],o=p.t==='osc'
+ if(['fixed','cap','ind','npn','gate'].includes(p.t))return kitControls(p,l,wrap)
  const text={bat:'5 V 직류 전원이에요. 빨간 +에서 출발해 부품을 거쳐 파란 −로 돌아오도록 이으세요.',sw:'몸체를 눌러 켜거나 끄세요. ON일 때 두 단자 사이에 전류가 흘러요.',spk:'발진기 출력에 연결하세요. 교류 신호의 크기로 음량이 정해져요. 직류만으로는 지속음이 나지 않아요.',lamp:'100 Ω 전구예요. 양쪽 단자 사이의 전압이 높을수록 밝아져요.'}
  let html='<div class="partLine"><strong>'+names[p.t]+'</strong><b id="value">'+(o?(p.r/1000).toFixed(2)+' kΩ':p.t==='res'?p.r+' Ω':p.t==='sw'?p.on?'ON':'OFF':l.v.toFixed(2)+' V')+'</b></div>'
  if(o||p.t==='res'){
@@ -434,11 +489,11 @@ function outputs(){
  const hasSpk=parts.some(p=>p?.t==='spk')
  const amplitude=hasSpk?s.volume/100:1
  $('readout').textContent=s.run?(hasSpk?'스피커 · ':'발진기 · ')+waveNames[s.wave]:'전구 DC  '+v.toFixed(2)+' V'
- $('scale').textContent=s.run?(span*1000)+' ms':'DC'
+ $('scale').textContent=s.run?(s.volume?Math.round(s.phase*180/Math.PI)+'°  ·  ':'')+(span*1000)+' ms':'DC'
  g.beginPath()
  for(let i=0;i<=2*w;i++){
   const x=i/2,phase=x/w*s.hz*span*2*Math.PI
-  const y=Math.sin(phase)
+  const y=Math.sin(phase+s.phase)
   const signal=s.wave==='sine'?y:s.wave==='triangle'?Math.asin(y)*2/Math.PI:Math.sign(y)
   const f=s.run?signal*amplitude:v/5
   g.lineTo(x,h/2-h*.273*f)
@@ -446,7 +501,7 @@ function outputs(){
  g.strokeStyle='#68fbc3';g.shadowColor='#58fdbc';g.shadowBlur=9;g.lineWidth=2;g.stroke()
 }
 function modal(title,html){
- $('modalTitle').textContent=title;$('content').innerHTML=html;$('modal').showModal()
+ $('modalTitle').textContent=title;$('content').innerHTML=html;$('modal').showModal();$('modal').scrollTop=0
 }
 $('close').onclick=()=>$('modal').close()
 $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').close()}
@@ -455,14 +510,17 @@ $('levels').onclick=()=>{
  $('content').querySelectorAll('button').forEach(b=>b.onclick=()=>enter(+b.dataset.level))
 }
 $('hint').onclick=()=>modal('힌트 · '+missions[level][0],'<p>'+missions[level][2]+'</p>')
-$('help').onclick=()=>modal('회로공방 이용법',`<p><b>부품 놓기</b>　빈자리를 누른 뒤 부품을 고르거나 부품을 끌어 놓으세요. 배치한 부품을 끌면 전선도 따라와요. 전지와 발진기는 각 1개, 나머지는 각 2개까지 놓을 수 있어요.</p>
+$('help').onclick=()=>modal('회로공방 이용법',`<p><b>부품 놓기</b>　빈자리를 누른 뒤 부품을 고르거나 부품을 끌어 놓으세요. 배치한 부품을 끌면 전선도 따라와요. 작업대의 +3칸으로 최대 9칸까지 늘릴 수 있어요. 전지와 발진기는 각 1개, 전구와 스피커는 각 2개까지 놓을 수 있어요.</p>
 <p><b>배선</b>　단자 두 개를 차례로 누르거나 드래그하세요. 한 단자에 여러 전선을 이을 수 있어요. 전선을 누르거나 연결된 두 단자를 다시 누르면 지워져요. 전원 양쪽을 바로 이으면 보호 장치가 작동해요.</p>
 <p><b>값 조절</b>　부품을 누르면 설정이 열려요. 스위치는 누를 때마다 상태가 바뀌어요. 작은 변화는 −와 +로 맞추세요.</p>
 <p><b>소리</b>　발진기 왼쪽에 전지를, 오른쪽에 스피커를 연결하세요. 신호 모니터는 스피커가 있으면 스피커 신호를, 없으면 발진기 출력을 표시해요. 상단 음소거는 미션 판정에 영향을 주지 않아요.</p>
 <p><b>진행</b>　미션 메뉴에서 아무 단계나 선택할 수 있어요. 각 회로와 완료 기록은 이 브라우저에 저장돼요.</p>
-<p class="muted">게임용 간이 모델이에요. 전구와 스피커는 100 Ω 부하, 밝기는 정격 전력 대비 비율, 음량은 교류 전압의 비율로 계산해요. 실제 부품의 열·손상·주파수 응답은 모사하지 않아요.</p>`)
+<p><b>색띠와 필터</b>　고정 저항의 첫 두 색은 숫자, 세 번째는 배수, 금색은 ±5%예요. 계산에는 표시된 공칭값을 사용해요. 커패시터와 인덕터는 발진기와 스피커 사이에 넣고 주파수를 바꿔 보세요.</p>
+<p><b>제어</b>　NPN은 B 입력으로 C와 E 사이를 여닫아요. 논리 회로는 Y와 G 사이에 전구를 연결하고 A, B를 바꿔 보세요. 배선된 입력은 2.5 V를 넘으면 1이에요.</p>
+<p class="muted">게임용 간이 모델이에요. 직류 정상 상태와 교류 기본파를 계산하며, 충전 과정과 고조파는 생략해요. 트랜지스터와 논리 게이트는 직류로 제어해요. 전구와 스피커는 100 Ω 부하, 밝기는 정격 전력 대비 비율, 음량은 교류 전압의 비율로 계산해요. 실제 부품의 열·손상·주파수 응답은 모사하지 않아요.</p>`)
 for(const [id,k,label] of [['back','back',''],['help','help',''],['undo','undo','되돌리기'],['reset','reset','초기화'],['hint','bulb','힌트'],['remove','del','제거']])$(id).innerHTML=icon(k,label?16:20)+label
 for(const [id,k] of [['benchTitle','board'],['outTitle','scope'],['editTitle','tune']])$(id).insertAdjacentHTML('afterbegin',icon(k,18))
 enter(missions[saved.level]?saved.level:0)
 new ResizeObserver(()=>{drawWires();outputs()}).observe(board)
+
 
