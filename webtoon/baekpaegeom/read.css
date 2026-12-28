@@ -49,3 +49,6 @@ footer nav{padding:0;font-size:14px;color:#ddd}
 
 /* full-width high-resolution viewer */
 .frame img{width:200%;height:auto;image-rendering:auto}.frame{aspect-ratio:1}.say{font-size:clamp(17px,4.9cqw,26px)}
+
+/* place Soman's first line inside the noodle-boat scene */
+.dialogue-soman .say{margin:-22% 5% 0 auto}
