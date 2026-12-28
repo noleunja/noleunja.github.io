@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fbfaf7">
+<title>세계 사건과 주가 · 노른자 플레이</title>
+<meta name="description" content="2020년부터 세계의 월별 사건을 원인과 결과로 잇고, 같은 타임라인에서 각국 지수와 기업 주가를 비교해요.">
+<link rel="canonical" href="https://play.noleunja.com/world/">
+<link rel="icon" href="/assets/play-icon.png">
+<link rel="stylesheet" href="/assets/play.css?v=footer-email">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
+<script src="/assets/analytics.js?v=consent"></script>
+<link rel="stylesheet" href="/assets/timeline.css">
+</head>
+<body>
+<a class="skip" href="#detail">사건 설명으로 건너뛰기</a>
+<header class="top"><div class="top-inner"><a class="brand" href="/"><span class="brand-icon" aria-hidden="true"><span></span></span><span>노른자<span class="brand-play"> 플레이</span></span></a></div></header>
+<main>
+  <h1>세계 사건과 주가</h1>
+  <p class="muted">세계의 월별 사건을 원인과 결과로 잇고, 같은 시간축에서 주가를 비교해요. 사건을 누르면 앞뒤로 이어진 흐름이 보여요. <a href="/korea/">한국판 보기</a></p>
+  <div id="controls">
+    <div id="range" role="group" aria-label="기간"></div>
+    <form id="pick"><input id="search" list="names" aria-label="비교할 지수나 회사 추가" placeholder="회사 이름이나 티커" autocomplete="off"> <button>추가</button><datalist id="names"></datalist></form>
+    <div id="series" role="group" aria-label="비교 중인 종목, 누르면 빠져요"></div>
+  </div>
+  <p id="status" class="muted" role="status">주가를 불러오는 중…</p>
+  <div id="view">
+    <div id="plot" class="panel"><div id="scroll"></div><div id="tip" hidden></div></div>
+    <aside id="detail" class="panel" tabindex="-1"><div id="story" aria-live="polite"></div><div id="more"></div>
+      <div id="steps"><button type="button" id="prev">← 이전 사건</button><button type="button" id="next">다음 사건 →</button></div></aside>
+  </div>
+  <p class="muted" style="margin-top:10px">세로축은 기간이 시작하기 직전 월말 대비 등락률이고, 같은 비율이 같은 높이가 되는 로그 눈금이에요. 기간 중에 상장한 종목은 첫 월말이 기준이에요. 화살표 실선은 직접 이어진 결과, 점선은 영향을 줬다는 해석이에요.</p>
+  <section><h2>월별 사건</h2><ol id="months"></ol></section>
+  <section><details><summary>월말 종가 표로 보기</summary><div><table id="table"></table></div></details></section>
+</main>
+<footer class="foot">
+  <p>주가: <a href="https://finance.yahoo.com/">야후 파이낸스</a> 월말 종가(액면분할 반영, 배당 제외)<span id="asof"></span>. 등락률은 각 시장의 현지 통화 기준이라 환율 변화는 들어 있지 않아요. 사건: <a href="https://en.wikipedia.org/wiki/2026">위키백과</a>와 <a href="https://www.cnbc.com/2026/09/16/fed-rate-decision-september-2026.html">CNBC</a>, <a href="https://www.morningstar.com/markets/stocks-soar-nvidia-reinstates-huang-ceo">모닝스타</a> 등 공개 보도를 참고해 정리했어요.</p>
+  <p>사건과 주가가 같은 시기에 움직였다고 해서 원인과 결과인 것은 아니에요. 인과 연결은 편집자의 해석을 포함하며, 투자 권유가 아니에요.</p>
+</footer>
+
+<script type="module">
+import * as data from './events.js';
+import { startTimeline } from '/assets/timeline.js';
+startTimeline(data, { event: 'ukraine', stocks: ['^GSPC', 'NVDA', 'BZ=F'] });
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+body { word-break: keep-all; }
+main, .top-inner, .foot { width: min(1440px, calc(100% - 32px)); margin-inline: auto; }
+h1 { margin: 22px 0 2px; font-size: 1.7rem; letter-spacing: -.03em; }
+h2 { margin: 0 0 6px; font-size: 1.25rem; line-height: 1.35; }
+h3 { margin: 16px 0 6px; font-size: .9rem; }
+p { margin: 0 0 10px; }
+.muted, .foot { color: var(--muted); font-size: .85rem; }
+button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); }
+button:hover { background: #f4edf8; }
+button[aria-pressed=true], button[aria-current=true] { background: var(--purple); border-color: var(--purple); color: #fff; }
+#controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: 14px 0; }
+#range, #series { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+#series button i { display: inline-block; width: 14px; height: 3px; margin-right: 7px; border-radius: 2px; vertical-align: middle; }
+#pick input { width: 190px; padding: 6px 10px; border: 1px solid #8b8393; border-radius: 9px; background: #fff; color: var(--ink); }
+#view { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 18px; align-items: start; }
+.panel { border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+#plot { position: relative; padding: 8px 0; }
+#scroll { overflow-x: auto; }
+svg { display: block; font-size: 12px; }
+svg text { fill: var(--muted); }
+svg .name { fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; }
+#tip { position: absolute; z-index: 2; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: 0 6px 18px #2e243026; font-size: .8rem; pointer-events: none; white-space: nowrap; }
+#tip i { display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; }
+#detail { padding: 16px; }
+#detail .links button { display: block; width: 100%; margin-bottom: 6px; text-align: left; }
+#detail .links small { display: block; color: var(--muted); }
+#steps { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 500; }
+th:first-child { text-align: left; }
+thead th { color: var(--muted); }
+#months { columns: 330px; column-gap: 22px; margin: 0; padding: 0; list-style: none; }
+#months li { display: flex; gap: 8px; break-inside: avoid; padding: 3px 0; }
+#months time { flex: 0 0 58px; padding-top: 7px; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+#months div { display: flex; flex-wrap: wrap; gap: 4px; }
+#months button { text-align: left; }
+section { margin: 28px 0; }
+details > div { overflow-x: auto; }
+.foot { padding: 18px 0 32px; border-top: 1px solid var(--line); }
+.foot a { text-decoration: underline; }
+@media (max-width: 1020px) { #view { grid-template-columns: minmax(0, 1fr); } }
+.muted a { text-decoration: underline; }
