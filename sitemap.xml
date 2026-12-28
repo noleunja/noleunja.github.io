@@ -2,12 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://play.noleunja.com/</loc></url>
   <url><loc>https://play.noleunja.com/details/molecule-lab/</loc></url>
-  <url><loc>https://play.noleunja.com/details/body-lab/</loc></url>
-  <url><loc>https://play.noleunja.com/details/math-museum/</loc></url>
+  <!--private:body-lab <url><loc>https://play.noleunja.com/details/body-lab/</loc></url>-->
+  <!--private:math-museum <url><loc>https://play.noleunja.com/details/math-museum/</loc></url>-->
   <url><loc>https://play.noleunja.com/details/note-draw/</loc></url>
-  <url><loc>https://play.noleunja.com/details/world-history/</loc></url>
-  <url><loc>https://play.noleunja.com/details/korea/</loc></url>
-  <url><loc>https://play.noleunja.com/details/world/</loc></url>
+  <!--private:world-history <url><loc>https://play.noleunja.com/details/world-history/</loc></url>-->
+  <!--private:korea <url><loc>https://play.noleunja.com/details/korea/</loc></url>-->
+  <!--private:world <url><loc>https://play.noleunja.com/details/world/</loc></url>-->
   <url><loc>https://play.noleunja.com/details/globe/</loc></url>
   <url><loc>https://play.noleunja.com/details/valehaven/</loc></url>
   <url><loc>https://play.noleunja.com/details/merge-diner/</loc></url>
@@ -27,10 +27,10 @@
   <url><loc>https://play.noleunja.com/details/radio/</loc></url>
   <url><loc>https://play.noleunja.com/en/</loc></url>
   <url><loc>https://play.noleunja.com/en/details/molecule-lab/</loc></url>
-  <url><loc>https://play.noleunja.com/en/details/body-lab/</loc></url>
-  <url><loc>https://play.noleunja.com/en/details/math-museum/</loc></url>
+  <!--private:body-lab <url><loc>https://play.noleunja.com/en/details/body-lab/</loc></url>-->
+  <!--private:math-museum <url><loc>https://play.noleunja.com/en/details/math-museum/</loc></url>-->
   <url><loc>https://play.noleunja.com/en/details/note-draw/</loc></url>
-  <url><loc>https://play.noleunja.com/en/details/world-history/</loc></url>
+  <!--private:world-history <url><loc>https://play.noleunja.com/en/details/world-history/</loc></url>-->
   <url><loc>https://play.noleunja.com/en/details/globe/</loc></url>
   <url><loc>https://play.noleunja.com/en/details/valehaven/</loc></url>
   <url><loc>https://play.noleunja.com/en/details/merge-diner/</loc></url>
@@ -50,10 +50,10 @@
   <url><loc>https://play.noleunja.com/en/details/radio/</loc></url>
   <url><loc>https://play.noleunja.com/es/</loc></url>
   <url><loc>https://play.noleunja.com/es/details/molecule-lab/</loc></url>
-  <url><loc>https://play.noleunja.com/es/details/body-lab/</loc></url>
-  <url><loc>https://play.noleunja.com/es/details/math-museum/</loc></url>
+  <!--private:body-lab <url><loc>https://play.noleunja.com/es/details/body-lab/</loc></url>-->
+  <!--private:math-museum <url><loc>https://play.noleunja.com/es/details/math-museum/</loc></url>-->
   <url><loc>https://play.noleunja.com/es/details/note-draw/</loc></url>
-  <url><loc>https://play.noleunja.com/es/details/world-history/</loc></url>
+  <!--private:world-history <url><loc>https://play.noleunja.com/es/details/world-history/</loc></url>-->
   <url><loc>https://play.noleunja.com/es/details/globe/</loc></url>
   <url><loc>https://play.noleunja.com/es/details/valehaven/</loc></url>
   <url><loc>https://play.noleunja.com/es/details/merge-diner/</loc></url>
@@ -101,10 +101,10 @@
   <url><loc>https://play.noleunja.com/es/webtoon/earth/3/</loc></url>
   <url><loc>https://play.noleunja.com/ja/</loc></url>
   <url><loc>https://play.noleunja.com/ja/details/molecule-lab/</loc></url>
-  <url><loc>https://play.noleunja.com/ja/details/body-lab/</loc></url>
-  <url><loc>https://play.noleunja.com/ja/details/math-museum/</loc></url>
+  <!--private:body-lab <url><loc>https://play.noleunja.com/ja/details/body-lab/</loc></url>-->
+  <!--private:math-museum <url><loc>https://play.noleunja.com/ja/details/math-museum/</loc></url>-->
   <url><loc>https://play.noleunja.com/ja/details/note-draw/</loc></url>
-  <url><loc>https://play.noleunja.com/ja/details/world-history/</loc></url>
+  <!--private:world-history <url><loc>https://play.noleunja.com/ja/details/world-history/</loc></url>-->
   <url><loc>https://play.noleunja.com/ja/details/globe/</loc></url>
   <url><loc>https://play.noleunja.com/ja/details/valehaven/</loc></url>
   <url><loc>https://play.noleunja.com/ja/details/merge-diner/</loc></url>
