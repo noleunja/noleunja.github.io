@@ -373,7 +373,7 @@ function drawBoard() {
     const tile = board[i], f = tile && face(tile), one = tile && new Set(tile).size === 1;
     cell.dataset.kind = !tile ? '' : !one ? 'mix' : ELEMENTS[tile[0]] ? 'atom' : 'molecule';
     cell.style.setProperty('--c', one ? (ELEMENTS[tile[0]] ?? MOLECULES[tile[0]]).color : '');
-    cell.innerHTML = tile ? `<b class="${f.html.replace(/<[^>]*>/g, '').length > 5 ? 'long' : ''}">${f.html}</b><small>${f.name.replace(/ \(.*/, '')}</small>${f.n > 1 ? `<i>×${f.n}</i>` : ''}` : '';
+    cell.innerHTML = tile ? `<b class="${f.html.replace(/<[^>]*>/g, '').length > 5 ? 'long' : ''}">${f.html}</b><small>${f.name.replace(/ \(.*| 기체$/, '')}</small>${f.n > 1 ? `<i>×${f.n}</i>` : ''}` : '';
     cell.setAttribute('aria-label', `${i + 1}번 칸, ${tile ? `${f.html.replace(/<[^>]*>/g, '')} ${f.name}${f.n > 1 ? ` ${f.n}개` : ''}` : '비어 있음'}`);
     cell.setAttribute('aria-pressed', i === active);
     cell.classList.toggle('pale', cell.dataset.kind === 'atom' && tmpColor.set(ELEMENTS[tile[0]].color).getHSL({}).l > 0.6);
@@ -393,7 +393,7 @@ function drawTray() {
   const kinds = new Set(items).size, { reaction } = items.length ? combine(items, temp) : {};
   $('tray').innerHTML = (reaction ? tools('join', [['spark', JOINS.spark, '합성', '#2d7fd0'], ['light', JOINS.light, '합성', '#f3cc2b'], ['catalyst', JOINS.catalyst, '합성', '#7b45cf']]) : '')
     + (reaction && kinds > 1 ? tools('swap', [['pair', SWAPS.pair, '교환', '#2d7fd0'], ['take', SWAPS.take, '교환', '#d8431f']]) : '')
-    + (made.length ? tools('split', [['heat', '가열 분해', '분해', '#d8431f'], ['electric', '전기 분해', '분해', '#2d7fd0'], ['light', '빛으로 분해', '분해', '#f3cc2b'], ['atoms', '원자로 쪼개기', '상상 실험', '#7b45cf']])
+    + (made.length ? tools('split', [['heat', '가열 분해', '열을 줘요', '#d8431f'], ['electric', '전기 분해', '전류를 흘려요', '#2d7fd0'], ['light', '빛으로 분해', '빛을 비춰요', '#f3cc2b'], ['atoms', '원자로 쪼개기', '상상 실험', '#7b45cf']])
       : items.length > 1 ? tools('split', [['atoms', '떼어 놓기', '다시 나누기', '#7fae8d']]) : '')
     || '<p>물질을 만들거나 반응할 짝을 겹치면 여기에 실험 방법이 나와요.</p>';
 }
@@ -773,12 +773,13 @@ function frame(now) {
 
 // 화면을 가리는 패널을 뺀 빈 영역 한가운데에 실험대를 맞춘다
 const FOCUS = new THREE.Vector3(1.2, 2.1, 0), VIEW = { w: 6, h: 4.5 };
+const narrow = matchMedia('(max-width: 760px), (max-width: 1100px) and (orientation: portrait)'); // style.css의 좁은 화면 조건과 같다
 let dist = 12;
 pitch = 0.12;
 function resize() {
-  const w = innerWidth, h = innerHeight, dock = $('dock').offsetHeight + 12, phone = w <= 760;
+  const w = innerWidth, h = innerHeight, dock = $('dock').offsetHeight + 12, phone = narrow.matches;
   document.documentElement.style.setProperty('--dock', `${$('dock').offsetHeight}px`);
-  const top = phone ? 115 : 120, right = phone ? 0 : 332, below = phone ? dock + 88 : dock; // 폰은 설명 카드 자리까지 비운다
+  const top = h <= 480 ? 60 : 120, right = phone ? 0 : 332, below = phone ? dock + 72 : dock; // 폰은 설명 카드 자리까지 비운다
   const fw = Math.max(w - right, 200), fh = Math.max(h - top - below, 120), k = 2 * Math.tan((camera.fov * Math.PI) / 360);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
@@ -808,7 +809,7 @@ $('table').addEventListener('click', (e) => {
 // 재료 선택 창 아래쪽 설명과 개수 버튼
 function openItem(id) {
   const m = MOLECULES[id], { name } = m ?? ELEMENTS[id];
-  $('atom').innerHTML = `${m ? `<div class="formula">${sub(id)}</div><div><h3>${name}</h3><p>${m.fact}</p><p class="use"><b>생활 속 쓰임</b> ${USES[id]}</p>` : atomInfo(id)}<div class="puts">${[1, 10].map((n) => `<button type="button" data-id="${id}" data-step="${n}" aria-label="${name} ${n}개 넣기">+${n}</button>`).join('')}</div></div>`;
+  $('atom').innerHTML = `${m ? `<div class="formula">${sub(id)}</div><div><h3>${name}</h3><p>${m.fact}</p><p class="use"><b>생활 속 쓰임</b> ${USES[id]}</p>` : atomInfo(id)}<div class="puts">${[1, 10].map((n) => `<button type="button" data-id="${id}" data-step="${n}" aria-label="${name} ${n > 1 ? `${n}개 묶어 넣기` : '1개 넣기'}">${n > 1 ? `${n}개 묶어 넣기` : '1개 넣기'}</button>`).join('')}</div></div>`;
   document.querySelectorAll('#table [data-add]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.add === id));
 }
 function atomInfo(el) {
@@ -824,6 +825,8 @@ function heatTo() {
   const before = states(), told = $('message').innerHTML;
   temp = toTemp(+$('temp').value);
   $('temp-out').textContent = `${temp}°C`;
+  $('temp').parentElement.style.setProperty('--t', $('temp').value / 100);
+  $('temp').parentElement.classList.toggle('cold', temp < 0);
   $('temp').setAttribute('aria-valuetext', `${temp}도`);
   const after = states();
   made.forEach((m, i) => {
@@ -859,7 +862,7 @@ addEventListener('pointermove', (e) => {
     dragFrom = dragAt.i; joining = false;
     ghost = cells[dragFrom].cloneNode(true);
     ghost.classList.add('ghost'); ghost.setAttribute('aria-hidden', 'true');
-    ghost.style.width = `${cells[dragFrom].offsetWidth}px`; ghost.style.height = `${cells[dragFrom].offsetHeight}px`;
+    ghost.style.width = `${cells[dragFrom].offsetWidth}px`; ghost.style.height = `${cells[dragFrom].offsetHeight}px`; ghost.style.setProperty('--row', getComputedStyle($('board')).getPropertyValue('--row'));
     document.body.append(ghost);
     drawBoard();
   }
@@ -879,6 +882,11 @@ addEventListener('pointercancel', () => { dragAt = null; endDrag(); });
 $('board').addEventListener('click', (e) => { const cell = e.target.closest('.cell'); if (cell && e.detail === 0) tap(+cell.dataset.i); });
 const drawMute = () => $('mute').setAttribute('aria-pressed', muted);
 $('mute').addEventListener('click', () => { muted = !muted; save(); drawMute(); });
+$('card-more').addEventListener('click', () => {
+  const open = $('card').classList.toggle('open');
+  $('card-more').setAttribute('aria-expanded', open);
+  $('card-more').textContent = open ? '접기' : '자세히';
+});
 $('open-book').addEventListener('click', () => {
   const dots = (id) => ['solid', 'liquid', 'gas'].map((s) => (found[id].includes(s) ? '●' : '○')).join('');
   $('book-molecules').innerHTML = Object.values(MOLECULES).map((m) => found[m.id]
