@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10151b">
+<title>회로공방 · 노른자 플레이</title>
+<meta name="description" content="전선을 잇고, 빛을 밝히고, 주파수를 맞춰 보세요. 12가지 아날로그 회로 퍼즐과 자유 실험실.">
+<meta property="og:image" content="https://play.noleunja.com/assets/circuit-workshop.webp">
+<link rel="icon" href="/assets/play-icon.png">
+<link rel="stylesheet" href="lab.css">
+<script defer src="network.js"></script>
+<script defer src="lab.js"></script>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><rect width="36" height="36" rx="10" fill="currentColor" stroke="none"/><path stroke="#1a2026" d="M5 20h6l4-10 6 16 4-10h6"/></svg>회로공방</div>
+<button id="levels" class="plain"></button><div class="spacer"></div>
+<button id="audio" class="icon" title="소리 끄기"></button>
+<button id="help" class="icon" title="게임 방법"></button>
+<a href="/details/circuit-workshop/" title="노른자 플레이로" aria-label="노른자 플레이로" id="back" class="icon"></a>
+</nav></header>
+<main>
+<section class="mission">
+<div><div id="tag"></div><h1 id="title"></h1><div id="task"></div></div>
+<div class="actions"><button id="hint"></button><button id="next" class="gold" hidden>다음 미션 →</button></div>
+</section>
+<div class="layout">
+<div class="bench">
+<section class="panel">
+<div class="row tools"><h2 id="benchTitle">작업대</h2><span id="count"></span><div class="spacer"></div><button id="undo" title="되돌리기"></button><button id="reset" title="처음부터"></button></div>
+<div id="board"><div id="slots"></div><svg id="cables" xmlns="http://www.w3.org/2000/svg"></svg><div id="pins"></div></div>
+<div id="status" role="status"></div>
+</section>
+<section class="panel tray"><div class="row"><h2>부품함</h2><span>눌러서 추가하거나 끌어 놓기</span></div><div id="parts"></div></section>
+</div>
+<aside>
+<section class="panel output">
+<div class="row"><h2 id="outTitle">신호 모니터</h2><div class="spacer"></div><span class="live">LIVE</span></div>
+<div class="screen"><canvas id="scope"></canvas><div id="readout"></div><small id="scale"></small></div>
+<div id="meters"></div></section>
+<section class="panel edit"><div class="row"><h2 id="editTitle">부품 설정</h2><div class="spacer"></div><button id="remove" hidden></button></div><div id="controls"></div></section>
+</aside>
+</div>
+</main>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><div class="spacer"></div><button id="close" aria-label="닫기">✕</button></div><div id="content"></div></dialog>
+</body></html>
