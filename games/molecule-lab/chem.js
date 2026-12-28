@@ -421,8 +421,8 @@ export function combine(items, temp, how = 'mix') {
   if (reaction) {
     const { by, minT = -Infinity } = reaction, hot = temp >= minT, cold = (text) => ({ type: 'cold', reaction, text });
     const swap = by?.some((h) => SWAPS[h]);
-    if (swap && !SWAPS[how]) return cold("두 물질이 하나로 합쳐지는 합성이 아니라 짝을 바꾸는 교환 반응이에요. '교환'이라고 적힌 방법을 골라 보세요.");
-    if (!swap && SWAPS[how]) return cold("짝을 바꾸는 반응이 아니에요. '합성'이라고 적힌 방법을 골라 보세요.");
+    if (swap && !SWAPS[how]) return cold("두 물질이 하나로 합쳐지는 합성이 아니라 짝을 바꾸는 교환 반응이에요. '바꾸기'나 '빼앗기'를 골라 보세요.");
+    if (!swap && SWAPS[how]) return cold("짝을 바꾸는 반응이 아니에요. '불꽃', '촉매', '빛' 가운데서 골라 보세요.");
     if (by && how === 'mix' && !(by.includes('heat') && hot)) return cold(by.includes('heat') ? `섞였지만 아직 조용해요. 온도를 ${minT}°C 넘게 올려 보세요.` : '섞였지만 아직 조용해요. 반응을 시작할 에너지나 촉매가 필요해요. 다른 방법을 골라 보세요.');
     if (by && how !== 'mix' && !by.includes(how)) return cold(`${JOINS[how] ?? SWAPS[how]}: 이 방법으로는 반응이 시작되지 않아요. 다른 방법을 골라 보세요.`);
     if (by && (how === 'catalyst' || SWAPS[how]) && !hot) return cold(`${JOINS[how] ?? SWAPS[how]}: 온도가 모자라요. ${minT}°C 넘게 올려 보세요.`);

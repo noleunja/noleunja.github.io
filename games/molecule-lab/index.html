@@ -26,14 +26,14 @@
 
   <section class="quest" aria-label="다음 목표">
     <p id="quest-text" aria-live="polite"></p>
-    <button id="hint" type="button">힌트</button>
-    <button id="skip" type="button">다른 목표</button>
+    <button id="hint" type="button" aria-pressed="false" aria-label="힌트" title="힌트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M8.5 15a6.5 6.5 0 1 1 7 0v3h-7z"/></svg></button>
+    <button id="skip" type="button" aria-label="다른 목표" title="다른 목표"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9m0-5v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15m0 5v-5h-5"/></svg></button>
   </section>
 
   <aside class="card" id="card" hidden>
     <h2><span id="card-formula"></span> <small id="card-name"></small></h2>
     <p class="tags"><b id="card-state"></b><b id="card-fire" hidden>불이 붙음</b><b id="card-toxic">독성</b></p>
-    <button id="card-more" type="button" aria-expanded="false" aria-controls="card">자세히</button>
+    <button id="card-more" type="button" aria-expanded="false" aria-controls="card" aria-label="자세히" title="자세히"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
     <p id="card-temps"></p>
     <p id="card-use" class="use"></p>
     <p id="card-fact"></p>
@@ -52,10 +52,17 @@
     <div class="row acts">
       <button type="button" id="spawn">원소 뽑기</button>
       <button type="button" id="open-table">골라 넣기</button>
-      <button type="button" id="join" aria-pressed="false">합치기</button>
-      <button type="button" id="trash">버리기</button>
+      <button type="button" id="trash" aria-label="버리기" title="버리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
     </div>
-    <div class="tray" id="tray" role="group" aria-label="실험 방법"></div>
+    <div class="tray" id="tray" role="group" aria-label="실험 방법">
+      <button type="button" data-join="spark" style="--c:#2d7fd0" aria-label="불꽃 튀기기 (합성)" title="불꽃 튀기기 (합성)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 9-11h-6z"/></svg><small aria-hidden="true">불꽃</small></button>
+      <button type="button" data-join="catalyst" style="--c:#7b45cf" aria-label="촉매 넣기 (합성)" title="촉매 넣기 (합성)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg><small aria-hidden="true">촉매</small></button>
+      <button type="button" data-light style="--c:#f3cc2b" aria-label="빛 쪼이기 (합성, 분해)" title="빛 쪼이기 (합성, 분해)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><small aria-hidden="true">빛</small></button>
+      <button type="button" data-split="electric" style="--c:#2d7fd0" aria-label="전기 분해 (분해)" title="전기 분해 (분해)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7V4m10 3V4M3 7h18v13H3zM6 13.5h4m4 0h4m-2-2v4"/></svg><small aria-hidden="true">전기</small></button>
+      <button type="button" data-split="atoms" style="--c:#d8431f" aria-label="원자로 쪼개기 (분해)" title="원자로 쪼개기 (분해)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 13v-2.5M10.5 14 8.5 15.5M13.5 14l2 1.5"/></svg><small aria-hidden="true">쪼개기</small></button>
+      <button type="button" data-swap="pair" style="--c:#137a4c" aria-label="짝 바꾸기 (교환)" title="짝 바꾸기 (교환)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg><small aria-hidden="true">바꾸기</small></button>
+      <button type="button" data-swap="take" style="--c:#137a4c" aria-label="자리 빼앗기 (교환)" title="자리 빼앗기 (교환)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h9M8 9l3 3-3 3"/><circle cx="17.5" cy="12" r="4"/></svg><small aria-hidden="true">빼앗기</small></button>
+    </div>
   </section>
 
   <dialog id="table" aria-labelledby="table-title">
@@ -72,7 +79,7 @@
 
   <dialog id="book" aria-labelledby="book-title">
     <form method="dialog"><h2 id="book-title">도감</h2><button aria-label="닫기">✕</button></form>
-    <p>점 세 개는 고체, 액체, 기체 상태를 본 기록이에요. 카드를 누르면 다음 목표가 돼요.</p>
+    <p>점 세 개는 고체, 액체, 기체 상태를 본 기록이에요. 카드를 누르면 다음 목표가 되고, 이미 찾은 것도 다시 해 볼 수 있어요.</p>
     <h3>물질</h3>
     <div class="grid" id="book-molecules"></div>
     <h3>합성</h3>

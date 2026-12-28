@@ -354,10 +354,11 @@ function drawQuest() {
   const total = QUESTS.filter(isDone).length;
   $('count').textContent = `${total}/${QUESTS.length}`;
   $('hint').hidden = $('skip').hidden = !quest;
+  $('hint').setAttribute('aria-pressed', hintOn);
   if (!quest) { $('quest-text').textContent = '모든 물질과 반응을 찾았어요! 이제 진짜 화학자예요.'; return; }
   const m = MOLECULES[quest], r = RULES[m?.via ?? quest];
   const recipe = m && !m.via ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') + (m.alloy ? `, ${m.mp}°C 이상` : '') : r.how === 'heat' ? `온도 올리기 (${r.minT}°C 이상)` : r.how ? `${METHODS[r.how]} 분해${r.minT > 25 ? `, ${r.minT}°C 이상` : r.how === 'electric' ? ', 액체 상태에서' : ''}` : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.by ? `, ${r.by.map((h) => JOINS[h] ?? SWAPS[h] ?? '온도 올리기').join(' 또는 ')}${r.minT ? ` (${r.minT}°C 이상)` : ''}` : ''}`;
-  $('quest-text').innerHTML = (m ?? r).q + (hintOn ? `<br>→ ${recipe}` : '');
+  $('quest-text').innerHTML = (isDone(quest) ? '다시 도전: ' : '') + (m ?? r).q + (hintOn ? `<br>→ ${recipe}` : '');
 }
 // 타일에 적을 글자: 원자 뭉치는 화학식처럼, 섞은 물질은 +로 잇는다
 function face(tile) {
@@ -382,20 +383,9 @@ function drawBoard() {
   });
   $('fill').textContent = `판에 놓인 타일 ${board.length - room()}/${board.length}`;
   $('spawn').disabled = !room();
-  $('join').disabled = $('trash').disabled = active < 0;
-  $('join').setAttribute('aria-pressed', joining);
+  $('trash').disabled = active < 0;
   const all = board.flatMap((t) => t ?? []);
   document.querySelectorAll('#table [data-add]').forEach((b) => { const n = all.filter((id) => id === b.dataset.add).length; if (n) b.dataset.count = n; else delete b.dataset.count; });
-}
-// 담은 타일에 쓸 수 있는 방법만 보여 준다
-function drawTray() {
-  const tools = (attr, rows) => rows.map(([k, name, what, c]) => `<button type="button" data-${attr}="${k}" style="--c:${c}"><b>${name}</b><small>${what}</small></button>`).join('');
-  const kinds = new Set(items).size, { reaction } = items.length ? combine(items, temp) : {};
-  $('tray').innerHTML = (reaction ? tools('join', [['spark', JOINS.spark, '합성', '#2d7fd0'], ['light', JOINS.light, '합성', '#f3cc2b'], ['catalyst', JOINS.catalyst, '합성', '#7b45cf']]) : '')
-    + (reaction && kinds > 1 ? tools('swap', [['pair', SWAPS.pair, '교환', '#2d7fd0'], ['take', SWAPS.take, '교환', '#d8431f']]) : '')
-    + (made.length ? tools('split', [['electric', '전기 분해', '전류를 흘려요', '#2d7fd0'], ['light', '빛으로 분해', '빛을 비춰요', '#f3cc2b'], ['atoms', '원자로 쪼개기', '상상 실험', '#7b45cf']])
-      : items.length > 1 ? tools('split', [['atoms', '떼어 놓기', '다시 나누기', '#7fae8d']]) : '')
-    || '<p>물질을 만들거나 반응할 짝을 겹치면 여기에 실험 방법이 나와요.</p>';
 }
 function drawShelf() {
   $('shelf').innerHTML = Object.keys(found).map((id) => `<button type="button" data-add="${id}" style="--c:${MOLECULES[id].color}"><b>${sub(id)}</b><small>${MOLECULES[id].name}</small></button>`).join('') || '<p>아직 만든 물질이 없어요. 원소를 넣고 합치면 여기에 모여요.</p>';
@@ -542,7 +532,7 @@ function discard(i) {
   say(`${f.html} 타일을 버렸어요.`);
   draw();
 }
-function draw() { drawBoard(); drawTray(); drawCard(); drawQuest(); checkFire(); }
+function draw() { drawBoard(); drawCard(); drawQuest(); checkFire(); }
 // 새로 불이 붙었거나 다 꺼졌으면 알린다. fresh: 앞선 안내를 지우고 새로 쓴다
 function checkFire(fresh = false) {
   const now = burning(items, temp), lit = now.filter((m) => !fire.includes(m)), out = fire.length && !now.length && items.length;
@@ -571,8 +561,8 @@ function mix(how) {
   return react(out);
 }
 function split(how) {
-  if (busy || !items.length) return;
-  if (how === 'atoms') return breakUp();
+  if (busy) return;
+  if (how === 'atoms' && (made.length || items.length > 1)) return breakUp();
   const out = decompose(items, temp, how);
   if (out.type === 'none') { say(out.text); sfx.nope(); return; }
   return react(out);
@@ -596,7 +586,8 @@ async function react(out) {
   if (reaction && !done.includes(reaction.key)) done.push(reaction.key);
   const eq = reaction ? sub(reaction.eq) : '';
   const bang = products.some((m) => m.boom) || reaction?.fx === 'boom';
-  const star = fresh.length ? '새 발견! ' : '';
+  const cleared = reaction?.key === quest || known.some((m) => m.id === quest); // 이미 찾은 것을 다시 하는 목표도 있어 isDone으로는 모른다
+  const star = fresh.length ? '새 발견! ' : cleared ? '다시 성공! ' : '';
   // shortcut: 계수비는 따지지 않고 적은 쪽 반응물 수만큼 만든다. 양을 맞추는 게임이 되면 reaction.from의 k로 계산한다
   const amount = out.amount ?? Math.min(...[...new Set(items)].map((id) => items.filter((x) => x === id).length));
   settle(products.map((m) => Array(amount).fill(m.id)));
@@ -612,7 +603,7 @@ async function react(out) {
     say(star + (reaction ? `${reaction.title}: ${reaction.note}` : `${out.amount > 1 ? `${products[0].name} ${out.amount}개를` : eul(products[0].name)} 만들었어요. 온도를 바꿔 상태를 살펴보세요.`));
   }
   save();
-  if (!quest || isDone(quest)) nextQuest(quest);
+  if (cleared) nextQuest(quest);
   drawShelf(); draw();
   if (bang) {
     await wait(2300);
@@ -797,7 +788,13 @@ canvas.addEventListener('pointermove', (e) => {
   yaw = THREE.MathUtils.clamp(yaw - e.movementX * 0.005, -0.7, 0.7);
   pitch = THREE.MathUtils.clamp(pitch + e.movementY * 0.004, 0.02, 0.7);
 });
-$('tray').addEventListener('click', (e) => { const s = e.target.closest('[data-split]'); if (s) split(s.dataset.split); const j = e.target.closest('[data-join]'); if (j) mix(j.dataset.join); const x = e.target.closest('[data-swap]'); if (x) mix(x.dataset.swap); });
+$('tray').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const { split: way, join, swap } = b.dataset;
+  // 빛은 합성과 분해가 함께 쓴다. 반응이 없는 한 가지 물질이면 분해로 본다
+  if (way) split(way); else if ('light' in b.dataset && made.length && !combine(items, temp).reaction) split('light'); else mix(join ?? swap ?? 'light');
+});
 // 물질을 만들 수 있는 원소를 앞에 둔다
 $('elements').innerHTML = Object.entries(ELEMENTS).sort(([a], [b]) => USABLE.has(b) - USABLE.has(a)).map(([e, d]) => `<button type="button" data-add="${e}" class="${USABLE.has(e) ? 'usable' : ''}" style="--c:${d.color}" aria-label="${d.n}번 ${d.name} ${e} 넣기${USABLE.has(e) ? ', 물질을 만들 수 있음' : ''}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('');
 // 두 칸을 함께 거르고, 열린 칸에 없으면 다른 칸에 있는지 알려 준다
@@ -861,7 +858,6 @@ $('room').addEventListener('click', () => { $('temp').value = 50; heatTo(); });
 $('hint').addEventListener('click', () => { hintOn = !hintOn; drawQuest(); });
 $('skip').addEventListener('click', () => { nextQuest(quest); drawQuest(); });
 $('spawn').addEventListener('click', () => put(nextElement()));
-$('join').addEventListener('click', () => { joining = !joining; if (joining) say('합칠 타일을 눌러 주세요. 테두리가 밝은 타일과 합칠 수 있어요.'); drawBoard(); });
 $('trash').addEventListener('click', () => discard(active));
 // 끌면 겹쳐 합치고, 움직이지 않고 떼면 플라스크에 담는다
 function endDrag() { ghost?.remove(); ghost = null; dragFrom = -1; drawBoard(); }
@@ -892,14 +888,20 @@ addEventListener('pointerup', (e) => {
   else if (cell) { drop(i, +cell.dataset.i); drawBoard(); }
 });
 addEventListener('pointercancel', () => { dragAt = null; endDrag(); });
-// 키보드로 누르면 포인터 이벤트 없이 click만 온다(detail 0)
-$('board').addEventListener('click', (e) => { const cell = e.target.closest('.cell'); if (cell && e.detail === 0) tap(+cell.dataset.i); });
+// 키보드로 누르면 포인터 이벤트 없이 click만 온다(detail 0). 끌 수 없으므로 담은 타일을 한 번 더 누르면 합칠 짝을 고른다
+$('board').addEventListener('click', (e) => {
+  const cell = e.target.closest('.cell');
+  if (!cell || e.detail) return;
+  if (busy || +cell.dataset.i !== active) { tap(+cell.dataset.i); return; }
+  joining = !joining;
+  say(joining ? '합칠 타일을 골라 주세요. 테두리가 밝은 타일과 합칠 수 있어요.' : '합치기를 그만뒀어요.');
+  drawBoard();
+});
 const drawMute = () => $('mute').setAttribute('aria-pressed', muted);
 $('mute').addEventListener('click', () => { muted = !muted; save(); drawMute(); });
 $('card-more').addEventListener('click', () => {
   const open = $('card').classList.toggle('open');
   $('card-more').setAttribute('aria-expanded', open);
-  $('card-more').textContent = open ? '접기' : '자세히';
 });
 $('open-book').addEventListener('click', () => {
   const dots = (id) => ['solid', 'liquid', 'gas'].map((s) => (found[id].includes(s) ? '●' : '○')).join('');
@@ -916,7 +918,7 @@ $('open-book').addEventListener('click', () => {
 });
 $('book').addEventListener('click', (e) => {
   const b = e.target.closest('[data-goal]');
-  if (!b || isDone(b.dataset.goal)) return;
+  if (!b) return;
   quest = b.dataset.goal; hintOn = false; drawQuest(); $('book').close();
 });
 

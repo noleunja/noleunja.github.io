@@ -17,14 +17,17 @@ sub { font-size: .7em; line-height: 0; }
 .bar a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); color: inherit; text-decoration: none; font-size: 18px; }
 .bar h1 { margin-right: auto; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
 .bar button { display: flex; align-items: center; gap: 6px; padding: 0 9px; }
-.bar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:is(.bar, .quest, .card, .acts, .tray) svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #mute[aria-pressed=true] .on, #mute[aria-pressed=false] .off { display: none; }
 .quest { position: fixed; top: 62px; left: 12px; display: flex; align-items: center; gap: 8px; max-width: min(560px, calc(100vw - 24px)); padding: 8px 8px 8px 14px; border-radius: 4px; background: var(--label); box-shadow: 0 2px 0 rgba(20, 49, 44, .22); }
 .quest p { flex: 1; font-weight: 600; }
-.quest button { background: none; border-color: #a58a2c; }
+.quest button { flex: none; width: 44px; padding: 0 10px; background: none; border-color: #a58a2c; }
+#hint[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--label); }
 
 .card { position: fixed; top: 62px; right: 12px; width: 320px; max-height: calc(100vh - var(--dock, 300px) - 86px); overflow: auto; padding: 16px 18px; border-radius: 6px; background: var(--paper); box-shadow: 0 2px 0 rgba(20, 49, 44, .22); display: grid; gap: 10px; }
-#card-more { display: none; }
+#card-more { display: none; width: 44px; padding: 0 10px; }
+/* 카드가 위로 펼쳐지므로 접혀 있을 때 위를 가리킨다 */
+#card-more[aria-expanded=true] svg { rotate: 180deg; }
 .card h2 { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; }
 .card h2 small { display: block; margin-top: 8px; font-size: 16px; letter-spacing: 0; }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -86,18 +89,17 @@ sub { font-size: .7em; line-height: 0; }
 .heat output { display: grid; place-items: center; width: 54px; height: 54px; flex: none; border-radius: 50%; background: var(--now); color: #fff; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .heat button { width: 100%; padding: 0; margin-top: 6px; min-height: 36px; }
 .acts button { flex: 1; padding: 0 6px; }
+#trash { flex: none; width: 60px; padding: 0 18px; }
 .dock #spawn { flex: 1.5; background: var(--go); border-color: var(--go); color: #fff; font-weight: 800; }
-.dock #join[aria-pressed=true] { background: var(--label); border-color: var(--label); color: var(--ink); }
 .acts button:disabled { background: none; border-color: #55716f; color: #c2d2ce; opacity: 1; }
 .dock #spawn:disabled { background: none; border-color: #55716f; color: #c2d2ce; }
 .puts { display: flex; gap: 6px; }
 #fill { flex: none; font-variant-numeric: tabular-nums; }
-/* 한 줄로 두어야 방법 수가 바뀌어도 판이 움직이지 않는다 */
-.tray { display: flex; gap: 6px; height: 58px; padding: 4px; margin: -4px; align-items: center; overflow-x: auto; scrollbar-width: none; }
-.tray button { flex: 1 0 auto; min-height: 48px; padding: 4px 6px; display: grid; align-content: center; justify-items: start; border: 0; box-shadow: inset 0 -5px 0 var(--c); padding-bottom: 8px; line-height: 1.15; }
-.tray button b { font-size: 13px; letter-spacing: -.03em; }
-.tray button small { font-size: 12px; font-weight: 500; }
-.tray p { color: #c2d2ce; font-size: 14px; }
+/* 합성, 분해, 교환 순서. 무리 사이는 조금 더 띄운다 */
+.tray { display: flex; gap: 6px; }
+.tray button { flex: 1 1 0; min-width: 0; min-height: 54px; padding: 5px 0 9px; display: grid; justify-items: center; align-content: center; gap: 2px; border: 0; box-shadow: inset 0 -5px 0 var(--c); line-height: 1.1; }
+.tray small { font-size: 11px; font-weight: 600; letter-spacing: -.05em; }
+.tray [data-split=electric], .tray [data-swap=pair] { margin-left: 5px; }
 
 dialog { width: min(860px, calc(100vw - 24px)); max-height: 86vh; padding: 0 18px 18px; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); }
 dialog::backdrop { background: rgba(12, 32, 28, .55); }
@@ -138,7 +140,6 @@ dialog h3 { margin: 16px 0 8px; }
   body { font-size: 14px; }
   .dock { grid-template: none / minmax(0, 1fr) 54px; left: 0; right: 0; width: auto; transform: none; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
   .quest { right: 12px; padding-left: 10px; }
-  .quest button { padding: 0 9px; }
   .card { top: auto; bottom: calc(var(--dock, 300px) + 8px); left: 10px; right: 10px; width: auto; max-height: 45vh; padding: 8px 8px 8px 14px; gap: 6px 8px; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
   .card > p:not(.tags) { grid-column: 1 / -1; }
   .card:not(.open) > p:not(.tags) { display: none; }
