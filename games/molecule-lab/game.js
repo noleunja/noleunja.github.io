@@ -356,7 +356,7 @@ function drawQuest() {
   $('hint').hidden = $('skip').hidden = !quest;
   if (!quest) { $('quest-text').textContent = '모든 물질과 반응을 찾았어요! 이제 진짜 화학자예요.'; return; }
   const m = MOLECULES[quest], r = RULES[m?.via ?? quest];
-  const recipe = m && !m.via ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') + (m.alloy ? `, ${m.mp}°C 이상` : '') : r.how ? `${METHODS[r.how]} 분해${r.minT > 25 ? `, ${r.minT}°C 이상` : r.how === 'electric' ? ', 액체 상태에서' : ''}` : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.by ? `, ${r.by.map((h) => JOINS[h] ?? SWAPS[h] ?? '온도 올리기').join(' 또는 ')}${r.minT ? ` (${r.minT}°C 이상)` : ''}` : ''}`;
+  const recipe = m && !m.via ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') + (m.alloy ? `, ${m.mp}°C 이상` : '') : r.how === 'heat' ? `온도 올리기 (${r.minT}°C 이상)` : r.how ? `${METHODS[r.how]} 분해${r.minT > 25 ? `, ${r.minT}°C 이상` : r.how === 'electric' ? ', 액체 상태에서' : ''}` : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.by ? `, ${r.by.map((h) => JOINS[h] ?? SWAPS[h] ?? '온도 올리기').join(' 또는 ')}${r.minT ? ` (${r.minT}°C 이상)` : ''}` : ''}`;
   $('quest-text').innerHTML = (m ?? r).q + (hintOn ? `<br>→ ${recipe}` : '');
 }
 // 타일에 적을 글자: 원자 뭉치는 화학식처럼, 섞은 물질은 +로 잇는다
@@ -373,7 +373,7 @@ function drawBoard() {
     const tile = board[i], f = tile && face(tile), one = tile && new Set(tile).size === 1;
     cell.dataset.kind = !tile ? '' : !one ? 'mix' : ELEMENTS[tile[0]] ? 'atom' : 'molecule';
     cell.style.setProperty('--c', one ? (ELEMENTS[tile[0]] ?? MOLECULES[tile[0]]).color : '');
-    cell.innerHTML = tile ? `<b class="${f.html.replace(/<[^>]*>/g, '').length > 5 ? 'long' : ''}">${f.html}</b><small>${f.name.replace(/ \(.*| 기체$/, '')}</small>${f.n > 1 ? `<i>×${f.n}</i>` : ''}` : '';
+    cell.innerHTML = tile ? `<b class="${f.html.replace(/<[^>]*>/g, '').length > 4 ? 'long' : ''}">${f.html}</b><small>${f.name.replace(/ \(.*| 기체$/, '')}</small>${f.n > 1 ? `<i>×${f.n}</i>` : ''}` : '';
     cell.setAttribute('aria-label', `${i + 1}번 칸, ${tile ? `${f.html.replace(/<[^>]*>/g, '')} ${f.name}${f.n > 1 ? ` ${f.n}개` : ''}` : '비어 있음'}`);
     cell.setAttribute('aria-pressed', i === active);
     cell.classList.toggle('pale', cell.dataset.kind === 'atom' && tmpColor.set(ELEMENTS[tile[0]].color).getHSL({}).l > 0.6);
@@ -393,7 +393,7 @@ function drawTray() {
   const kinds = new Set(items).size, { reaction } = items.length ? combine(items, temp) : {};
   $('tray').innerHTML = (reaction ? tools('join', [['spark', JOINS.spark, '합성', '#2d7fd0'], ['light', JOINS.light, '합성', '#f3cc2b'], ['catalyst', JOINS.catalyst, '합성', '#7b45cf']]) : '')
     + (reaction && kinds > 1 ? tools('swap', [['pair', SWAPS.pair, '교환', '#2d7fd0'], ['take', SWAPS.take, '교환', '#d8431f']]) : '')
-    + (made.length ? tools('split', [['heat', '가열 분해', '열을 줘요', '#d8431f'], ['electric', '전기 분해', '전류를 흘려요', '#2d7fd0'], ['light', '빛으로 분해', '빛을 비춰요', '#f3cc2b'], ['atoms', '원자로 쪼개기', '상상 실험', '#7b45cf']])
+    + (made.length ? tools('split', [['electric', '전기 분해', '전류를 흘려요', '#2d7fd0'], ['light', '빛으로 분해', '빛을 비춰요', '#f3cc2b'], ['atoms', '원자로 쪼개기', '상상 실험', '#7b45cf']])
       : items.length > 1 ? tools('split', [['atoms', '떼어 놓기', '다시 나누기', '#7fae8d']]) : '')
     || '<p>물질을 만들거나 반응할 짝을 겹치면 여기에 실험 방법이 나와요.</p>';
 }
@@ -526,7 +526,11 @@ function drop(from, to) {
 function tap(i) {
   if (busy) return;
   if (joining && i !== active) drop(active, i);
-  else if (board[i]) load(i);
+  else if (board[i]) {
+    load(i);
+    const split = SPLITS[`-${made[0]?.id}`];
+    if (split?.how === 'heat') say(`${made[0].name}: ${temp < split.minT ? `온도를 ${split.minT}°C 넘게 올리면 분해돼요.` : '분해될 만큼 뜨거워요. 온도를 조금 움직이면 분해돼요.'}`);
+  }
   joining = false;
   draw();
 }
@@ -556,8 +560,6 @@ async function gatherUp(ms) {
   await wait(calm ? 150 : ms);
   gather = 0;
 }
-// 온도계를 올리면 heatTo가 온도에 닿은 반응을 시작한다
-function heatUpTo(t) { $('temp').value = Math.ceil((50 + 50 * Math.sqrt((t - 25) / 1475)) * 2) / 2; heatTo(); }
 function mix(how) {
   if (busy) return;
   if (!items.length) { say('플라스크가 비었어요. 판에서 타일을 눌러 담으세요.'); sfx.nope(); return; }
@@ -571,8 +573,6 @@ function mix(how) {
 function split(how) {
   if (busy || !items.length) return;
   if (how === 'atoms') return breakUp();
-  const need = how === 'heat' && decompose(items, 1500, 'heat').reaction?.minT;
-  if (need && temp < need) { heatUpTo(need); return; }
   const out = decompose(items, temp, how);
   if (out.type === 'none') { say(out.text); sfx.nope(); return; }
   return react(out);

@@ -452,6 +452,7 @@ export function decompose(items, temp, how) {
   if (how === 'atoms') return { type: 'atoms', m, atoms: Object.entries(m.counts).flatMap(([e, n]) => Array(n).fill(e)) };
   const reaction = SPLITS[`-${m.id}`];
   if (!reaction) return none(`${m.name}: 이 실험실의 열, 전기, 빛으로는 간단히 나눌 수 없어요. '원자로 쪼개기'를 써 보세요.`);
+  if (reaction.how === 'heat' && how !== 'heat') return none(`${m.name}: ${METHODS[how]}로는 잘 나뉘지 않아요. 온도를 ${reaction.minT}°C 넘게 올려 보세요.`.replace('빛로', '빛으로'));
   if (reaction.how !== how) return none(`${m.name}: ${METHODS[how]}(으)로는 잘 나뉘지 않아요. 다른 방법을 써 보세요.`.replace('빛(으)로', '빛으로').replace('기(으)로', '기로').replace('열(으)로', '열로'));
   if (how === 'electric' && reaction.minT === undefined && stateAt(m, temp) !== 'liquid') return none(`${m.name}: 지금은 액체가 아니라서 전기가 통하지 않아요. ${m.mp}°C와 ${m.bp}°C 사이로 맞춰 녹여 보세요.`);
   if (temp < (reaction.minT ?? -Infinity)) return none(`${m.name}: 온도가 모자라요. ${reaction.minT}°C 넘게 올려 보세요.`);
