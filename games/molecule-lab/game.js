@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ELEMENTS, JOINS, KINDS, MAX_ITEMS, METHODS, MOLECULES, REACTIONS, SPLITS, SWAPS, QUESTS, USABLE, bonding, burning, canMix, combine, decompose, layout, roomState, sharing, shells, stateAt } from './chem.js';
+import { ELEMENTS, JOINS, KINDS, MAX_ITEMS, METHODS, MOLECULES, REACTIONS, SPLITS, SWAPS, QUESTS, USABLE, atomsOf, bonding, burning, combine, decompose, layout, merge, roomState, sharing, shells, stateAt } from './chem.js';
 import { USES } from './uses.js';
 
 const $ = (id) => document.getElementById(id);
@@ -111,10 +111,10 @@ function paint(w, h, draw) {
 // 벽 타일, 실험대, 주기율표, 시약 선반
 {
   const tile = paint(128, 128, (g) => { g.fillStyle = '#a5c0b7'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#cfe2db'; g.fillRect(2, 2, 124, 124); });
-  tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(30, 14);
-  add(scene, new THREE.PlaneGeometry(30, 14), std('#fff', 0.35, { map: tile }), 0, 4, -4.5);
-  add(scene, box(30, 0.3, 8), std('#26383a', 0.38), 0, -0.15, -0.6);
-  add(scene, box(30, 3, 0.2), std('#d9d2c0', 0.7), 0, -1.8, 3.3);
+  tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.repeat.set(60, 14);
+  add(scene, new THREE.PlaneGeometry(60, 14), std('#fff', 0.35, { map: tile }), 0, 4, -4.5);
+  add(scene, box(60, 0.3, 8), std('#26383a', 0.38), 0, -0.15, -0.6);
+  add(scene, box(60, 3, 0.2), std('#d9d2c0', 0.7), 0, -1.8, 3.3);
 
   const poster = paint(1024, 640, (g) => {
     g.fillStyle = '#fbfaf2'; g.fillRect(0, 0, 1024, 640);
@@ -329,10 +329,12 @@ function showModel(id) {
 }
 
 // ---------- 게임 상태 ----------
-let items = [];        // 플라스크 안: 원소 기호 또는 물질 id
-let made = [];         // 방금 만든 물질들. 있으면 items는 이 물질들과 같다
+const board = Array(30).fill(null); // 칸마다 null 또는 타일(원소 기호나 물질 id 목록)
+let active = -1;       // 플라스크에 담은 타일의 칸
+let items = [];        // 플라스크 안: board[active]와 같다
+let made = [];         // 플라스크 속 완성된 물질. 원자 뭉치나 섞은 물질이면 비어 있다
 let peek = null;       // 카드에 펼쳐 둔 원소
-let selected = 0, busy = false, temp = 25, tray = 'join', hintOn = false;
+let joining = false, busy = false, temp = 25, hintOn = false;
 let quest = null, shake = 0, lastEq = '', lastUse = '';
 let fire = [];         // 발화점을 넘어 타고 있는 물질
 const tokens = [];     // 플라스크에 떠 있는 모형 { id, mesh, slot }
@@ -357,19 +359,43 @@ function drawQuest() {
   const recipe = m && !m.via ? Object.entries(m.counts).map(([e, n]) => `${ELEMENTS[e].name} ${n}`).join(' + ') + (m.alloy ? `, ${m.mp}°C 이상` : '') : r.how ? `${METHODS[r.how]} 분해${r.minT > 25 ? `, ${r.minT}°C 이상` : r.how === 'electric' ? ', 액체 상태에서' : ''}` : `${r.from.map((x) => sub(x.id)).join(' + ')}${r.by ? `, ${r.by.map((h) => JOINS[h] ?? SWAPS[h] ?? '온도 올리기').join(' 또는 ')}${r.minT ? ` (${r.minT}°C 이상)` : ''}` : ''}`;
   $('quest-text').innerHTML = (m ?? r).q + (hintOn ? `<br>→ ${recipe}` : '');
 }
-function drawContents() {
-  const counts = new Map();
-  for (const i of items) counts.set(i, (counts.get(i) ?? 0) + 1);
-  $('contents').innerHTML = $('picked').innerHTML = [...counts].map(([id, n]) => `<button type="button" data-remove="${id}" aria-label="${(ELEMENTS[id] ?? MOLECULES[id]).name} 하나 빼기">${sub(id)}${n > 1 ? ` ×${n}` : ''} <i aria-hidden="true">−</i></button>`).join('');
-  $('fill').textContent = `${items.length}/${MAX_ITEMS}`;
-  document.querySelectorAll('#table [data-add]').forEach((b) => { const n = counts.get(b.dataset.add); if (n) b.dataset.count = n; else delete b.dataset.count; });
+// 타일에 적을 글자: 원자 뭉치는 화학식처럼, 섞은 물질은 +로 잇는다
+function face(tile) {
+  const rank = (id) => (ELEMENTS[id]?.metal ? 0 : id === 'C' ? 1 : id === 'H' ? 2 : 3);
+  const ids = [...new Set(tile)].sort((a, b) => rank(a) - rank(b)), count = (id) => tile.filter((x) => x === id).length;
+  if (ids.length === 1) return { html: sub(ids[0]), n: tile.length, name: (ELEMENTS[ids[0]] ?? MOLECULES[ids[0]]).name };
+  if (ids.some((id) => MOLECULES[id])) return { html: ids.map(sub).join(' + '), n: 1, name: '섞임' };
+  return { html: ids.map((id) => id + (count(id) > 1 ? `<sub>${count(id)}</sub>` : '')).join(''), n: 1, name: '뭉치' };
 }
+function drawBoard() {
+  const from = dragFrom >= 0 ? dragFrom : joining ? active : -1;
+  cells.forEach((cell, i) => {
+    const tile = board[i], f = tile && face(tile), one = tile && new Set(tile).size === 1;
+    cell.dataset.kind = !tile ? '' : !one ? 'mix' : ELEMENTS[tile[0]] ? 'atom' : 'molecule';
+    cell.style.setProperty('--c', one ? (ELEMENTS[tile[0]] ?? MOLECULES[tile[0]]).color : '');
+    cell.innerHTML = tile ? `<b class="${f.html.replace(/<[^>]*>/g, '').length > 5 ? 'long' : ''}">${f.html}</b><small>${f.name.replace(/ \(.*/, '')}</small>${f.n > 1 ? `<i>×${f.n}</i>` : ''}` : '';
+    cell.setAttribute('aria-label', `${i + 1}번 칸, ${tile ? `${f.html.replace(/<[^>]*>/g, '')} ${f.name}${f.n > 1 ? ` ${f.n}개` : ''}` : '비어 있음'}`);
+    cell.setAttribute('aria-pressed', i === active);
+    cell.classList.toggle('pale', cell.dataset.kind === 'atom' && tmpColor.set(ELEMENTS[tile[0]].color).getHSL({}).l > 0.6);
+    cell.classList.toggle('dragging', i === dragFrom);
+    cell.classList.toggle('fits', from >= 0 && from !== i && !!tile && !!merge(board[from], tile));
+  });
+  $('fill').textContent = `판에 놓인 타일 ${board.length - room()}/${board.length}`;
+  $('spawn').disabled = !room();
+  $('join').disabled = $('trash').disabled = active < 0;
+  $('join').setAttribute('aria-pressed', joining);
+  const all = board.flatMap((t) => t ?? []);
+  document.querySelectorAll('#table [data-add]').forEach((b) => { const n = all.filter((id) => id === b.dataset.add).length; if (n) b.dataset.count = n; else delete b.dataset.count; });
+}
+// 담은 타일에 쓸 수 있는 방법만 보여 준다
 function drawTray() {
-  document.querySelectorAll('[data-tray]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tray === tray));
-  const tools = (attr, rows) => rows.map(([k, name, what, c]) => `<button class="made" type="button" data-${attr}="${k}" style="--c:${c}"><b>${name}</b><small>${what}</small></button>`).join('');
-  $('tray').innerHTML = tray === 'split' ? tools('split', [['heat', '가열 분해', '필요한 온도까지 올려요', '#d8431f'], ['electric', '전기 분해', '액체에 전기를 흘려요', '#2d7fd0'], ['light', '빛 쪼이기', '강한 빛을 비춰요', '#f3cc2b'], ['atoms', '원자로 쪼개기', '상상 실험: 모든 결합을 끊어요', '#7b45cf']])
-    : tray === 'swap' ? tools('swap', [['pair', SWAPS.pair, '두 물질이 서로 짝을 맞바꿔요', '#2d7fd0'], ['take', SWAPS.take, '반응을 잘하는 원소가 자리를 차지해요', '#d8431f']])
-    : tools('join', [['mix', JOINS.mix, '한데 넣고 기다려요', '#7fae8d'], ['spark', JOINS.spark, '번개처럼 순간 에너지를 줘요', '#2d7fd0'], ['light', JOINS.light, '강한 빛을 비춰요', '#f3cc2b'], ['catalyst', JOINS.catalyst, '반응을 쉽게 해 줘요', '#7b45cf']]);
+  const tools = (attr, rows) => rows.map(([k, name, what, c]) => `<button type="button" data-${attr}="${k}" style="--c:${c}"><b>${name}</b><small>${what}</small></button>`).join('');
+  const kinds = new Set(items).size, { reaction } = items.length ? combine(items, temp) : {};
+  $('tray').innerHTML = (reaction ? tools('join', [['spark', JOINS.spark, '합성', '#2d7fd0'], ['light', JOINS.light, '합성', '#f3cc2b'], ['catalyst', JOINS.catalyst, '합성', '#7b45cf']]) : '')
+    + (reaction && kinds > 1 ? tools('swap', [['pair', SWAPS.pair, '교환', '#2d7fd0'], ['take', SWAPS.take, '교환', '#d8431f']]) : '')
+    + (made.length ? tools('split', [['heat', '가열 분해', '분해', '#d8431f'], ['electric', '전기 분해', '분해', '#2d7fd0'], ['light', '빛으로 분해', '분해', '#f3cc2b'], ['atoms', '원자로 쪼개기', '상상 실험', '#7b45cf']])
+      : items.length > 1 ? tools('split', [['atoms', '떼어 놓기', '다시 나누기', '#7fae8d']]) : '')
+    || '<p>물질을 만들거나 반응할 짝을 겹치면 여기에 실험 방법이 나와요.</p>';
 }
 function drawShelf() {
   $('shelf').innerHTML = Object.keys(found).map((id) => `<button type="button" data-add="${id}" style="--c:${MOLECULES[id].color}"><b>${sub(id)}</b><small>${MOLECULES[id].name}</small></button>`).join('') || '<p>아직 만든 물질이 없어요. 원소를 넣고 합치면 여기에 모여요.</p>';
@@ -379,7 +405,7 @@ const electronText = (el) => {
   return { total: `전자 ${n}개 (양성자도 ${n}개)`, shells: `안쪽 껍질부터 ${s.join(' · ')}개, 가장 바깥 껍질에 ${s.at(-1)}개`, bond: bonding(el) };
 };
 function drawCard(full = true) {
-  const m = made[selected];
+  const [m] = made;
   $('card').hidden = !m && !peek;
   $('card-use').hidden = !USES[m?.id];
   $('card-fire').hidden = !burning([m?.id ?? peek], temp).length;
@@ -387,7 +413,6 @@ function drawCard(full = true) {
   if (!m) {
     if (!full) return;
     const d = ELEMENTS[peek], t = electronText(peek), room = roomState(d);
-    $('tabs').innerHTML = '';
     $('card-formula').textContent = peek;
     $('card-name').textContent = `${d.name}, ${KINDS[d.kind].name}`;
     $('card-state').textContent = room ? `실온에서 ${STATE[room]}` : '실온 상태 모름';
@@ -402,7 +427,6 @@ function drawCard(full = true) {
   $('card-state').textContent = STATE[s];
   $('card-state').dataset.state = s;
   if (!full) return;
-  $('tabs').innerHTML = made.length > 1 ? made.map((x, i) => `<button type="button" data-tab="${i}" aria-pressed="${i === selected}">${sub(x.id)}</button>`).join('') : '';
   $('card-formula').innerHTML = sub(m.id);
   $('card-name').textContent = m.name;
   $('card-toxic').hidden = !m.toxic;
@@ -429,11 +453,92 @@ function addToken(id) {
   flask.add(mesh);
   tokens.push({ id, mesh, small, seed: Math.random() * 9 });
 }
-function reset() {
-  items = []; made = []; selected = 0; lastEq = ''; peek = null;
-  clearTokens(); showModel(null); grains.visible = false;
+// ---------- 합치는 판 ----------
+const cells = board.map((_, i) => {
+  const cell = document.createElement('button');
+  cell.type = 'button'; cell.className = 'cell'; cell.dataset.i = i;
+  $('board').append(cell);
+  return cell;
+});
+let dragFrom = -1, dragAt = null, ghost = null;
+const room = () => board.filter((t) => !t).length;
+const emptySpot = () => pick(board.flatMap((t, i) => (t ? [] : [i])));
+const full = () => { say('판이 꽉 찼어요. 타일을 합치거나 버려서 자리를 만들어 주세요.'); sfx.nope(); };
+const hop = (i) => { if (!calm) cells[i].animate([{ scale: 0.55 }, { scale: 1.14 }, { scale: 1 }], 240); };
+// 뽑기: 대개 이번 목표에 아직 모자란 원소를, 가끔은 다른 흔한 원소를 준다
+function nextElement() {
+  const r = RULES[MOLECULES[quest]?.via ?? quest];
+  const need = r ? atomsOf(r.from.map((x) => x.id)) : atomsOf(quest ? [quest] : []), left = need.slice();
+  for (const el of atomsOf(board.flatMap((t) => t ?? []))) { const i = left.indexOf(el); if (i >= 0) left.splice(i, 1); }
+  return pick(need.length && Math.random() < 0.8 ? (left.length ? left : need) : ['H', 'H', 'O', 'O', 'C', 'N', 'Na', 'Cl']);
 }
-function draw() { drawContents(); drawCard(); drawQuest(); checkFire(); }
+
+// 칸의 타일을 플라스크에 담는다. -1이면 비운다
+function load(at) {
+  active = at; items = board[at] ?? []; made = []; peek = null; lastEq = lastUse = ''; joining = false;
+  clearTokens(); grains.visible = false;
+  const one = new Set(items).size === 1 ? items[0] : null;
+  if (!MOLECULES[one]) { items.forEach(addToken); showModel(peek = one); return; }
+  made = [MOLECULES[one]];
+  const c = new THREE.Color(made[0].color);
+  grain.forEach((g, i) => {
+    g.p.set((Math.random() - 0.5) * 0.7, 0.4 + Math.random() * 0.8, (Math.random() - 0.5) * 0.7);
+    g.v.randomDirection().multiplyScalar(1.5);
+    grains.setColorAt(i, c);
+  });
+  grains.instanceColor.needsUpdate = true;
+  grains.visible = true;
+  showModel(one);
+  recordStates();
+}
+// 플라스크의 타일을 새 타일들로 바꾼다. 첫 타일은 제자리에, 나머지는 가까운 빈칸에 놓는다
+function settle(tiles) {
+  if (tiles.length > room() + 1) { full(); return false; }
+  const spots = board.flatMap((t, i) => (t ? [] : [i])).sort((a, b) => Math.abs(a - active) - Math.abs(b - active));
+  tiles.forEach((t, i) => { board[i ? spots[i - 1] : active] = t; if (i) hop(spots[i - 1]); });
+  load(active);
+  return true;
+}
+function put(id, n = 1) {
+  if (busy) return;
+  if (!room()) { full(); return; }
+  const at = emptySpot(), d = ELEMENTS[id] ?? MOLECULES[id];
+  board[at] = Array(n).fill(id);
+  load(at); hop(at); sfx.drop();
+  say(`${n > 1 ? `${d.name} ${n}개를` : eul(d.name)} 놓았어요.${d.kind ? ` ${bonding(id)}` : ''}`);
+  draw();
+}
+function drop(from, to) {
+  if (busy || from === to || !board[from]) return;
+  if (!board[to]) { board[to] = board[from]; board[from] = null; if (active === from) active = to; joining = false; return; }
+  const next = merge(board[from], board[to]);
+  if (!next) {
+    const all = [...board[from], ...board[to]];
+    say(all.length > MAX_ITEMS || atomsOf(all).length > MAX_ITEMS ? `한 타일에는 ${MAX_ITEMS}개까지만 뭉칠 수 있어요.` : all.some((id) => MOLECULES[id]) ? '이 둘은 합쳐지지도 반응하지도 않아요. 다른 짝을 찾아보세요.' : combine(all, temp).text);
+    sfx.nope(); return;
+  }
+  const out = combine(next, temp);
+  if (out.products?.length > room() + 2) { full(); return; }
+  board[from] = null; board[to] = next;
+  load(to); hop(to); sfx.drop(); draw();
+  if (out.type === 'none' || out.type === 'cold') say(out.text); else react(out);
+}
+function tap(i) {
+  if (busy) return;
+  if (joining && i !== active) drop(active, i);
+  else if (board[i]) load(i);
+  joining = false;
+  draw();
+}
+function discard(i) {
+  if (busy || !board[i]) return;
+  const f = face(board[i]);
+  board[i] = null;
+  if (active === i) load(-1);
+  say(`${f.html} 타일을 버렸어요.`);
+  draw();
+}
+function draw() { drawBoard(); drawTray(); drawCard(); drawQuest(); checkFire(); }
 // 새로 불이 붙었거나 다 꺼졌으면 알린다. fresh: 앞선 안내를 지우고 새로 쓴다
 function checkFire(fresh = false) {
   const now = burning(items, temp), lit = now.filter((m) => !fire.includes(m)), out = fire.length && !now.length && items.length;
@@ -444,101 +549,59 @@ function checkFire(fresh = false) {
   if (text) say(fresh ? text : `${$('message').innerHTML} ${text}`);
 }
 
-function setMade(list, eq, use) {
-  clearTokens();
-  peek = null;
-  made = list; selected = 0; lastEq = eq; lastUse = use;
-  items = list.map((m) => m.id);
-  const c = new THREE.Color();
-  grain.forEach((g, i) => {
-    g.p.set((Math.random() - 0.5) * 0.7, 0.4 + Math.random() * 0.8, (Math.random() - 0.5) * 0.7);
-    g.v.randomDirection().multiplyScalar(1.5);
-    grains.setColorAt(i, c.set(list[i % list.length].color));
-  });
-  grains.instanceColor.needsUpdate = true;
-  grains.visible = true;
-  showModel(list[0].id);
-  recordStates();
-}
-
-function put(id, n = 1) {
-  if (busy) return;
-  // 만든 물질과 반응할 짝이 아니면 새 실험으로 본다
-  const swept = made.length && !made.some((m) => m.id === id || canMix(m.id, id));
-  if (swept) reset();
-  if (items.length >= MAX_ITEMS) { say(`플라스크가 가득 찼어요. 최대 ${MAX_ITEMS}개까지 넣을 수 있어요.`); sfx.nope(); return; }
-  if (made.length) {
-    const keep = items.slice();
-    made = []; selected = 0; lastEq = ''; grains.visible = false; showModel(null);
-    keep.forEach(addToken);
-  }
-  n = Math.min(n, MAX_ITEMS - items.length);
-  for (let k = 0; k < n; k++) { items.push(id); addToken(id); }
-  sfx.drop();
-  if (ELEMENTS[id]) { if (peek !== id) showModel(peek = id); if (tray === 'split') { tray = 'join'; drawTray(); } } // 원자를 넣었으면 분해할 차례가 아니다
-  const d = ELEMENTS[id] ?? MOLECULES[id];
-  say(`${swept ? '앞 실험을 치우고 ' : ''}${n > 1 ? `${d.name} ${n}개를` : eul(d.name)} 넣었어요.${items.length >= MAX_ITEMS ? ` 플라스크가 가득 찼어요(최대 ${MAX_ITEMS}개).` : d.kind ? ` ${bonding(id)}` : ''}`);
-  draw();
-}
-function remove(id, n = 1) {
-  n = Math.min(n, items.filter((x) => x === id).length);
-  if (busy || !n) return;
-  for (let k = 0; k < n; k++) items.splice(items.lastIndexOf(id), 1);
-  if (made.length) { const rest = items; reset(); items = rest; items.forEach(addToken); }
-  else for (let k = 0; k < n; k++) { const i = tokens.findLastIndex((t) => t.id === id); flask.remove(tokens[i].mesh); tokens.splice(i, 1); }
-  if (!items.length) { peek = null; showModel(null); }
-  const { name } = ELEMENTS[id] ?? MOLECULES[id];
-  say(`${n > 1 ? `${name} ${n}개를` : eul(name)} 뺐어요.${items.length ? '' : ' 플라스크가 비었어요.'}`);
-  draw();
-}
-
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let gather = 0;
-async function gatherUp() {
-  busy = true; gather = 1; drawContents();
-  await wait(calm ? 150 : 550);
+async function gatherUp(ms) {
+  busy = true; gather = 1;
+  await wait(calm ? 150 : ms);
   gather = 0;
 }
 // 온도계를 올리면 heatTo가 온도에 닿은 반응을 시작한다
 function heatUpTo(t) { $('temp').value = Math.ceil((50 + 50 * Math.sqrt((t - 25) / 1475)) * 2) / 2; heatTo(); }
 function mix(how) {
   if (busy) return;
-  if (!items.length) { say('플라스크가 비었어요. 재료 선택에서 원소나 만든 물질을 넣으세요.'); sfx.nope(); return; }
+  if (!items.length) { say('플라스크가 비었어요. 판에서 타일을 눌러 담으세요.'); sfx.nope(); return; }
   const out = combine(items, temp, how);
   if (how === 'spark') { sfx.zap(); burst('#7fd0ff'); }
   if (how === 'light') { glow.color.set('#fff3b0'); glow.intensity = calm ? 25 : 120; }
   if (out.type === 'none') { say(out.text); sfx.nope(); if (!calm) shake = Math.max(shake, 0.12); return; }
-  if (out.type === 'cold') {
-    say(out.text); sfx.nope();
-    if (out.reaction) { tray = isSwap(out.reaction) ? 'swap' : 'join'; drawTray(); } // 알맞은 방법이 있는 칸을 열어 준다
-    return;
-  }
+  if (out.type === 'cold') { say(out.text); sfx.nope(); return; }
   return react(out);
 }
-async function split(how) {
-  if (busy) return;
+function split(how) {
+  if (busy || !items.length) return;
+  if (how === 'atoms') return breakUp();
   const need = how === 'heat' && decompose(items, 1500, 'heat').reaction?.minT;
   if (need && temp < need) { heatUpTo(need); return; }
   const out = decompose(items, temp, how);
   if (out.type === 'none') { say(out.text); sfx.nope(); return; }
-  if (out.type === 'reaction') return react(out);
-  reset();
-  items = out.atoms; items.forEach(addToken);
-  tray = 'join'; drawTray();
-  sfx.zap(); burst('#9fd8ff');
-  say(`${eul(out.m.name)} 원자 ${items.length}개로 쪼갰어요. 결합을 모두 끊으려면 큰 에너지가 필요해요. 이 원자들로 다시 합쳐 보세요.`);
+  return react(out);
+}
+// 한 가지 물질은 원자로 쪼개고, 뭉치거나 섞은 것은 종류별로 떼어 놓는다
+function breakUp() {
+  const [m] = made, parts = m || new Set(items).size === 1 ? atomsOf(items) : items;
+  const single = parts.length <= room() + 1;
+  if (!settle(single ? parts.map((id) => [id]) : [...new Set(parts)].map((id) => parts.filter((x) => x === id)))) return;
+  if (m) { sfx.zap(); burst('#9fd8ff'); } else sfx.drop();
+  say(m ? `${eul(m.name)} 원자 ${parts.length}개로 쪼갰어요. 결합을 모두 끊으려면 큰 에너지가 필요해요. 이 원자들로 다시 합쳐 보세요.` : '뭉쳐 있던 것을 다시 떼어 놓았어요.');
   draw();
 }
 async function react(out) {
-  await gatherUp();
-  const { products, reaction } = out, known = products.filter((m) => MOLECULES[m.id]); // 홑원소 물질은 도감에 없다
+  const { products, reaction } = out;
+  if (products.length > room() + 1) { full(); return; }
+  await gatherUp(reaction ? 550 : 250);
+  const known = products.filter((m) => MOLECULES[m.id]); // 홑원소 물질은 도감에 없다
   const fresh = [...known.map((m) => m.id), reaction?.key].filter((k) => k && !isDone(k));
   for (const m of known) found[m.id] ??= [];
   if (reaction && !done.includes(reaction.key)) done.push(reaction.key);
   const eq = reaction ? sub(reaction.eq) : '';
   const bang = products.some((m) => m.boom) || reaction?.fx === 'boom';
   const star = fresh.length ? '새 발견! ' : '';
-  setMade(products, eq, USES[reaction?.key] ?? '');
+  // shortcut: 계수비는 따지지 않고 적은 쪽 반응물 수만큼 만든다. 양을 맞추는 게임이 되면 reaction.from의 k로 계산한다
+  const amount = out.amount ?? Math.min(...[...new Set(items)].map((id) => items.filter((x) => x === id).length));
+  settle(products.map((m) => Array(amount).fill(m.id)));
+  lastEq = eq; lastUse = USES[reaction?.key] ?? '';
+  hop(active);
   if (bang) {
     explode(reaction?.flame);
     say(`${star}펑! ${reaction ? `${reaction.title}: ${reaction.note}` : `${iga(products[0].name)} 폭발했어요. ${products[0].fact}`}`);
@@ -550,14 +613,14 @@ async function react(out) {
   }
   save();
   if (!quest || isDone(quest)) nextQuest(quest);
-  drawTray(); drawShelf(); draw();
+  drawShelf(); draw();
   if (bang) {
     await wait(2300);
     level = 0;
-    if (!reaction) { items = []; grains.visible = false; } // 반응 뒤 남은 물질은 새 플라스크에 담아 준다
+    if (!reaction) { board[active] = null; load(-1); draw(); } // 반응 뒤 남은 물질은 새 플라스크에 담아 준다
     flask.visible = true; flask.position.y = FLASK_Y + (calm ? 0 : 3.5);
   }
-  busy = false; drawContents();
+  busy = false;
 }
 
 // ---------- 효과 ----------
@@ -631,8 +694,8 @@ function stepGrains(dt) {
     grains.setMatrixAt(i, M4.makeTranslation(g.p));
   });
   grains.instanceMatrix.needsUpdate = true;
-  const wetOne = made.find((m, i) => st[i] === 'liquid');
-  if (wetOne) liquidMat.color.lerp(tmpColor.set(wetOne.color), Math.min(1, dt * 4));
+  const [wetOne] = made;
+  if (wetOne && wet) liquidMat.color.lerp(tmpColor.set(wetOne.color), Math.min(1, dt * 4));
 }
 
 function frame(now) {
@@ -715,7 +778,7 @@ pitch = 0.12;
 function resize() {
   const w = innerWidth, h = innerHeight, dock = $('dock').offsetHeight + 12, phone = w <= 760;
   document.documentElement.style.setProperty('--dock', `${$('dock').offsetHeight}px`);
-  const top = phone ? 125 : 130, right = phone ? 0 : 332, below = phone ? dock + h * 0.17 : dock;
+  const top = phone ? 115 : 120, right = phone ? 0 : 332, below = phone ? dock + 88 : dock; // 폰은 설명 카드 자리까지 비운다
   const fw = Math.max(w - right, 200), fh = Math.max(h - top - below, 120), k = 2 * Math.tan((camera.fov * Math.PI) / 360);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
@@ -734,22 +797,18 @@ canvas.addEventListener('pointermove', (e) => {
   pitch = THREE.MathUtils.clamp(pitch + e.movementY * 0.004, 0.02, 0.7);
 });
 $('tray').addEventListener('click', (e) => { const s = e.target.closest('[data-split]'); if (s) split(s.dataset.split); const j = e.target.closest('[data-join]'); if (j) mix(j.dataset.join); const x = e.target.closest('[data-swap]'); if (x) mix(x.dataset.swap); });
-for (const box of ['contents', 'picked']) $(box).addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b) remove(b.dataset.remove); });
-$('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { selected = +b.dataset.tab; showModel(made[selected].id); drawCard(); } });
-document.querySelector('.switch').addEventListener('click', (e) => { const b = e.target.closest('[data-tray]'); if (b) { tray = b.dataset.tray; drawTray(); } });
 $('periodic').innerHTML = Object.entries(ELEMENTS).map(([e, d]) => `<button type="button" data-add="${e}" class="${USABLE.has(e) ? 'usable' : ''}" style="--c:${d.color};--period:${d.at[1] + (d.at[1] > 6 ? 2 : 1)};--group:${d.at[0] + 1}" aria-label="${d.n}번 ${d.name} ${e} 넣기${USABLE.has(e) ? ', 물질을 만들 수 있음' : ''}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('');
-$('open-table').addEventListener('click', () => { drawShelf(); drawContents(); openItem(peek ?? 'O'); $('table').showModal(); });
-$('table').addEventListener('close', heatTo); // 이미 뜨거울 때 넣은 재료도 창을 닫으면 반응한다
+$('open-table').addEventListener('click', () => { drawShelf(); openItem(peek ?? 'O'); $('table').showModal(); });
 $('table').addEventListener('click', (e) => {
   const add = e.target.closest('[data-add]'), step = e.target.closest('[data-step]'), tab = e.target.closest('[data-shelf]');
   if (add) { put(add.dataset.add); openItem(add.dataset.add); }
-  if (step) { const n = +step.dataset.step; if (n > 0) put(step.dataset.id, n); else remove(step.dataset.id, -n); }
+  if (step) put(step.dataset.id, +step.dataset.step);
   if (tab) document.querySelectorAll('[data-shelf]').forEach((b) => { b.setAttribute('aria-pressed', b === tab); $(b.dataset.shelf).hidden = b !== tab; });
 });
 // 재료 선택 창 아래쪽 설명과 개수 버튼
 function openItem(id) {
   const m = MOLECULES[id], { name } = m ?? ELEMENTS[id];
-  $('atom').innerHTML = `${m ? `<div class="formula">${sub(id)}</div><div><h3>${name}</h3><p>${m.fact}</p><p class="use"><b>생활 속 쓰임</b> ${USES[id]}</p>` : atomInfo(id)}<div class="puts">${[-10, -1, 1, 10].map((n) => `<button type="button" data-id="${id}" data-step="${n}" aria-label="${name} ${Math.abs(n)}개 ${n > 0 ? '넣기' : '빼기'}">${n > 0 ? '+' : '−'}${Math.abs(n)}</button>`).join('')}</div></div>`;
+  $('atom').innerHTML = `${m ? `<div class="formula">${sub(id)}</div><div><h3>${name}</h3><p>${m.fact}</p><p class="use"><b>생활 속 쓰임</b> ${USES[id]}</p>` : atomInfo(id)}<div class="puts">${[1, 10].map((n) => `<button type="button" data-id="${id}" data-step="${n}" aria-label="${name} ${n}개 넣기">+${n}</button>`).join('')}</div></div>`;
   document.querySelectorAll('#table [data-add]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.add === id));
 }
 function atomInfo(el) {
@@ -784,6 +843,40 @@ $('temp').addEventListener('input', heatTo);
 $('room').addEventListener('click', () => { $('temp').value = 50; heatTo(); });
 $('hint').addEventListener('click', () => { hintOn = !hintOn; drawQuest(); });
 $('skip').addEventListener('click', () => { nextQuest(quest); drawQuest(); });
+$('spawn').addEventListener('click', () => put(nextElement()));
+$('join').addEventListener('click', () => { joining = !joining; if (joining) say('합칠 타일을 눌러 주세요. 테두리가 밝은 타일과 합칠 수 있어요.'); drawBoard(); });
+$('trash').addEventListener('click', () => discard(active));
+// 끌면 겹쳐 합치고, 움직이지 않고 떼면 플라스크에 담는다
+function endDrag() { ghost?.remove(); ghost = null; dragFrom = -1; drawBoard(); }
+$('board').addEventListener('pointerdown', (e) => {
+  const cell = e.target.closest('.cell');
+  if (!cell || busy || !e.isPrimary || e.button) return;
+  dragAt = { i: +cell.dataset.i, x: e.clientX, y: e.clientY };
+});
+addEventListener('pointermove', (e) => {
+  if (!dragAt || !e.isPrimary) return;
+  if (!ghost && board[dragAt.i] && Math.hypot(e.clientX - dragAt.x, e.clientY - dragAt.y) > 8) {
+    dragFrom = dragAt.i; joining = false;
+    ghost = cells[dragFrom].cloneNode(true);
+    ghost.classList.add('ghost'); ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.width = `${cells[dragFrom].offsetWidth}px`; ghost.style.height = `${cells[dragFrom].offsetHeight}px`;
+    document.body.append(ghost);
+    drawBoard();
+  }
+  if (ghost) ghost.style.translate = `${e.clientX}px ${e.clientY}px`;
+});
+addEventListener('pointerup', (e) => {
+  if (!dragAt || !e.isPrimary) return;
+  const { i } = dragAt, dragged = !!ghost, under = document.elementFromPoint(e.clientX, e.clientY), cell = under?.closest('#board .cell');
+  dragAt = null;
+  if (!dragged) { if (cell && +cell.dataset.i === i) tap(i); return; }
+  endDrag();
+  if (under?.closest('#trash')) discard(i);
+  else if (cell) { drop(i, +cell.dataset.i); drawBoard(); }
+});
+addEventListener('pointercancel', () => { dragAt = null; endDrag(); });
+// 키보드로 누르면 포인터 이벤트 없이 click만 온다(detail 0)
+$('board').addEventListener('click', (e) => { const cell = e.target.closest('.cell'); if (cell && e.detail === 0) tap(+cell.dataset.i); });
 const drawMute = () => { $('mute').textContent = muted ? '소리 꺼짐' : '소리 켜짐'; $('mute').setAttribute('aria-pressed', muted); };
 $('mute').addEventListener('click', () => { muted = !muted; save(); drawMute(); });
 $('open-book').addEventListener('click', () => {
@@ -806,5 +899,6 @@ $('book').addEventListener('click', (e) => {
 });
 
 nextQuest();
-drawMute(); drawTray(); draw(); heatTo(); resize();
+for (let i = 0; i < 3; i++) board[emptySpot()] = [nextElement()];
+drawMute(); draw(); heatTo(); resize();
 requestAnimationFrame(frame);

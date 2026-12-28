@@ -2,7 +2,7 @@
 // 원자 번호 순서
 const SYMBOLS = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
 const NAMES = '수소 헬륨 리튬 베릴륨 붕소 탄소 질소 산소 플루오린 네온 나트륨 마그네슘 알루미늄 규소 인 황 염소 아르곤 칼륨 칼슘 스칸듐 타이타늄 바나듐 크로뮴 망가니즈 철 코발트 니켈 구리 아연 갈륨 저마늄 비소 셀레늄 브로민 크립톤 루비듐 스트론튬 이트륨 지르코늄 나이오븀 몰리브데넘 테크네튬 루테늄 로듐 팔라듐 은 카드뮴 인듐 주석 안티모니 텔루륨 아이오딘 제논 세슘 바륨 란타넘 세륨 프라세오디뮴 네오디뮴 프로메튬 사마륨 유로퓸 가돌리늄 터븀 디스프로슘 홀뮴 어븀 툴륨 이터븀 루테튬 하프늄 탄탈럼 텅스텐 레늄 오스뮴 이리듐 백금 금 수은 탈륨 납 비스무트 폴로늄 아스타틴 라돈 프랑슘 라듐 악티늄 토륨 프로트악티늄 우라늄 넵투늄 플루토늄 아메리슘 퀴륨 버클륨 캘리포늄 아인슈타이늄 페르뮴 멘델레븀 노벨륨 로렌슘 러더포듐 더브늄 시보귬 보륨 하슘 마이트너륨 다름슈타튬 뢴트게늄 코페르니슘 니호늄 플레로븀 모스코븀 리버모륨 테네신 오가네손'.split(' ');
-export const MAX_ITEMS = 100; // 플라스크에 넣을 수 있는 원자와 물질 수
+export const MAX_ITEMS = 100; // 타일 하나에 뭉칠 수 있는 원자와 물질 수
 export const KINDS = {
   metal: { name: '금속', color: '#9fb0bd' },
   metalloid: { name: '준금속', color: '#6fb3a6' },
@@ -384,6 +384,11 @@ function nearHint(counts) {
   const els = Object.keys(counts), idle = els.filter((e) => !USABLE.has(e));
   if (idle.length) return `${idle.map((e) => `${ELEMENTS[e].name}(${e})`).join(', ')}: 이 원소가 들어간 물질은 아직 이 실험실에 없어요.`;
   const label = (e, n) => `${ELEMENTS[e].name} ${Math.abs(n)}개`;
+  // 원자를 더하기만 하면 되는 물질 가운데 가장 가까운 것
+  const lacks = [...BY_COUNTS.values()].filter((m) => els.every((e) => counts[e] <= m.counts[e]))
+    .map((m) => Object.entries(m.counts).map(([e, n]) => [e, n - (counts[e] ?? 0)]).filter(([, n]) => n));
+  const sum = (lack) => lack.reduce((n, [, d]) => n + d, 0);
+  if (lacks.length) return `뭉치가 됐어요. ${lacks.reduce((a, b) => (sum(b) < sum(a) ? b : a)).map(([e, n]) => label(e, n)).join(', ')}를 더하면 물질이 돼요.`;
   let best = null;
   for (const m of BY_COUNTS.values()) {
     if (Object.keys(m.counts).length !== els.length || !els.every((e) => m.counts[e])) continue;
@@ -397,7 +402,17 @@ function nearHint(counts) {
   return `아깝다! ${[more.length && `더 필요한 원자: ${more.join(', ')}.`, less.length && `빼야 할 원자: ${less.join(', ')}.`].filter(Boolean).join(' ')}`;
 }
 
-export const canMix = (a, b) => Object.values(REACTIONS).some((r) => a !== b && r.from.some((x) => x.id === a) && r.from.some((x) => x.id === b));
+export const atomsOf = (ids) => ids.flatMap((id) => (MOLECULES[id] ? Object.entries(MOLECULES[id].counts).flatMap(([e, n]) => Array(n).fill(e)) : id));
+// 두 타일을 합친 내용물. 반응할 짝이면 물질 그대로 섞고, 아니면 원자를 모두 모은다. 어떤 물질도 될 수 없으면 null
+export function merge(a, b) {
+  const all = [...a, ...b], kinds = [...new Set(all)];
+  if (all.length > MAX_ITEMS) return null;
+  if (kinds.length > 1 && REACTIONS[keyFor(kinds)]) return all;
+  const atoms = atomsOf(all), counts = tally(atoms), els = Object.keys(counts);
+  if (atoms.length > MAX_ITEMS) return null;
+  const fits = [...BY_COUNTS.values()].some((m) => els.every((e) => counts[e] <= m.counts[e]));
+  return fits || combine(atoms, 25).type === 'molecule' ? atoms : null;
+}
 
 // items: 플라스크에 든 원소 기호와 물질 id 목록. 결과의 minT는 가열만으로 시작되는 온도
 export function combine(items, temp, how = 'mix') {
@@ -406,8 +421,8 @@ export function combine(items, temp, how = 'mix') {
   if (reaction) {
     const { by, minT = -Infinity } = reaction, hot = temp >= minT, cold = (text) => ({ type: 'cold', reaction, text });
     const swap = by?.some((h) => SWAPS[h]);
-    if (swap && !SWAPS[how]) return cold('두 물질이 하나로 합쳐지는 합성이 아니라 짝을 바꾸는 교환 반응이에요. 교환에서 방법을 골라 보세요.');
-    if (!swap && SWAPS[how]) return cold('짝을 바꾸는 반응이 아니에요. 합성에서 방법을 골라 보세요.');
+    if (swap && !SWAPS[how]) return cold("두 물질이 하나로 합쳐지는 합성이 아니라 짝을 바꾸는 교환 반응이에요. '교환'이라고 적힌 방법을 골라 보세요.");
+    if (!swap && SWAPS[how]) return cold("짝을 바꾸는 반응이 아니에요. '합성'이라고 적힌 방법을 골라 보세요.");
     if (by && how === 'mix' && !(by.includes('heat') && hot)) return cold(by.includes('heat') ? `섞였지만 아직 조용해요. 온도를 ${minT}°C 넘게 올려 보세요.` : '섞였지만 아직 조용해요. 반응을 시작할 에너지나 촉매가 필요해요. 다른 방법을 골라 보세요.');
     if (by && how !== 'mix' && !by.includes(how)) return cold(`${JOINS[how] ?? SWAPS[how]}: 이 방법으로는 반응이 시작되지 않아요. 다른 방법을 골라 보세요.`);
     if (by && (how === 'catalyst' || SWAPS[how]) && !hot) return cold(`${JOINS[how] ?? SWAPS[how]}: 온도가 모자라요. ${minT}°C 넘게 올려 보세요.`);
@@ -431,7 +446,7 @@ export function combine(items, temp, how = 'mix') {
 // 한 가지 물질만 담았을 때의 분해. how: METHODS의 키 또는 'atoms'
 export function decompose(items, temp, how) {
   const kinds = [...new Set(items)], m = MOLECULES[kinds[0]], none = (text) => ({ type: 'none', text });
-  if (!items.length) return none('분해할 물질이 없어요. 먼저 물질을 만들거나 만든 물질에서 꺼내세요.');
+  if (!items.length) return none('분해할 물질이 없어요. 먼저 물질을 만들거나 골라 넣으세요.');
   if (kinds.length > 1) return none('여러 가지가 섞여 있어요. 분해할 물질 하나만 남겨 주세요.');
   if (!m) return none('원소는 화학적인 방법으로 더 나눌 수 없어요. 물질을 이루는 기본 성분이니까요.');
   if (how === 'atoms') return { type: 'atoms', m, atoms: Object.entries(m.counts).flatMap(([e, n]) => Array(n).fill(e)) };

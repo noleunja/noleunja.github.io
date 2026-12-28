@@ -31,7 +31,6 @@
   </section>
 
   <aside class="card" id="card" hidden>
-    <div class="tabs" id="tabs"></div>
     <h2><span id="card-formula"></span> <small id="card-name"></small></h2>
     <p class="tags"><b id="card-state"></b><b id="card-fire" hidden>불이 붙음</b><b id="card-toxic">독성</b></p>
     <p id="card-temps"></p>
@@ -41,9 +40,13 @@
   </aside>
 
   <section class="dock" id="dock" aria-label="실험 도구">
-    <p id="message" role="status">재료 선택에서 원소를 눌러 플라스크에 넣고, 합성이나 교환을 골라 보세요.</p>
-    <div class="row mix">
-      <div class="contents" id="contents" aria-label="플라스크 안"></div>
+    <div class="board" id="board" role="group" aria-label="합치는 판"></div>
+    <p id="message" role="status">타일을 끌어서 다른 타일에 겹치면 합쳐져요. 타일을 누르면 플라스크에 담겨요.</p>
+    <div class="row acts">
+      <button type="button" id="spawn">원소 뽑기</button>
+      <button type="button" id="open-table">골라 넣기</button>
+      <button type="button" id="join" aria-pressed="false">합치기</button>
+      <button type="button" id="trash">버리기</button>
     </div>
     <div class="row heat">
       <label for="temp">온도</label>
@@ -51,25 +54,19 @@
       <output id="temp-out" for="temp"></output>
       <button id="room" type="button">실온</button>
     </div>
-    <div class="switch">
-      <button type="button" id="open-table">재료 선택</button>
-      <button type="button" data-tray="join" aria-pressed="true">합성</button>
-      <button type="button" data-tray="swap" aria-pressed="false">교환</button>
-      <button type="button" data-tray="split" aria-pressed="false">분해</button>
-    </div>
-    <div class="tray" id="tray"></div>
+    <div class="tray" id="tray" role="group" aria-label="실험 방법"></div>
   </section>
 
   <dialog id="table" aria-labelledby="table-title">
-    <form method="dialog"><h2 id="table-title">재료 선택</h2><button>닫기</button></form>
-    <p>누른 만큼 플라스크에 들어가요. 아래 플라스크 목록을 누르면 하나씩 빠져요. 진한 테두리는 물질을 만들 수 있는 원소예요.</p>
+    <form method="dialog"><h2 id="table-title">골라 넣기</h2><button>닫기</button></form>
+    <p>누를 때마다 판에 타일이 하나씩 놓여요. +10은 열 개를 한 타일로 묶어 놓아요. 진한 테두리는 물질을 만들 수 있는 원소예요.</p>
     <div class="tabs">
       <button type="button" data-shelf="periodic" aria-pressed="true">원소</button>
       <button type="button" data-shelf="shelf" aria-pressed="false">만든 물질</button>
     </div>
     <div class="scroll"><div class="periodic" id="periodic"></div><div class="grid" id="shelf" hidden></div></div>
     <div class="atom" id="atom"></div>
-    <div class="row"><b id="fill" role="status"></b><div class="contents" id="picked" aria-label="플라스크 안"></div></div>
+    <b id="fill" role="status"></b>
   </dialog>
 
   <dialog id="book" aria-labelledby="book-title">
