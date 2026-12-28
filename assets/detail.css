@@ -31,6 +31,21 @@
   color: var(--muted);
 }
 .entry-delete[hidden] { display: none; }
+.entry-private {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 48px;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--purple);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.entry-private:hover { background: #f4edf8; }
+.entry-private-note { margin: 0 0 1rem; color: var(--muted); font-weight: 700; }
 .entry-delete:hover { background: #fdecef; color: #b3261e; }
 .entry-delete::before {
   --trash: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3'/></svg>");

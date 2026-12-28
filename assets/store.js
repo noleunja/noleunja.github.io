@@ -16,6 +16,7 @@ function buildCatalogIndex() {
     card,
     category: card.dataset.category,
     owner: card.dataset.owner,
+    private: 'private' in card.dataset,
     terms:normalizeSearch(`${card.querySelector('.card').textContent} ${card.dataset.search}`),
   }));
 }
@@ -44,8 +45,10 @@ function filterCatalog() {
   if (category === 'mine' && mineFilter.hidden) category = 'all';
 
   for (const entry of catalog) {
-    const matchesCategory = category === 'all'
-      || (category === 'mine' ? Boolean(entry.owner) && entry.owner === mineFilter.dataset.owner : category === entry.category);
+    // Private entries show up only under the owner's own filter.
+    const matchesCategory = category === 'mine'
+      ? Boolean(entry.owner) && entry.owner === mineFilter.dataset.owner
+      : !entry.private && (category === 'all' || category === entry.category);
     const matchesSearch = keywords.every((keyword) => entry.terms.includes(keyword));
     entry.card.hidden = !matchesCategory || !matchesSearch;
     if (!entry.card.hidden) count += 1;

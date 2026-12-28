@@ -19,6 +19,7 @@ const locales = {
     submissionWait: '등록은 10분에 한 번 할 수 있어요. 잠시 후 다시 시도해 주세요.',
     reserved: '‘노른자’가 들어간 별명은 쓸 수 없어요.',
     likeLabel: '좋아요',
+    private: '비공개',
   },
   en: {
     checking: 'Checking your membership.',
@@ -36,6 +37,7 @@ const locales = {
     submissionWait: 'You can register once every 10 minutes. Try again shortly.',
     reserved: 'Nicknames containing "Noleunja" are reserved.',
     likeLabel: 'Like',
+    private: 'Private',
   },
   es: {
     checking: 'Comprobando tu membresía.',
@@ -53,6 +55,7 @@ const locales = {
     submissionWait: 'Puedes registrar una vez cada 10 minutos. Inténtalo de nuevo en un rato.',
     reserved: 'Los apodos con "Noleunja" están reservados.',
     likeLabel: 'Me gusta',
+    private: 'Privado',
   },
   ja: {
     checking: '会員情報を確認しています。',
@@ -70,6 +73,7 @@ const locales = {
     submissionWait: '登録は10分に1回できます。しばらくしてからもう一度お試しください。',
     reserved: '「Noleunja」を含むニックネームは使えません。',
     likeLabel: 'いいね',
+    private: '非公開',
   },
 };
 const defaultThumbnail = '/assets/play-icon.png';
@@ -106,6 +110,7 @@ function buildSubmissionCard(data, id) {
   li.dataset.category = data.category;
   li.dataset.search = `${data.title ?? ''} ${data.description ?? ''}`;
   if (typeof data.uid === 'string') li.dataset.owner = data.uid;
+  if (data.private) li.dataset.private = '';
 
   const a = document.createElement('a');
   a.className = 'card';
@@ -113,7 +118,7 @@ function buildSubmissionCard(data, id) {
 
   const badge = document.createElement('span');
   badge.className = 'card-kind card-badge';
-  badge.textContent = copy.categories[data.category];
+  badge.textContent = copy.categories[data.category] + (data.private ? ` · ${copy.private}` : '');
 
   const art = document.createElement('div');
   art.className = 'card-art art-submission';
