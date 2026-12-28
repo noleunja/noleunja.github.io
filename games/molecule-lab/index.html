@@ -20,8 +20,8 @@
   <header class="bar">
     <a href="/" aria-label="노른자 플레이로 돌아가기">←</a>
     <h1>분자 실험실</h1>
-    <button id="mute" type="button" aria-pressed="false">소리 켜짐</button>
-    <button id="open-book" type="button">도감 <b id="count"></b></button>
+    <button id="mute" type="button" aria-pressed="false" aria-label="소리 끄기" title="소리"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+    <button id="open-book" type="button" title="도감"><svg viewBox="0 0 24 24" role="img" aria-label="도감"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zm0 0v14"/></svg> <b id="count"></b></button>
   </header>
 
   <section class="quest" aria-label="다음 목표">
@@ -41,6 +41,12 @@
 
   <section class="dock" id="dock" aria-label="실험 도구">
     <div class="board" id="board" role="group" aria-label="합치는 판"></div>
+    <div class="heat">
+      <label for="temp">온도</label>
+      <input id="temp" type="range" min="0" max="100" step="0.5" value="50">
+      <output id="temp-out" for="temp"></output>
+      <button id="room" type="button">실온</button>
+    </div>
     <p id="message" role="status">타일을 끌어서 다른 타일에 겹치면 합쳐져요. 타일을 누르면 플라스크에 담겨요.</p>
     <div class="row acts">
       <button type="button" id="spawn">원소 뽑기</button>
@@ -48,17 +54,11 @@
       <button type="button" id="join" aria-pressed="false">합치기</button>
       <button type="button" id="trash">버리기</button>
     </div>
-    <div class="row heat">
-      <label for="temp">온도</label>
-      <input id="temp" type="range" min="0" max="100" step="0.5" value="50">
-      <output id="temp-out" for="temp"></output>
-      <button id="room" type="button">실온</button>
-    </div>
     <div class="tray" id="tray" role="group" aria-label="실험 방법"></div>
   </section>
 
   <dialog id="table" aria-labelledby="table-title">
-    <form method="dialog"><h2 id="table-title">골라 넣기</h2><button>닫기</button></form>
+    <form method="dialog"><h2 id="table-title">골라 넣기</h2><button aria-label="닫기">✕</button></form>
     <p>누를 때마다 판에 타일이 하나씩 놓여요. +10은 열 개를 한 타일로 묶어 놓아요. 진한 테두리는 물질을 만들 수 있는 원소예요.</p>
     <div class="tabs">
       <button type="button" data-shelf="periodic" aria-pressed="true">원소</button>
@@ -70,7 +70,7 @@
   </dialog>
 
   <dialog id="book" aria-labelledby="book-title">
-    <form method="dialog"><h2 id="book-title">도감</h2><button>닫기</button></form>
+    <form method="dialog"><h2 id="book-title">도감</h2><button aria-label="닫기">✕</button></form>
     <p>점 세 개는 고체, 액체, 기체 상태를 본 기록이에요. 카드를 누르면 다음 목표가 돼요.</p>
     <h3>물질</h3>
     <div class="grid" id="book-molecules"></div>

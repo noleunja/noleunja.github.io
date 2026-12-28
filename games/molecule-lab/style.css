@@ -15,6 +15,9 @@ sub { font-size: .7em; line-height: 0; }
 .bar > * { pointer-events: auto; }
 .bar a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); color: inherit; text-decoration: none; font-size: 18px; }
 .bar h1 { margin-right: auto; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.bar button { display: flex; align-items: center; gap: 6px; padding: 0 9px; }
+.bar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#mute[aria-pressed=true] .on, #mute[aria-pressed=false] .off { display: none; }
 .quest { position: fixed; top: 62px; left: 12px; display: flex; align-items: center; gap: 8px; max-width: min(560px, calc(100vw - 24px)); padding: 8px 8px 8px 14px; border-radius: 10px; background: #fff3b8; box-shadow: 0 2px 8px rgba(20, 49, 44, .16); }
 .quest p { flex: 1; font-weight: 600; }
 .quest button { background: none; border-color: #d3bf62; }
@@ -39,7 +42,7 @@ sub { font-size: .7em; line-height: 0; }
 .atom .use { margin-top: 4px; }
 #card-eq { font-weight: 600; color: var(--ink); }
 
-.dock { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(1180px, calc(100vw - 24px)); display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto auto 1fr; gap: 8px 16px; padding: 12px 14px; border-radius: 14px; background: rgba(230, 240, 236, .96); box-shadow: 0 6px 24px rgba(20, 49, 44, .28); }
+.dock { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(1180px, calc(100vw - 24px)); display: grid; grid-template-columns: minmax(0, 3fr) 58px minmax(0, 2fr); grid-template-rows: auto auto 1fr; gap: 8px 16px; padding: 12px 14px; border-radius: 14px; background: rgba(230, 240, 236, .96); box-shadow: 0 6px 24px rgba(20, 49, 44, .28); }
 .board { grid-row: 1 / -1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-auto-rows: 66px; gap: 5px; align-content: center; touch-action: none; user-select: none; -webkit-user-select: none; }
 .cell { position: relative; min-width: 0; min-height: 0; padding: 2px; display: grid; align-content: center; justify-items: center; line-height: 1.1; border: 0; border-radius: 10px; background: #cfdfd9; box-shadow: inset 0 2px 0 #b3c9c1; touch-action: none; }
 .cell b { max-width: 100%; font-size: 18px; font-weight: 800; overflow-wrap: anywhere; text-align: center; }
@@ -61,12 +64,15 @@ sub { font-size: .7em; line-height: 0; }
 /* 높이를 고정해야 안내가 바뀌어도 판이 움직이지 않는다 */
 #message { height: 4.35em; overflow: auto; font-weight: 600; }
 .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.heat input { flex: 1; min-width: 60px; height: 32px; margin: 0; appearance: none; background: none; cursor: pointer; }
-.heat input::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--cold), #cfe3ee 50%, #f3b23c 72%, var(--go)); }
-.heat input::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--cold), #cfe3ee 50%, #f3b23c 72%, var(--go)); }
-.heat input::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -8px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); }
+.heat { grid-row: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 0; font-size: 13px; }
+/* 아래가 차갑고 위가 뜨거운 세로 막대 */
+.heat input { flex: 1 1 0; min-height: 0; width: 32px; margin: 0; writing-mode: vertical-lr; direction: rtl; appearance: none; background: none; cursor: pointer; touch-action: none; }
+.heat input::-webkit-slider-runnable-track { width: 10px; border-radius: 5px; background: linear-gradient(0deg, var(--cold), #cfe3ee 50%, #f3b23c 72%, var(--go)); }
+.heat input::-moz-range-track { width: 10px; border-radius: 5px; background: linear-gradient(0deg, var(--cold), #cfe3ee 50%, #f3b23c 72%, var(--go)); }
+.heat input::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-left: -8px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); }
 .heat input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); }
-.heat output { width: 66px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.heat output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.heat button { width: 100%; padding: 0; }
 .acts button { flex: 1; padding: 0 6px; }
 #spawn { background: var(--go); border-color: var(--go); color: #fff; }
 .puts { display: flex; gap: 6px; }
@@ -78,9 +84,10 @@ sub { font-size: .7em; line-height: 0; }
 .tray button small { font-size: 12px; font-weight: 500; }
 .tray p { color: var(--soft); font-size: 14px; }
 
-dialog { width: min(860px, calc(100vw - 24px)); max-height: 86vh; padding: 18px; border: 0; border-radius: 14px; background: var(--paper); color: inherit; }
+dialog { width: min(860px, calc(100vw - 24px)); max-height: 86vh; padding: 0 18px 18px; border: 0; border-radius: 14px; background: var(--paper); color: inherit; }
 dialog::backdrop { background: rgba(12, 32, 28, .55); }
-dialog form { display: flex; justify-content: space-between; align-items: center; }
+dialog form { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 18px 0 8px; background: var(--paper); }
+dialog form button { width: 40px; padding: 0; font-size: 18px; }
 dialog h3 { margin: 16px 0 8px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .grid button { height: auto; min-height: 74px; padding: 8px 10px; text-align: left; white-space: normal; display: grid; align-content: start; line-height: 1.3; }
@@ -114,7 +121,7 @@ dialog h3 { margin: 16px 0 8px; }
 
 @media (max-width: 760px) {
   body { font-size: 14px; }
-  .dock { grid-template: none / minmax(0, 1fr); left: 0; right: 0; bottom: 0; width: auto; transform: none; border-radius: 14px 14px 0 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 7px; }
+  .dock { grid-template: none / minmax(0, 1fr) 52px; left: 0; right: 0; bottom: 0; width: auto; transform: none; border-radius: 14px 14px 0 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 7px; }
   .quest { right: 12px; padding-left: 10px; }
   .quest button { padding: 0 9px; }
   .card { top: auto; bottom: calc(var(--dock, 300px) + 8px); left: 12px; right: 12px; width: auto; max-height: 84px; padding: 8px 12px; gap: 4px; }
@@ -122,6 +129,8 @@ dialog h3 { margin: 16px 0 8px; }
   .card h2 small { display: inline; font-size: 14px; }
   .card .use { font-size: 13px; padding: 4px 8px; }
   #card-temps { order: 1; }
+  .dock > :not(.board, .heat) { grid-column: 1 / -1; }
+  .heat { grid-row: auto; }
   .board { grid-row: auto; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 48px; }
   .cell b { font-size: 16px; }
   .cell .long { font-size: 10px; letter-spacing: -.04em; }
@@ -132,7 +141,8 @@ dialog h3 { margin: 16px 0 8px; }
   .atom .formula { min-width: 84px; max-width: 120px; font-size: 16px; overflow-wrap: anywhere; }
   .atom h3 { font-size: 16px; }
   .atom button { margin-top: 4px; min-height: 36px; padding: 0 8px; font-size: 13px; }
-  #table { height: 96dvh; max-height: 96dvh; padding: 12px; }
+  #table { height: 96dvh; max-height: 96dvh; padding: 0 12px 12px; }
+  #table form { padding-top: 12px; }
   #table > p { font-size: 12px; }
   .periodic small { display: none; }
   .periodic button { padding: 2px; justify-items: center; }

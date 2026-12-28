@@ -877,7 +877,7 @@ addEventListener('pointerup', (e) => {
 addEventListener('pointercancel', () => { dragAt = null; endDrag(); });
 // 키보드로 누르면 포인터 이벤트 없이 click만 온다(detail 0)
 $('board').addEventListener('click', (e) => { const cell = e.target.closest('.cell'); if (cell && e.detail === 0) tap(+cell.dataset.i); });
-const drawMute = () => { $('mute').textContent = muted ? '소리 꺼짐' : '소리 켜짐'; $('mute').setAttribute('aria-pressed', muted); };
+const drawMute = () => $('mute').setAttribute('aria-pressed', muted);
 $('mute').addEventListener('click', () => { muted = !muted; save(); drawMute(); });
 $('open-book').addEventListener('click', () => {
   const dots = (id) => ['solid', 'liquid', 'gas'].map((s) => (found[id].includes(s) ? '●' : '○')).join('');
