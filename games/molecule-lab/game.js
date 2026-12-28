@@ -383,7 +383,7 @@ function drawBoard() {
   });
   $('fill').textContent = `판에 놓인 타일 ${board.length - room()}/${board.length}`;
   $('spawn').disabled = !room();
-  $('trash').disabled = active < 0;
+  $('trash').disabled = !board.some(Boolean);
   const all = board.flatMap((t) => t ?? []);
   document.querySelectorAll('#table [data-add]').forEach((b) => { const n = all.filter((id) => id === b.dataset.add).length; if (n) b.dataset.count = n; else delete b.dataset.count; });
 }
@@ -863,7 +863,14 @@ $('room').addEventListener('click', () => { $('temp').value = 50; heatTo(); });
 $('hint').addEventListener('click', () => { hintOn = !hintOn; drawQuest(); });
 $('skip').addEventListener('click', () => { nextQuest(quest); drawQuest(); });
 $('spawn').addEventListener('click', () => put(nextElement()));
-$('trash').addEventListener('click', () => discard(active));
+$('trash').addEventListener('click', () => {
+  if (busy) return;
+  board.fill(null); load(-1);
+  say('판을 모두 비웠어요. 하나만 버리려면 타일을 휴지통으로 끌어 놓으세요.');
+  draw();
+});
+// 끌 수 없는 키보드에서는 Delete로 하나만 버린다
+$('board').addEventListener('keydown', (e) => { if (e.key === 'Delete' || e.key === 'Backspace') discard(cells.indexOf(e.target)); });
 // 끌면 겹쳐 합치고, 움직이지 않고 떼면 플라스크에 담는다
 const inside = (el, x, y) => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
 // 칸 사이를 짚어도 가장 가까운 칸으로 본다. 판 밖이면 undefined
