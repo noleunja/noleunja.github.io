@@ -1,48 +1,74 @@
 <!doctype html>
 <html lang="ko">
-<head><meta name="robots" content="noindex" data-private>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#eef0f2">
-  <title>신기한 수학 전시관 · 노른자 플레이</title>
-  <meta name="description" content="예상하고, 직접 움직여 보고, 이유를 알아내는 3D 수학 퍼즐 8가지.">
-  <link rel="canonical" href="https://play.noleunja.com/details/math-museum/">
-  <link rel="icon" href="/assets/play-icon.png">
-  <link rel="stylesheet" href="./style.css">
-  <script type="importmap">{"imports":{"three":"/games/valehaven/vendor/three.module.min.js"}}</script>
-  <script type="module" src="./main.js"></script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
-  <script src="/assets/analytics.js?v=consent"></script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>비공개 콘텐츠예요.</title>
+<style>body{min-height:100vh;margin:0;display:grid;place-content:center;gap:12px;text-align:center;background:#fbfaf7;color:#2b1d3e;font:700 1rem system-ui}a{color:#613da5}</style>
 </head>
-<body><main data-private style="position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#fbfaf7;color:#2b1d3e;font:700 1rem system-ui"><p>비공개 콘텐츠예요.</p><a href="/" style="color:#613da5">노른자 플레이로 가기</a></main><template data-private>
-  <header class="bar">
-    <a id="back" href="/" aria-label="노른자 플레이로 돌아가기">←</a>
-    <h1 id="title" tabindex="-1">신기한 수학 전시관</h1>
-    <p id="progress"></p>
-  </header>
-  <main id="stage">
-    <canvas id="scene" aria-label="3D 전시물. 끌어서 돌려 볼 수 있어요."></canvas>
-    <nav id="shelf" aria-label="전시실"></nav>
-  </main>
-  <aside id="panel" hidden>
-    <section id="guess" hidden>
-      <h2>먼저 예상해 보세요</h2>
-      <p id="question"></p>
-      <div class="options" id="options"></div>
-    </section>
-    <section id="play" hidden>
-      <ol id="goals"></ol>
-      <p id="readout"></p>
-      <p id="message" role="status"></p>
-      <div id="controls"></div>
-      <button id="hint" type="button">힌트 보기</button>
-    </section>
-    <section id="why" hidden>
-      <h2 id="why-title" tabindex="-1">왜 그럴까요?</h2>
-      <p id="verdict"></p>
-      <div id="why-text"></div>
-      <a class="primary" id="next"></a>
-    </section>
-  </aside>
-</template><!--private--></body>
+<body>
+<p>비공개 콘텐츠예요.</p>
+<a href="/">노른자 플레이로 가기</a>
+<script type="text/plain" id="private-page">&lt;!doctype html>
+&lt;html lang="ko">
+&lt;head>
+  &lt;meta charset="utf-8">
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  &lt;meta name="theme-color" content="#eef0f2">
+  &lt;title>신기한 수학 전시관 · 노른자 플레이&lt;/title>
+  &lt;meta name="description" content="예상하고, 직접 움직여 보고, 이유를 알아내는 3D 수학 퍼즐 8가지.">
+  &lt;link rel="canonical" href="https://play.noleunja.com/details/math-museum/">
+  &lt;link rel="icon" href="/assets/play-icon.png">
+  &lt;link rel="stylesheet" href="./style.css">
+  &lt;script type="importmap">{"imports":{"three":"/games/valehaven/vendor/three.module.min.js"}}&lt;/script>
+  &lt;script type="module" src="./main.js">&lt;/script>
+  &lt;script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F">&lt;/script>
+  &lt;script src="/assets/analytics.js?v=consent">&lt;/script>
+&lt;/head>
+&lt;body>
+  &lt;header class="bar">
+    &lt;a id="back" href="/" aria-label="노른자 플레이로 돌아가기">←&lt;/a>
+    &lt;h1 id="title" tabindex="-1">신기한 수학 전시관&lt;/h1>
+    &lt;p id="progress">&lt;/p>
+  &lt;/header>
+  &lt;main id="stage">
+    &lt;canvas id="scene" aria-label="3D 전시물. 끌어서 돌려 볼 수 있어요.">&lt;/canvas>
+    &lt;nav id="shelf" aria-label="전시실">&lt;/nav>
+  &lt;/main>
+  &lt;aside id="panel" hidden>
+    &lt;section id="guess" hidden>
+      &lt;h2>먼저 예상해 보세요&lt;/h2>
+      &lt;p id="question">&lt;/p>
+      &lt;div class="options" id="options">&lt;/div>
+    &lt;/section>
+    &lt;section id="play" hidden>
+      &lt;ol id="goals">&lt;/ol>
+      &lt;p id="readout">&lt;/p>
+      &lt;p id="message" role="status">&lt;/p>
+      &lt;div id="controls">&lt;/div>
+      &lt;button id="hint" type="button">힌트 보기&lt;/button>
+    &lt;/section>
+    &lt;section id="why" hidden>
+      &lt;h2 id="why-title" tabindex="-1">왜 그럴까요?&lt;/h2>
+      &lt;p id="verdict">&lt;/p>
+      &lt;div id="why-text">&lt;/div>
+      &lt;a class="primary" id="next">&lt;/a>
+    &lt;/section>
+  &lt;/aside>
+&lt;/body>
+&lt;/html>
+</script>
+<script>
+{
+  let member;
+  try { member = localStorage.getItem('play-member'); } catch {}
+  if (member && member === '7g8hKPnArRWkJW5vZBZjMtnG6Dg1') {
+    document.body.hidden = true;
+    const page = document.getElementById('private-page').textContent.replaceAll('&lt;', '<').replaceAll('&amp;', '&');
+    addEventListener('load', () => setTimeout(() => { document.open(); document.write(page); document.close(); }));
+  }
+}
+</script>
+</body>
 </html>

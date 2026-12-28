@@ -147,6 +147,10 @@ button { cursor: pointer; }
 }
 
 .has-card-share .card-body { padding-block-end: 3rem; }
+.card-private { position: absolute; z-index: 2; inset-block-end: 0.35rem; inset-inline-start: 0.65rem; min-height: 44px; padding: 0 0.5rem; border: 0; border-radius: 12px; background: transparent; color: var(--purple); font-size: 0.8rem; font-weight: 800; }
+.card-private:hover:enabled { background: #f7effc; }
+.card-private:disabled { color: var(--muted); }
+.cards:not([data-mine]) :is(.card-private, .card-visibility) { display: none; }
 .has-card-share .card-like { inset-inline-end: calc(0.65rem + 48px); }
 .card-share {
   position: absolute;

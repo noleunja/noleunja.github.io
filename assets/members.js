@@ -20,6 +20,10 @@ const locales = {
     reserved: '‘노른자’가 들어간 별명은 쓸 수 없어요.',
     likeLabel: '좋아요',
     private: '비공개',
+    public: '공개',
+    makePrivate: '비공개로 전환',
+    makePublic: '공개로 전환',
+    privacyPending: '반영 대기 중',
   },
   en: {
     checking: 'Checking your membership.',
@@ -38,6 +42,10 @@ const locales = {
     reserved: 'Nicknames containing "Noleunja" are reserved.',
     likeLabel: 'Like',
     private: 'Private',
+    public: 'Public',
+    makePrivate: 'Make private',
+    makePublic: 'Make public',
+    privacyPending: 'Update pending',
   },
   es: {
     checking: 'Comprobando tu membresía.',
@@ -56,6 +64,10 @@ const locales = {
     reserved: 'Los apodos con "Noleunja" están reservados.',
     likeLabel: 'Me gusta',
     private: 'Privado',
+    public: 'Público',
+    makePrivate: 'Hacer privado',
+    makePublic: 'Hacer público',
+    privacyPending: 'Cambio pendiente',
   },
   ja: {
     checking: '会員情報を確認しています。',
@@ -74,6 +86,10 @@ const locales = {
     reserved: '「Noleunja」を含むニックネームは使えません。',
     likeLabel: 'いいね',
     private: '非公開',
+    public: '公開',
+    makePrivate: '非公開にする',
+    makePublic: '公開する',
+    privacyPending: '反映待ち',
   },
 };
 const defaultThumbnail = '/assets/play-icon.png';
@@ -111,6 +127,7 @@ function buildSubmissionCard(data, id) {
   li.dataset.search = `${data.title ?? ''} ${data.description ?? ''}`;
   if (typeof data.uid === 'string') li.dataset.owner = data.uid;
   if (data.private) li.dataset.private = '';
+  if (data.adminPrivate) li.dataset.locked = '';
 
   const a = document.createElement('a');
   a.className = 'card';
@@ -118,7 +135,7 @@ function buildSubmissionCard(data, id) {
 
   const badge = document.createElement('span');
   badge.className = 'card-kind card-badge';
-  badge.textContent = copy.categories[data.category] + (data.private ? ` · ${copy.private}` : '');
+  badge.textContent = copy.categories[data.category];
 
   const art = document.createElement('div');
   art.className = 'card-art art-submission';
@@ -260,7 +277,64 @@ async function initializeMembers() {
     if (mineFilter) {
       mineFilter.hidden = !profile;
       mineFilter.dataset.owner = profile?.uid ?? '';
+      renderPrivacy();
       document.dispatchEvent(new CustomEvent('playcatalog:updated'));
+    }
+  }
+
+  // Built-in entries are static pages, so the worker applies those changes a few minutes later.
+  const pendingEdits = new Set();
+
+  // The owner's private/public label and switch on each of their cards; play.css shows them only under "MY".
+  function renderPrivacy() {
+    for (const card of document.querySelectorAll('#catalog-results > li[data-owner]')) {
+      for (const old of card.querySelectorAll('.card-private, .card-visibility')) old.remove();
+      const key = card.querySelector('.card-like')?.dataset.likeKey;
+      if (!member || card.dataset.owner !== member.uid || !key) continue;
+      const isPrivate = 'private' in card.dataset;
+      card.querySelector('.card-badge').append(Object.assign(document.createElement('span'), { className: 'card-visibility', textContent: ` · ${isPrivate ? copy.private : copy.public}` }));
+      // Only the admin page can undo its own hiding.
+      if ('locked' in card.dataset) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'card-private';
+      button.disabled = pendingEdits.has(key);
+      button.textContent = pendingEdits.has(key) ? copy.privacyPending : isPrivate ? copy.makePublic : copy.makePrivate;
+      button.setAttribute('aria-label', `${button.textContent} · ${card.querySelector('h3').textContent}`);
+      button.addEventListener('click', () => switchPrivacy(card, key, button));
+      card.append(button);
+    }
+  }
+
+  async function switchPrivacy(card, key, button) {
+    const hide = !('private' in card.dataset);
+    button.disabled = true;
+    try {
+      if (/^s-[A-Za-z0-9]+$/.test(key)) {
+        await firestore.updateDoc(firestore.doc(db, 'playSubmissions', key.slice(2)), { private: hide });
+        if (hide) card.dataset.private = '';
+        else delete card.dataset.private;
+      } else {
+        await firestore.setDoc(firestore.doc(db, 'playContentEdits', key), { action: hide ? 'hide' : 'show', status: 'pending', createdAt: firestore.serverTimestamp() });
+        pendingEdits.add(key);
+      }
+      renderPrivacy();
+      document.dispatchEvent(new CustomEvent('playcatalog:updated'));
+    } catch {
+      button.disabled = false;
+      window.alert(copy.unavailable);
+    }
+  }
+
+  async function loadPendingEdits(revision) {
+    try {
+      const snapshot = await firestore.getDocs(firestore.query(firestore.collection(db, 'playContentEdits'), firestore.where('status', '==', 'pending')));
+      if (authRevision !== revision) return;
+      pendingEdits.clear();
+      snapshot.forEach((docSnap) => pendingEdits.add(docSnap.id));
+      renderPrivacy();
+    } catch {
+      // The switches still work; the rules refuse a second request while one is waiting.
     }
   }
 
@@ -282,6 +356,7 @@ async function initializeMembers() {
       });
       list.append(fragment);
       setupLikes(list.querySelectorAll('.card-like[hidden]'));
+      renderPrivacy();
       document.dispatchEvent(new CustomEvent('playcatalog:updated'));
     } catch {
       // The built-in catalog still works when submissions can't load.
@@ -442,6 +517,13 @@ async function initializeMembers() {
     const revision = ++authRevision;
     member = undefined;
     renderProfile();
+    try {
+      // Pages of private built-in entries open only for this member.
+      if (user) localStorage.setItem('play-member', user.uid);
+      else localStorage.removeItem('play-member');
+    } catch {
+      // Blocked storage only keeps those pages closed.
+    }
     accountButton.hidden = false;
     accountButton.disabled = Boolean(user);
     if (!user) return;
@@ -453,6 +535,7 @@ async function initializeMembers() {
       member = { uid: user.uid, email: user.email, nickname: savedNickname, photoURL: user.photoURL };
       renderProfile(member);
       loadMyLikes(user.uid, revision);
+      if (user.email === 'noleunja.lab@gmail.com') loadPendingEdits(revision);
       showMessage(isNew ? copy.ready : '');
       if (isNew) {
         if (!dialog.open) dialog.showModal();

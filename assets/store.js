@@ -58,6 +58,7 @@ function filterCatalog() {
     button.setAttribute('aria-pressed', String(button.dataset.filter === category));
   }
 
+  document.querySelector('#catalog-results').toggleAttribute('data-mine', category === 'mine');
   empty.hidden = count !== 0;
   const countMessage = count === 1 ? status.dataset.one : status.dataset.many;
   status.textContent = count ? countMessage.replace('{count}', number.format(count)) : emptyMessage;

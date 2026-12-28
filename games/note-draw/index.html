@@ -1,65 +1,91 @@
 <!doctype html>
 <html lang="ko">
-<head><meta name="robots" content="noindex" data-private>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbfaf7">
-  <meta name="description" content="멜로디를 듣고 오선지에 음표를 직접 그려 맞추는 노른자 플레이 음악 게임.">
-  <title>음표 그리기 · 노른자 플레이</title>
-  <link rel="icon" href="/assets/play-icon.png">
-  <link rel="stylesheet" href="/assets/play.css">
-  <link rel="stylesheet" href="./game.css?v=ranking">
-  <script type="module" src="./game.js?v=ranking"></script>
-  <script type="module" src="/assets/ranking.js?v=names"></script>
-  <link rel="manifest" href="/play.webmanifest">
-  <link rel="apple-touch-icon" href="/assets/play-app-180.png">
-  <script src="/assets/play-pwa.js?v=language-menu" defer></script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
-  <script src="/assets/analytics.js?v=consent"></script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>비공개 콘텐츠예요.</title>
+<style>body{min-height:100vh;margin:0;display:grid;place-content:center;gap:12px;text-align:center;background:#fbfaf7;color:#2b1d3e;font:700 1rem system-ui}a{color:#613da5}</style>
 </head>
-<body><main data-private style="position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#fbfaf7;color:#2b1d3e;font:700 1rem system-ui"><p>비공개 콘텐츠예요.</p><a href="/" style="color:#613da5">노른자 플레이로 가기</a></main><template data-private>
-  <header class="top">
-    <div class="top-inner">
-      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true"><span></span></span><span>노른자<span class="brand-play"> 플레이</span></span></a>
-    </div>
-  </header>
-  <main class="game">
-    <h1>음표 그리기</h1>
-    <dl class="scoreboard">
-      <div><dt>점수</dt><dd id="score">0</dd></div>
-      <div><dt>최고 기록</dt><dd id="best">0</dd></div>
-      <div><dt>남은 기회</dt><dd id="lives">3</dd></div>
-    </dl>
-    <div class="board">
-      <canvas id="staff" tabindex="0" role="application" aria-label="음표를 그리는 오선지" aria-describedby="game-instructions"></canvas>
-      <div class="game-overlay" id="overlay">
-        <p class="game-result" id="result" role="status"></p>
-        <form class="ranking-form" id="ranking-form" hidden>
-          <label class="sr-only" for="ranking-name">순위에 남길 이름</label>
-          <input id="ranking-name" maxlength="24" autocomplete="nickname" enterkeyhint="done">
-          <button type="submit">순위 등록</button>
-        </form>
-        <button id="start" class="feature-action" type="button"><span class="play-triangle" aria-hidden="true"></span><span id="start-label">게임 시작</span></button>
-      </div>
-    </div>
-    <p class="game-status" id="status" role="status"></p>
-    <fieldset class="nudge" id="nudge" aria-label="음표 고치기" disabled>
-      <button type="button" data-key="ArrowLeft">◀ 이전</button>
-      <button type="button" data-key="ArrowDown">▼ 낮게</button>
-      <button type="button" data-key="ArrowUp">▲ 높게</button>
-      <button type="button" data-key="ArrowRight">다음 ▶</button>
-    </fieldset>
-    <div class="controls">
-      <button id="listen" type="button" disabled>다시 듣기</button>
-      <button id="check" class="feature-action" type="button" disabled>정답 확인</button>
-    </div>
-    <p class="game-instructions" id="game-instructions">소리를 켜고 멜로디를 들은 뒤, 오선지에 음표를 손가락이나 마우스로 그려요. 보라색 첫 음은 미리 알려 드려요. 음의 높이만 맞으면 정답이고, 박자는 자동으로 채워져요. 음이 어긋나면 다시 그리거나, ◀▶로 자리를 고르고 ▲▼로 한 음씩 옮겨요. 아래 숫자를 눌러도 자리를 고를 수 있어요. 키보드는 방향키를 써요.</p>
-    <section class="ranking" aria-labelledby="ranking-title">
-      <h2 id="ranking-title">순위</h2>
-      <ol id="ranking-list" data-game="note-draw"></ol>
-      <p class="ranking-status" id="ranking-status" role="status">순위를 불러오고 있어요.</p>
-    </section>
-    <noscript><p>게임을 플레이하려면 JavaScript를 켜 주세요.</p></noscript>
-  </main>
-</template><!--private--></body>
+<body>
+<p>비공개 콘텐츠예요.</p>
+<a href="/">노른자 플레이로 가기</a>
+<script type="text/plain" id="private-page">&lt;!doctype html>
+&lt;html lang="ko">
+&lt;head>
+  &lt;meta charset="utf-8">
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1">
+  &lt;meta name="theme-color" content="#fbfaf7">
+  &lt;meta name="description" content="멜로디를 듣고 오선지에 음표를 직접 그려 맞추는 노른자 플레이 음악 게임.">
+  &lt;title>음표 그리기 · 노른자 플레이&lt;/title>
+  &lt;link rel="icon" href="/assets/play-icon.png">
+  &lt;link rel="stylesheet" href="/assets/play.css">
+  &lt;link rel="stylesheet" href="./game.css?v=ranking">
+  &lt;script type="module" src="./game.js?v=ranking">&lt;/script>
+  &lt;script type="module" src="/assets/ranking.js?v=names">&lt;/script>
+  &lt;link rel="manifest" href="/play.webmanifest">
+  &lt;link rel="apple-touch-icon" href="/assets/play-app-180.png">
+  &lt;script src="/assets/play-pwa.js?v=language-menu" defer>&lt;/script>
+  &lt;script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F">&lt;/script>
+  &lt;script src="/assets/analytics.js?v=consent">&lt;/script>
+&lt;/head>
+&lt;body>
+  &lt;header class="top">
+    &lt;div class="top-inner">
+      &lt;a class="brand" href="/">&lt;span class="brand-icon" aria-hidden="true">&lt;span>&lt;/span>&lt;/span>&lt;span>노른자&lt;span class="brand-play"> 플레이&lt;/span>&lt;/span>&lt;/a>
+    &lt;/div>
+  &lt;/header>
+  &lt;main class="game">
+    &lt;h1>음표 그리기&lt;/h1>
+    &lt;dl class="scoreboard">
+      &lt;div>&lt;dt>점수&lt;/dt>&lt;dd id="score">0&lt;/dd>&lt;/div>
+      &lt;div>&lt;dt>최고 기록&lt;/dt>&lt;dd id="best">0&lt;/dd>&lt;/div>
+      &lt;div>&lt;dt>남은 기회&lt;/dt>&lt;dd id="lives">3&lt;/dd>&lt;/div>
+    &lt;/dl>
+    &lt;div class="board">
+      &lt;canvas id="staff" tabindex="0" role="application" aria-label="음표를 그리는 오선지" aria-describedby="game-instructions">&lt;/canvas>
+      &lt;div class="game-overlay" id="overlay">
+        &lt;p class="game-result" id="result" role="status">&lt;/p>
+        &lt;form class="ranking-form" id="ranking-form" hidden>
+          &lt;label class="sr-only" for="ranking-name">순위에 남길 이름&lt;/label>
+          &lt;input id="ranking-name" maxlength="24" autocomplete="nickname" enterkeyhint="done">
+          &lt;button type="submit">순위 등록&lt;/button>
+        &lt;/form>
+        &lt;button id="start" class="feature-action" type="button">&lt;span class="play-triangle" aria-hidden="true">&lt;/span>&lt;span id="start-label">게임 시작&lt;/span>&lt;/button>
+      &lt;/div>
+    &lt;/div>
+    &lt;p class="game-status" id="status" role="status">&lt;/p>
+    &lt;fieldset class="nudge" id="nudge" aria-label="음표 고치기" disabled>
+      &lt;button type="button" data-key="ArrowLeft">◀ 이전&lt;/button>
+      &lt;button type="button" data-key="ArrowDown">▼ 낮게&lt;/button>
+      &lt;button type="button" data-key="ArrowUp">▲ 높게&lt;/button>
+      &lt;button type="button" data-key="ArrowRight">다음 ▶&lt;/button>
+    &lt;/fieldset>
+    &lt;div class="controls">
+      &lt;button id="listen" type="button" disabled>다시 듣기&lt;/button>
+      &lt;button id="check" class="feature-action" type="button" disabled>정답 확인&lt;/button>
+    &lt;/div>
+    &lt;p class="game-instructions" id="game-instructions">소리를 켜고 멜로디를 들은 뒤, 오선지에 음표를 손가락이나 마우스로 그려요. 보라색 첫 음은 미리 알려 드려요. 음의 높이만 맞으면 정답이고, 박자는 자동으로 채워져요. 음이 어긋나면 다시 그리거나, ◀▶로 자리를 고르고 ▲▼로 한 음씩 옮겨요. 아래 숫자를 눌러도 자리를 고를 수 있어요. 키보드는 방향키를 써요.&lt;/p>
+    &lt;section class="ranking" aria-labelledby="ranking-title">
+      &lt;h2 id="ranking-title">순위&lt;/h2>
+      &lt;ol id="ranking-list" data-game="note-draw">&lt;/ol>
+      &lt;p class="ranking-status" id="ranking-status" role="status">순위를 불러오고 있어요.&lt;/p>
+    &lt;/section>
+    &lt;noscript>&lt;p>게임을 플레이하려면 JavaScript를 켜 주세요.&lt;/p>&lt;/noscript>
+  &lt;/main>
+&lt;/body>
+&lt;/html>
+</script>
+<script>
+{
+  let member;
+  try { member = localStorage.getItem('play-member'); } catch {}
+  if (member && member === '7g8hKPnArRWkJW5vZBZjMtnG6Dg1') {
+    document.body.hidden = true;
+    const page = document.getElementById('private-page').textContent.replaceAll('&lt;', '<').replaceAll('&amp;', '&');
+    addEventListener('load', () => setTimeout(() => { document.open(); document.write(page); document.close(); }));
+  }
+}
+</script>
+</body>
 </html>
