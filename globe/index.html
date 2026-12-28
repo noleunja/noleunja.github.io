@@ -35,7 +35,7 @@
   #card small { color: #9fb3cc; }
   #status { left: 50%; bottom: 44px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(8, 14, 24, .62); font-size: 12px; white-space: nowrap; }
   #credit { left: 16px; right: 16px; bottom: 10px; margin: 0; color: #71829a; font-size: 10.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  #credit a { color: inherit; }
+  #credit a, #source a { color: inherit; }
   .lab.event::before { background: #ffd166; }
   .lab.event > span { padding: 0 4px; margin: 0 -2px; border-radius: 4px; background: rgba(8, 14, 24, .5); }
   .history #hud::before { content: ""; position: fixed; inset: 0 0 auto; height: 130px; z-index: -1; background: linear-gradient(rgba(0, 0, 0, .75), transparent); }
@@ -63,6 +63,7 @@
   #history article:lang(ko) { word-break: keep-all; }
   #when { color: #ffd166; font-weight: 600; }
   #place { font-weight: 600; }
+  #source { font-size: 12.5px; opacity: .8; overflow-wrap: anywhere; }
   #hereNow { color: #9fb3cc; font-size: 12.5px; min-height: 1.5em; }
   #steps { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
   .history #credit { right: auto; max-width: calc(100vw - 32px); padding: 2px 8px; margin-left: -8px; border-radius: 6px; background: rgba(8, 14, 24, .72); }
@@ -73,6 +74,7 @@
   #links div { display: flex; flex-wrap: wrap; gap: 4px; }
   #links button { padding: 4px 9px; font-size: 12.5px; text-align: left; }
   #steps { margin-top: 12px; }
+  #goYear { font: inherit; width: 5em; color: inherit; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .25); border-radius: 8px; padding: 5px 8px; }
   #events { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 3px; }
   #events button { width: 100%; text-align: left; display: flex; gap: 10px; background: none; }
   #events span { flex: 0 0 122px; font-size: 12.5px; opacity: .75; font-variant-numeric: tabular-nums; }
@@ -111,9 +113,9 @@
 </div>
 <aside id="history" class="ui" hidden>
   <nav id="eras"></nav>
-  <article aria-live="polite"><div id="when"></div><h2 id="what"></h2><p id="story"></p><p id="place"></p><p id="hereNow"></p></article>
+  <article aria-live="polite"><div id="when"></div><h2 id="what"></h2><p id="story"></p><p id="place"></p><p id="source"><span data-t="source"></span>: <a target="_blank" rel="noopener"></a></p><p id="hereNow"></p></article>
   <div id="links"></div>
-  <div id="steps"><button type="button" id="prev" data-t="prev"></button><span id="count"></span><button type="button" id="next" data-t="next"></button></div>
+  <div id="steps"><button type="button" id="prev" data-t="prev"></button><span><input id="goYear" type="number" min="-7000000" max="2026"> <span id="count"></span></span><button type="button" id="next" data-t="next"></button></div>
   <ol id="events"></ol>
 </aside>
 <aside id="card" class="ui" aria-live="polite" hidden></aside>
@@ -157,6 +159,9 @@ const T = {
   eras: ['시대', 'Eras', 'Épocas', '時代'],
   causes: ['이 사건에 영향을 준 사건', 'Influenced by', 'Influido por', 'この出来事に影響を与えた出来事'],
   effects: ['이 사건이 영향을 준 사건', 'Went on to influence', 'Influyó en', 'この出来事が影響を与えた出来事'],
+  year: ['연도', 'Year', 'Año', '年'],
+  goYear: ['연도로 이동. 기원전은 음수', 'Go to a year; negative for BCE', 'Ir a un año; negativo para a. C.', '年へ移動。紀元前は負の数'],
+  source: ['출처', 'Source', 'Fuente', '出典'],
   prev: ['← 이전', '← Previous', '← Anterior', '← 前へ'],
   next: ['다음 →', 'Next →', 'Siguiente →', '次へ →'],
   hereNow: [(w, h) => `지금 이곳은 ${w}, 현지 시각 ${h}`, (w, h) => `Here right now: ${w}, local time ${h}`, (w, h) => `Aquí ahora: ${w}, hora local ${h}`, (w, h) => `現在のこの場所: ${w}、現地時刻 ${h}`],
@@ -623,10 +628,10 @@ void main() {
 }`,
 });
 const ARC = { quiet: arcMaterial('#dfe8f5', 0.3, 0), cause: arcMaterial('#6fd0ff', 0.5, 0.5), effect: arcMaterial('#ff9d5c', 0.5, 0.5) };
-function arc(a, b) {
+function arc(a, b, material) {
   const angle = a.angleTo(b), axis = a.clone().cross(b).normalize(), curve = new THREE.Curve();
   curve.getPoint = (s, out = new THREE.Vector3()) => out.copy(a).applyAxisAngle(axis, angle * s).multiplyScalar(1.003 + angle * 0.1 * Math.sin(Math.PI * s));
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.0035, 6), ARC.quiet);
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.0035, 6), material);
   scene.add(mesh);
   return mesh;
 }
@@ -635,21 +640,13 @@ let iceAgeGoal = 0;
 const countryName = new Intl.DisplayNames([lang], { type: 'region' });
 async function startHistory() {
   swap(U.iceAgeMap, 'textures/ice_age.webp').catch(() => stamp('history', t('noHistory')));
-  const { ERAS, EVENTS, LINKS } = await import('./history.js?v=234'); // the query keeps a cached older file from being paired with this page
+  const { ERAS, loadEvents } = await import('./history.js?v=checked'); // the query keeps a cached older file from being paired with this page
+  const EVENTS = await loadEvents(['ko', 'en', 'es', 'ja'][li]), POINTS = EVENTS.map((ev) => toVec(ev.lat, ev.lon));
+  const NEAR = 15; // events shown on each side of the current one: with one for every year, a whole era would bury the globe
   const button = (text, onclick) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick });
-  const labels = EVENTS.map((ev, i) => Object.assign(label(ev.title[li], toVec(ev.lat, ev.lon), 'event'), { open: () => open(i) }));
-  labels.forEach((L, i) => { L.sub.textContent = yearText(EVENTS[i]); });
-  const arcs = LINKS.map(([from, to]) => arc(labels[from].p, labels[to].p));
+  let labels = [], arcs = [];
   const eraButtons = ERAS.map((era, k) => button(era.name[li], () => open(EVENTS.findIndex((ev) => ev.era === k))));
   $('eras').append(...eraButtons);
-  const items = EVENTS.map((ev, i) => {
-    const item = document.createElement('li'), b = button('', () => open(i)), year = document.createElement('span');
-    year.textContent = yearText(ev);
-    b.append(year, ev.title[li]);
-    item.append(b);
-    return item;
-  });
-  $('events').append(...items);
   // Each event is one step, so written history is not squeezed into the last pixel after millions of years of prehistory.
   const stops = ERAS.map((_, k) => EVENTS.findIndex((ev) => ev.era === k) / (EVENTS.length - 1) * 100), hues = ['#a8764a', '#6f7fc4', '#8a63b5', '#3f86b8', '#b0567f', '#b5483f', '#5b78a6', '#4a9c93', '#8794a8'];
   $('time').style.setProperty('--eras', `linear-gradient(90deg, ${hues.map((c, k) => `${c} ${stops[k]}% ${stops[k + 1] ?? 100}%`).join(', ')})`);
@@ -659,37 +656,45 @@ async function startHistory() {
   function open(i) {
     current = i;
     const ev = EVENTS[i];
-    const causes = LINKS.filter(([, to]) => to === i).map(([from]) => from), effects = LINKS.filter(([from]) => from === i).map(([, to]) => to), linked = [...causes, ...effects];
-    LINKS.forEach(([from, to], k) => {
-      arcs[k].material = to === i ? ARC.cause : from === i ? ARC.effect : ARC.quiet;
-      arcs[k].visible = from === i || to === i || (EVENTS[from].era === ev.era && EVENTS[to].era === ev.era);
-    });
+    const { causes, effects } = ev, linked = [...causes, ...effects];
+    const near = []; for (let k = Math.max(0, i - NEAR); k <= Math.min(EVENTS.length - 1, i + NEAR); k++) near.push(k);
+    for (const mesh of arcs) { scene.remove(mesh); mesh.geometry.dispose(); }
+    arcs = near.flatMap((from) => EVENTS[from].effects.filter((to) => from !== i && to !== i && near.includes(to)).map((to) => arc(POINTS[from], POINTS[to], ARC.quiet)));
+    arcs.push(...causes.map((k) => arc(POINTS[k], POINTS[i], ARC.cause)), ...effects.map((k) => arc(POINTS[i], POINTS[k], ARC.effect)));
     $('links').replaceChildren(...[['cause', 'causes', causes], ['effect', 'effects', effects]].flatMap(([cls, key, list]) => {
       if (!list.length) return [];
       const row = document.createElement('div');
-      row.append(...list.map((k) => button(`${EVENTS[k].title[li]} · ${yearText(EVENTS[k])}`, () => open(k))));
+      row.append(...list.map((k) => button(`${EVENTS[k].title} · ${yearText(EVENTS[k])}`, () => open(k))));
       return [Object.assign(document.createElement('h3'), { className: cls, textContent: t(key) }), row];
     }));
     eraButtons.forEach((b, k) => b.setAttribute('aria-pressed', k === ev.era));
-    EVENTS.forEach((other, k) => {
-      items[k].hidden = other.era !== ev.era;
-      labels[k].shown = linked.includes(k) || !items[k].hidden;
-      items[k].firstChild.setAttribute('aria-current', k === i);
-      labels[k].el.classList.toggle('now', k === i);
-      labels[k].el.classList.toggle('cause', causes.includes(k));
-      labels[k].el.classList.toggle('effect', effects.includes(k));
+    $('events').replaceChildren(...near.map((k) => {
+      const item = document.createElement('li'), b = button('', () => open(k)), year = document.createElement('span');
+      year.textContent = yearText(EVENTS[k]);
+      b.append(year, EVENTS[k].title);
+      b.setAttribute('aria-current', k === i);
+      item.append(b);
+      return item;
+    }));
+    for (const L of labels) L.el.remove();
+    labels = [...new Set([i, ...linked, ...near])].map((k) => { // in order of who keeps the space when labels collide
+      const cls = k === i ? ' now' : causes.includes(k) ? ' cause' : effects.includes(k) ? ' effect' : '';
+      const L = Object.assign(label(EVENTS[k].title, POINTS[k], 'event' + cls), { open: () => open(k), shown: true });
+      L.sub.textContent = yearText(EVENTS[k]);
+      return L;
     });
-    const first = [i, ...linked].map((k) => labels[k]);
-    labelOrder = [...first, ...labels.filter((L) => !first.includes(L)), ...cities];
+    labelOrder = [...labels, ...cities];
     $('when').textContent = yearText(ev);
-    $('what').textContent = ev.title[li];
-    $('story').textContent = ev.text[li];
+    $('what').textContent = ev.title;
+    $('story').textContent = ev.text;
     $('hereNow').textContent = isIceAge(ev.year) ? t('mapModel') : '';
     $('time').value = i;
     $('timeYear').textContent = yearText(ev);
-    $('timeTitle').textContent = ev.title[li];
-    $('time').setAttribute('aria-valuetext', `${yearText(ev)} ${ev.title[li]}`);
-    $('place').textContent = t('place', ev.countries.map((c) => countryName.of(c)).join(' / '), ev.city[li]);
+    $('timeTitle').textContent = ev.title;
+    $('time').setAttribute('aria-valuetext', `${yearText(ev)} ${ev.title}`);
+    $('place').textContent = t('place', ev.countries.map((c) => countryName.of(c)).join(' / '), ev.city);
+    const web = ev.src.startsWith('http'); // otherwise the title of an English Wikipedia article
+    Object.assign($('source').lastElementChild, { href: web ? ev.src : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(ev.src), textContent: web ? new URL(ev.src).hostname : `Wikipedia, ${ev.src}` });
     iceAgeGoal = +isIceAge(ev.year);
     $('count').textContent = `${i + 1} / ${EVENTS.length}`;
     $('prev').disabled = i === 0;
@@ -697,7 +702,7 @@ async function startHistory() {
     eraButtons[ev.era].scrollIntoView({ block: 'nearest', inline: 'center' });
     $('history').scrollTop = 0;
     controls.autoRotate = false;
-    const aim = linked.reduce((sum, k) => sum.addScaledVector(labels[k].p, 0.8 / linked.length), labels[i].p.clone()); // lean toward the linked events, keeping this one in view
+    const aim = linked.reduce((sum, k) => sum.addScaledVector(POINTS[k], 0.8 / linked.length), POINTS[i].clone()); // lean toward the linked events, keeping this one in view
     fly = new THREE.Spherical().setFromVector3(aim);
     fly.radius = linked.length ? fit() : Math.min(camera.position.length(), fit() * 0.75); // links need the whole globe in view
     // The present-day weather is an extra; the history reads fine without it.
@@ -706,6 +711,12 @@ async function startHistory() {
       if (current === i) $('hereNow').textContent = t('hereNow', `${w.icon} ${w.text} ${Math.round(now.temperature_2m)}°C`, hhmm(Date.now() + off * 1e3, 'UTC'));
     }, () => {}), 400);
   }
+  $('goYear').placeholder = t('year');
+  $('goYear').setAttribute('aria-label', t('goYear'));
+  $('goYear').onchange = (e) => { // the first event of that year, or the next one after it
+    const at = EVENTS.findIndex((ev) => ev.year >= +e.target.value);
+    if (e.target.value) open(at < 0 ? EVENTS.length - 1 : at);
+  };
   $('prev').onclick = () => open(current - 1);
   $('next').onclick = () => open(current + 1);
   $('history').hidden = $('timeline').hidden = false;
