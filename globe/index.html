@@ -42,15 +42,18 @@
   .lab.cause::before { background: #6fd0ff; }
   .lab.effect::before { background: #ff9d5c; }
   .lab.now { z-index: 1; color: #ffd166; font-size: 14px; }
-  #history { left: 16px; top: 134px; bottom: 44px; width: 340px; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; background: rgba(8, 14, 24, .78); backdrop-filter: blur(10px); text-shadow: none; overflow-y: auto; overscroll-behavior: contain; }
-  #history button { font: inherit; color: inherit; background: rgba(255, 255, 255, .08); border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
-  #history button:hover { background: rgba(255, 255, 255, .18); }
-  #history button:focus-visible { outline: 2px solid #ffd166; outline-offset: -2px; }
-  #history button:disabled { opacity: .4; cursor: default; }
-  #history [aria-pressed=true], #history [aria-current=true] { background: #ffd166 !important; color: #14181f; }
+  #history { width: 340px; max-height: calc(100vh - 260px); margin: 0; border: 0; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; color: inherit; background: rgba(8, 14, 24, .88); backdrop-filter: blur(10px); text-shadow: none; overflow-y: auto; overscroll-behavior: contain; }
+  #history button, #timeline button { font: inherit; color: inherit; background: rgba(255, 255, 255, .08); border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  #history button:hover, #timeline button:hover { background: rgba(255, 255, 255, .18); }
+  #history button:focus-visible, #timeline button:focus-visible { outline: 2px solid #ffd166; outline-offset: -2px; }
+  #timeline button:disabled { opacity: .4; cursor: default; }
+  #timeline [aria-pressed=true] { background: #ffd166; color: #14181f; }
+  #history #close { position: sticky; top: 0; float: right; width: 40px; height: 40px; padding: 0; margin: 0 0 4px 8px; font-size: 24px; line-height: 1; background: #263041; }
+  #nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }
   #eras { display: flex; flex-wrap: wrap; gap: 4px; }
-  #timeline { left: 372px; right: 16px; bottom: 40px; padding: 8px 14px; border-radius: 12px; background: rgba(8, 14, 24, .72); backdrop-filter: blur(10px); }
-  #timeline label { display: block; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #timeline { left: 16px; right: 16px; bottom: 40px; padding: 8px 14px; border-radius: 12px; background: rgba(8, 14, 24, .72); backdrop-filter: blur(10px); }
+  #timeline #pick { display: block; max-width: 100%; margin: 4px auto 0; padding: 2px 10px; background: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pick::after { content: " ›"; color: #ffd166; }
   #timeYear { color: #ffd166; font-size: 16px; margin-right: 6px; }
   #time { display: block; width: 100%; height: 26px; margin: 0; appearance: none; -webkit-appearance: none; background: var(--eras) center / 100% 6px no-repeat; cursor: pointer; }
   #time:focus-visible { outline: 2px solid #ffd166; border-radius: 6px; }
@@ -58,7 +61,7 @@
   #time::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #ffd166; border: 3px solid #14181f; }
   #ends { display: flex; justify-content: space-between; font-size: 11px; color: #9fb3cc; }
   #history h2 { margin: 0; font-size: 19px; line-height: 1.35; }
-  #history article { margin: 12px 0; }
+  #history article { margin: 0 0 12px; }
   #history article p { margin: 6px 0; }
   #history article:lang(ko) { word-break: keep-all; }
   #when { color: #ffd166; font-weight: 600; }
@@ -73,14 +76,10 @@
   #links .effect { color: #ff9d5c; }
   #links div { display: flex; flex-wrap: wrap; gap: 4px; }
   #links button { padding: 4px 9px; font-size: 12.5px; text-align: left; }
-  #steps { margin-top: 12px; }
   #goYear { font: inherit; width: 5em; color: inherit; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .25); border-radius: 8px; padding: 5px 8px; }
-  #events { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 3px; }
-  #events button { width: 100%; text-align: left; display: flex; gap: 10px; background: none; }
-  #events span { flex: 0 0 122px; font-size: 12.5px; opacity: .75; font-variant-numeric: tabular-nums; }
   @media (max-width: 700px) {
-    #history { top: auto; bottom: 80px; right: 16px; width: auto; height: 36vh; }
-    #timeline { left: 16px; bottom: calc(86px + 36vh); padding: 6px 12px 4px; }
+    #timeline { bottom: 80px; padding: 6px 12px 4px; }
+    #steps { width: 100%; }
     #eras { flex-wrap: nowrap; overflow-x: auto; }
     #eras button { flex: none; }
     .history #status { bottom: auto; top: 40%; }
@@ -88,6 +87,10 @@
     #card, #status { bottom: 80px; }
     #layers { position: static; width: max-content; margin-top: 8px; } /* the longer English and Spanish labels no longer fit beside the title */
   }
+  @media (max-width: 700px), (max-height: 500px) { /* same query as fullPopup below */
+    #history { inset: 0 !important; width: 100%; height: 100%; max-width: none; max-height: none; padding: 16px 18px; border-radius: 0; background: #080e18; }
+  }
+  @media (max-height: 500px) { #nav, #ends { display: none; } } /* a phone on its side: leave the globe room, the slider still reaches every event */
   :lang(ja) body { font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", Meiryo, system-ui, sans-serif; } /* else the Korean fonts above draw the kanji */
   [hidden] { display: none !important; }
 </style>
@@ -107,17 +110,19 @@
 </header>
 <div id="labels" aria-hidden="true"></div>
 <div id="timeline" class="ui" hidden>
-  <label for="time"><b id="timeYear"></b> <span id="timeTitle"></span></label>
+  <div id="nav">
+    <nav id="eras"></nav>
+    <div id="steps"><button type="button" id="prev" data-t="prev"></button><span><input id="goYear" type="number" min="-7000000" max="2026"> <span id="count"></span></span><button type="button" id="next" data-t="next"></button></div>
+  </div>
+  <button type="button" id="pick" aria-haspopup="dialog"><b id="timeYear"></b> <span id="timeTitle"></span></button>
   <input type="range" id="time" min="0" step="1" value="0">
   <div id="ends" aria-hidden="true"><span data-t="birth"></span><span data-t="today"></span></div>
 </div>
-<aside id="history" class="ui" hidden>
-  <nav id="eras"></nav>
+<dialog id="history" class="ui" aria-labelledby="what">
+  <button type="button" id="close">×</button>
   <article aria-live="polite"><div id="when"></div><h2 id="what"></h2><p id="story"></p><p id="place"></p><p id="source"><span data-t="source"></span>: <a target="_blank" rel="noopener"></a></p><p id="hereNow"></p></article>
   <div id="links"></div>
-  <div id="steps"><button type="button" id="prev" data-t="prev"></button><span><input id="goYear" type="number" min="-7000000" max="2026"> <span id="count"></span></span><button type="button" id="next" data-t="next"></button></div>
-  <ol id="events"></ol>
-</aside>
+</dialog>
 <aside id="card" class="ui" aria-live="polite" hidden></aside>
 <p id="status" class="ui" role="status" data-t="loading"></p>
 <p id="credit" class="ui"><span data-t="credSurface"></span>: NASA Blue Marble / Black Marble / SVS · <span data-t="credRelief"></span>: three.js<span id="credPaleo" hidden> · <span data-t="credPaleo"></span>: <a href="https://doi.org/10.5281/zenodo.5460860">Scotese &amp; Wright 2018</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</span><span id="credLayers"> · <span data-t="cloud"></span>: EUMETSAT (<a href="https://github.com/matteason/live-cloud-maps">live-cloud-maps</a>) + <a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/" data-t="credGdps"></a> · <span data-t="rain"></span>: GDPS</span> · <span data-t="credWeather"></span>: <a href="https://open-meteo.com/">Open-Meteo</a></p>
@@ -153,7 +158,7 @@ const T = {
   wind: [(d, v) => `${d}풍 ${v} m/s`, (d, v) => `Wind ${d} ${v} m/s`, (d, v) => `Viento ${d} ${v} m/s`, (d, v) => `${d}の風 ${v} m/s`],
   dirs: [['북', '북동', '동', '남동', '남', '남서', '서', '북서'], ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], ['北', '北東', '東', '南東', '南', '南西', '西', '北西']],
   historyTitle: ['사건의 지구본', 'Globe of Events', 'El globo de los hechos', '出来事の地球儀'],
-  historyCanvas: ['세계사 사건이 표시된 실시간 3D 지구본. 모든 사건은 옆의 목록에서도 고를 수 있습니다.', 'Live 3D globe marked with events from world history. Every event can also be chosen from the list.', 'Globo 3D en vivo con acontecimientos de la historia mundial. Todos se pueden elegir también en la lista.', '世界史の出来事を示すリアルタイム3D地球儀。すべての出来事は一覧からも選べます。'],
+  historyCanvas: ['세계사 사건이 표시된 실시간 3D 지구본. 사건을 누르면 설명이 열리며, 아래 시간 막대로도 고를 수 있습니다.', 'Live 3D globe marked with events from world history. Select an event to read about it, or choose one with the timeline below.', 'Globo 3D en vivo con acontecimientos de la historia mundial. Elige uno para leer su descripción, o búscalo en la línea de tiempo de abajo.', '世界史の出来事を示すリアルタイム3D地球儀。出来事を選ぶと説明が開きます。下の年表バーからも選べます。'],
   toHistory: ['세계사 보기', 'World history', 'Historia mundial', '世界史を見る'],
   toLive: ['날씨 보기', 'Live weather', 'Tiempo en vivo', '天気を見る'],
   eras: ['시대', 'Eras', 'Épocas', '時代'],
@@ -162,6 +167,7 @@ const T = {
   year: ['연도', 'Year', 'Año', '年'],
   goYear: ['연도로 이동. 기원전은 음수', 'Go to a year; negative for BCE', 'Ir a un año; negativo para a. C.', '年へ移動。紀元前は負の数'],
   source: ['출처', 'Source', 'Fuente', '出典'],
+  close: ['닫기', 'Close', 'Cerrar', '閉じる'],
   prev: ['← 이전', '← Previous', '← Anterior', '← 前へ'],
   next: ['다음 →', 'Next →', 'Siguiente →', '次へ →'],
   hereNow: [(w, h) => `지금 이곳은 ${w}, 현지 시각 ${h}`, (w, h) => `Here right now: ${w}, local time ${h}`, (w, h) => `Aquí ahora: ${w}, hora local ${h}`, (w, h) => `現在のこの場所: ${w}、現地時刻 ${h}`],
@@ -540,15 +546,13 @@ loader.load('textures/relief_4k.jpg', (t) => { U.reliefMap.value = tune(t); });
 loader.load('textures/stars_4k.webp', (t) => { stars.material.map = tune(t, true); stars.material.needsUpdate = true; });
 
 // ---- view
+const fullPopup = matchMedia('(max-width: 700px), (max-height: 500px)');
 const fit = () => 1.18 / Math.sin(Math.atan(Math.tan(20 * RAD) * Math.min(1, camera.aspect)));
 function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  if (historyMode) { // centre the globe in the space the history panel leaves free
-    const small = innerWidth <= 700;
-    camera.setViewOffset(innerWidth, innerHeight, small ? 0 : -178, small ? innerHeight * 0.2 : 30, innerWidth, innerHeight);
-  }
+  if (historyMode) camera.setViewOffset(innerWidth, innerHeight, 0, innerWidth <= 700 ? innerHeight * 0.06 : 50, innerWidth, innerHeight); // centre the globe between the title and the timeline
 }
 addEventListener('resize', resize);
 resize();
@@ -559,7 +563,7 @@ const ray = new THREE.Raycaster(), unit = new THREE.Sphere(new THREE.Vector3(), 
 let down = null, fly = null, placed = [];
 renderer.domElement.addEventListener('wheel', () => { fly = null; }, { passive: true });
 renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; controls.autoRotate = false; fly = null; });
-renderer.domElement.addEventListener('pointerup', (e) => {
+renderer.domElement.addEventListener('click', (e) => { // not pointerup: the tap's click would then land on the popup it opened
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
   if (historyMode) {
     placed.find(([x, y, w, L]) => L.open && e.clientX > x - 10 && e.clientX < x + w && Math.abs(e.clientY - y) < 18)?.[3].open();
@@ -591,6 +595,17 @@ function placeLabels() {
     }
     L.el.style.visibility = show ? '' : 'hidden'; // not display:none, which would zero the width measured above
   }
+}
+
+// Keeps the event's popup beside its marker while the globe turns.
+function placePopup() {
+  const box = $('history'), L = labelOrder[0]; // the open event comes first
+  if (!box.open || fullPopup.matches) return;
+  v.copy(L.p).project(camera);
+  const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight, w = box.offsetWidth, h = box.offsetHeight;
+  const left = x - w - 16 >= 16 ? x - w - 16 : x + L.el.firstChild.offsetWidth + 24; // the marker's text is on its right
+  box.style.left = `${Math.max(16, Math.min(left, innerWidth - w - 16))}px`;
+  box.style.top = `${Math.max(90, Math.min(y - h / 2, $('timeline').offsetTop - h - 12))}px`;
 }
 
 // ---- world history
@@ -653,6 +668,10 @@ async function startHistory() {
   $('time').max = EVENTS.length - 1;
   $('time').oninput = (e) => open(+e.target.value);
   let current = 0, asking = 0;
+  function read(i) {
+    open(i);
+    if (!$('history').open) $('history')[fullPopup.matches ? 'showModal' : 'show']();
+  }
   function open(i) {
     current = i;
     const ev = EVENTS[i];
@@ -668,18 +687,10 @@ async function startHistory() {
       return [Object.assign(document.createElement('h3'), { className: cls, textContent: t(key) }), row];
     }));
     eraButtons.forEach((b, k) => b.setAttribute('aria-pressed', k === ev.era));
-    $('events').replaceChildren(...near.map((k) => {
-      const item = document.createElement('li'), b = button('', () => open(k)), year = document.createElement('span');
-      year.textContent = yearText(EVENTS[k]);
-      b.append(year, EVENTS[k].title);
-      b.setAttribute('aria-current', k === i);
-      item.append(b);
-      return item;
-    }));
     for (const L of labels) L.el.remove();
     labels = [...new Set([i, ...linked, ...near])].map((k) => { // in order of who keeps the space when labels collide
       const cls = k === i ? ' now' : causes.includes(k) ? ' cause' : effects.includes(k) ? ' effect' : '';
-      const L = Object.assign(label(EVENTS[k].title, POINTS[k], 'event' + cls), { open: () => open(k), shown: true });
+      const L = Object.assign(label(EVENTS[k].title, POINTS[k], 'event' + cls), { open: () => read(k), shown: true });
       L.sub.textContent = yearText(EVENTS[k]);
       return L;
     });
@@ -711,6 +722,7 @@ async function startHistory() {
       if (current === i) $('hereNow').textContent = t('hereNow', `${w.icon} ${w.text} ${Math.round(now.temperature_2m)}°C`, hhmm(Date.now() + off * 1e3, 'UTC'));
     }, () => {}), 400);
   }
+  $('time').setAttribute('aria-label', t('year'));
   $('goYear').placeholder = t('year');
   $('goYear').setAttribute('aria-label', t('goYear'));
   $('goYear').onchange = (e) => { // the first event of that year, or the next one after it
@@ -719,7 +731,11 @@ async function startHistory() {
   };
   $('prev').onclick = () => open(current - 1);
   $('next').onclick = () => open(current + 1);
-  $('history').hidden = $('timeline').hidden = false;
+  $('pick').onclick = () => read(current);
+  $('close').setAttribute('aria-label', t('close'));
+  $('close').onclick = () => $('history').close();
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') $('history').close(); }); // only a modal dialog closes on Escape by itself
+  $('timeline').hidden = false;
   open(0);
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), at = new THREE.Spherical();
@@ -760,6 +776,7 @@ renderer.setAnimationLoop(() => {
   U.overlayGain.value = 0.7 / renderer.toneMappingExposure;
   stars.material.color.setScalar(0.08 + 0.2 * dark);
   placeLabels();
+  placePopup();
   renderer.render(scene, camera);
 });
 </script>
