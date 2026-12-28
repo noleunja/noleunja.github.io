@@ -77,7 +77,18 @@
   #links div { display: flex; flex-wrap: wrap; gap: 4px; }
   #links button { padding: 4px 9px; font-size: 12.5px; text-align: left; }
   #goYear { font: inherit; width: 5em; color: inherit; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .25); border-radius: 8px; padding: 5px 8px; }
+  #find { top: 14px; right: 16px; width: 270px; pointer-events: auto; text-shadow: none; }
+  #find input { font: inherit; color: inherit; width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 10px; background: rgba(8, 14, 24, .88); color-scheme: dark; }
+  #find input:focus-visible, #found button:focus-visible { outline: 2px solid #ffd166; outline-offset: -2px; }
+  #found { max-height: min(420px, calc(100vh - 230px)); margin-top: 4px; padding: 4px; border-radius: 10px; background: rgba(8, 14, 24, .94); overflow-y: auto; overscroll-behavior: contain; }
+  #found button { display: block; width: 100%; padding: 7px 8px; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+  #found button:hover { background: rgba(255, 255, 255, .12); }
+  #found small { color: #9fb3cc; font-size: 12px; white-space: nowrap; }
+  #hud #found p { padding: 6px 8px; }
   @media (max-width: 700px) {
+    #find { position: static; width: min(270px, calc(100vw - 32px)); margin-top: 8px; }
+    #find input { font-size: 16px; } /* iOS zooms the page into any smaller field */
+    #found { max-height: max(150px, calc(100vh - 410px)); } /* ends above the timeline */
     #timeline { bottom: 80px; padding: 6px 12px 4px; }
     #steps { width: 100%; }
     #eras { flex-wrap: nowrap; overflow-x: auto; }
@@ -90,7 +101,7 @@
   @media (max-width: 700px), (max-height: 500px) { /* same query as fullPopup below */
     #history { inset: 0 !important; width: 100%; height: 100%; max-width: none; max-height: none; padding: 16px 18px; border-radius: 0; background: #080e18; }
   }
-  @media (max-height: 500px) { #nav, #ends { display: none; } } /* a phone on its side: leave the globe room, the slider still reaches every event */
+  @media (max-height: 500px) { #nav, #ends { display: none; } #find { position: fixed; margin: 0; } #found { max-height: calc(100vh - 220px); } } /* a phone on its side: leave the globe room, the slider still reaches every event */
   :lang(ja) body { font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", Meiryo, system-ui, sans-serif; } /* else the Korean fonts above draw the kanji */
   [hidden] { display: none !important; }
 </style>
@@ -106,6 +117,10 @@
   <label><input type="checkbox" id="cloudOn" checked><span data-t="cloud"></span></label>
   <label><input type="checkbox" id="rainOn" checked><span data-t="rain"></span> <i id="rainScale"></i></label>
   <label><input type="checkbox" id="cityOn" checked><span data-t="city"></span></label>
+</form>
+<form id="find" class="ui" role="search" hidden>
+  <input id="findText" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="found">
+  <div id="found" hidden></div>
 </form>
 </header>
 <div id="labels" aria-hidden="true"></div>
@@ -166,6 +181,9 @@ const T = {
   effects: ['이 사건이 영향을 준 사건', 'Went on to influence', 'Influyó en', 'この出来事が影響を与えた出来事'],
   year: ['연도', 'Year', 'Año', '年'],
   goYear: ['연도로 이동. 기원전은 음수', 'Go to a year; negative for BCE', 'Ir a un año; negativo para a. C.', '年へ移動。紀元前は負の数'],
+  find: ['나라·도시 검색', 'Search country or city', 'Buscar país o ciudad', '国・都市を検索'],
+  events: [(n) => `사건 ${n}건`, (n) => `${n} event${n === 1 ? '' : 's'}`, (n) => `${n} hecho${n === 1 ? '' : 's'}`, (n) => `出来事${n}件`],
+  noPlace: ['이 이름의 나라나 도시에 표시된 사건이 없습니다.', 'No events in a country or city of that name.', 'No hay hechos en un país o ciudad con ese nombre.', 'その名前の国や都市の出来事はありません。'],
   source: ['출처', 'Source', 'Fuente', '出典'],
   close: ['닫기', 'Close', 'Cerrar', '閉じる'],
   prev: ['← 이전', '← Previous', '← Anterior', '← 前へ'],
@@ -653,6 +671,56 @@ function arc(a, b, material) {
 const isIceAge = (year) => year === -21000; // the one event with its own map
 let iceAgeGoal = 0;
 const countryName = new Intl.DisplayNames([lang], { type: 'region' });
+// Country names are found in all four languages, long or short, plus these everyday ones.
+const ALSO = { KR: ['남한', 'Corea'], US: ['USA', 'America'], GB: ['England', 'Britain', '잉글랜드', 'Inglaterra', 'イングランド'], NL: ['Holland', 'Holanda'], TR: ['터키', 'Turkey'], CZ: ['Czech Republic', 'República Checa'], MM: ['버마'] };
+const plain = (s) => s.normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase(); // no accents, spaces or marks; Hangul splits into letters, so a half-typed syllable matches too
+console.assert(plain('Xi’an') === 'xian' && plain('서울').startsWith(plain('서우')) && plain('Córdoba') === 'cordoba', 'search ignores accents');
+function setUpSearch(EVENTS, POINTS, read) {
+  const places = new Map();
+  const names = ['ko', 'en', 'es', 'ja'].flatMap((l) => ['long', 'short'].map((style) => new Intl.DisplayNames([l], { type: 'region', style })));
+  EVENTS.forEach((ev, i) => {
+    for (const c of ev.countries) {
+      if (!places.has(c)) places.set(c, { name: countryName.of(c), keys: [...names.map((n) => n.of(c)), ...(ALSO[c] ?? [])].map(plain), events: [] });
+      places.get(c).events.push(i);
+    }
+  });
+  const near = (a, b) => POINTS[a].distanceTo(POINTS[b]) < 0.02; // about 125 km: tells Plymouth in England from the one in Massachusetts
+  const cities = new Map();
+  EVENTS.forEach((ev, i) => {
+    const same = cities.get(ev.city) ?? cities.set(ev.city, []).get(ev.city);
+    if (!same.some((c) => near(c.events[0], i))) same.push({ name: ev.city, where: ev.countries.map((c) => countryName.of(c)).join(' / '), keys: [plain(ev.city)], events: [i] });
+  });
+  for (const city of [...cities.values()].flat()) { // "Hagia Sophia, Istanbul" also belongs to Istanbul
+    const [first] = city.events;
+    city.events = EVENTS.flatMap((ev, i) => ev.city.includes(city.name) && near(first, i) ? [i] : []);
+    places.set(city, city);
+  }
+  const row = (text, small, onclick) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: text + ' ', onclick });
+    b.append(Object.assign(document.createElement('small'), { textContent: small }));
+    return b;
+  };
+  const note = (text) => Object.assign(document.createElement('p'), { textContent: text, role: 'status' });
+  const show = (...rows) => { $('found').replaceChildren(...rows); $('found').hidden = !rows.length; $('found').scrollTop = 0; };
+  function choose(place) {
+    $('findText').value = place.name;
+    show(note(`${place.name} · ${t('events', place.events.length)}`), ...place.events.map((i) => row(EVENTS[i].title, yearText(EVENTS[i]), () => read(i))));
+    $('found').querySelector('button').focus();
+  }
+  $('findText').oninput = () => {
+    const q = plain($('findText').value);
+    if (!q) return show();
+    const rank = (p) => Math.min(...p.keys.map((k) => k === q ? 0 : k.startsWith(q) ? 1 : k.includes(q) ? 2 : 3));
+    const hits = [...places.values()].map((p) => [rank(p), p]).filter(([r]) => r < 3).sort((a, b) => a[0] - b[0] || b[1].events.length - a[1].events.length).slice(0, 30);
+    show(...hits.length ? hits.map(([, p]) => row(p.name, `${p.where ? p.where + ' · ' : ''}${t('events', p.events.length)}`, () => choose(p))) : [note(t('noPlace'))]);
+  };
+  $('findText').onfocus = () => { $('found').hidden = !$('found').childElementCount; };
+  $('find').onsubmit = (e) => { e.preventDefault(); $('found').querySelector('button')?.click(); };
+  renderer.domElement.addEventListener('pointerdown', () => { $('found').hidden = true; });
+  $('findText').placeholder = t('find');
+  $('findText').setAttribute('aria-label', t('find'));
+  $('find').hidden = false;
+}
 async function startHistory() {
   swap(U.iceAgeMap, 'textures/ice_age.webp').catch(() => stamp('history', t('noHistory')));
   const { ERAS, loadEvents } = await import('./history.js?v=checked'); // the query keeps a cached older file from being paired with this page
@@ -735,6 +803,7 @@ async function startHistory() {
   $('close').setAttribute('aria-label', t('close'));
   $('close').onclick = () => $('history').close();
   addEventListener('keydown', (e) => { if (e.key === 'Escape') $('history').close(); }); // only a modal dialog closes on Escape by itself
+  setUpSearch(EVENTS, POINTS, read);
   $('timeline').hidden = false;
   open(0);
 }
