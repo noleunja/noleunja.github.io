@@ -19,7 +19,7 @@
   #hud a:hover, #hud a:focus-visible { color: #fff; text-decoration: underline; }
   h1 { margin: 2px 0 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
   #hud p { margin: 0; color: #b6c4d8; font-size: 12px; font-variant-numeric: tabular-nums; }
-  #layers { top: 14px; right: 16px; pointer-events: auto; display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: rgba(8, 14, 24, .62); backdrop-filter: blur(8px); }
+  #layers { top: 62px; right: 16px; pointer-events: auto; display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: rgba(8, 14, 24, .62); backdrop-filter: blur(8px); }
   #layers label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
   #layers input { accent-color: #5aa9ff; margin: 0; }
   #layers i { width: 44px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #19ffe6, #a0ff64, #ffe100, #ff6400, #e60000); }
@@ -32,9 +32,10 @@
   .lab.pin::before { background: #ffd166; width: 7px; height: 7px; left: -4px; top: -4px; }
   #card { left: 16px; bottom: 44px; max-width: min(340px, calc(100vw - 56px)); padding: 12px 14px; border-radius: 12px; background: rgba(8, 14, 24, .72); backdrop-filter: blur(10px); text-shadow: none; }
   #card b { display: block; font-size: 22px; line-height: 1.3; }
+  #card strong { display: block; }
   #card small { color: #9fb3cc; }
   #status { left: 50%; bottom: 44px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(8, 14, 24, .62); font-size: 12px; white-space: nowrap; }
-  #credit { left: 16px; right: 16px; bottom: 10px; margin: 0; color: #71829a; font-size: 10.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #credit { left: 16px; right: 16px; bottom: 10px; margin: 0; color: #71829a; font-size: 10.5px; } /* attribution must stay readable, so it wraps instead of truncating */
   #credit a, #source a { color: inherit; }
   .lab.event::before { background: #ffd166; }
   .lab.event > span { padding: 0 4px; margin: 0 -2px; border-radius: 4px; background: rgba(8, 14, 24, .5); }
@@ -77,7 +78,7 @@
   #links div { display: flex; flex-wrap: wrap; gap: 4px; }
   #links button { padding: 4px 9px; font-size: 12.5px; text-align: left; }
   #goYear { font: inherit; width: 5em; color: inherit; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .25); border-radius: 8px; padding: 5px 8px; }
-  #find { top: 14px; right: 16px; width: 270px; pointer-events: auto; text-shadow: none; }
+  #find { z-index: 3; top: 14px; right: 16px; width: 270px; pointer-events: auto; text-shadow: none; }
   #find input { font: inherit; color: inherit; width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 10px; background: rgba(8, 14, 24, .88); color-scheme: dark; }
   #find input:focus-visible, #found button:focus-visible { outline: 2px solid #ffd166; outline-offset: -2px; }
   #found { max-height: min(420px, calc(100vh - 230px)); margin-top: 4px; padding: 4px; border-radius: 10px; background: rgba(8, 14, 24, .94); overflow-y: auto; overscroll-behavior: contain; }
@@ -94,7 +95,6 @@
     #eras { flex-wrap: nowrap; overflow-x: auto; }
     #eras button { flex: none; }
     .history #status { bottom: auto; top: 40%; }
-    #credit { white-space: normal; } /* attribution must stay readable, so it wraps instead of truncating */
     #card, #status { bottom: 80px; }
     #layers { position: static; width: max-content; margin-top: 8px; } /* the longer English and Spanish labels no longer fit beside the title */
   }
@@ -113,14 +113,14 @@
   <h1 data-t="title"></h1>
   <p id="clock"></p>
   <p id="stamp"></p>
+<form id="find" class="ui" role="search" hidden>
+  <input id="findText" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="found">
+  <div id="found" hidden></div>
+</form>
 <form id="layers" class="ui">
   <label><input type="checkbox" id="cloudOn" checked><span data-t="cloud"></span></label>
   <label><input type="checkbox" id="rainOn" checked><span data-t="rain"></span> <i id="rainScale"></i></label>
   <label><input type="checkbox" id="cityOn" checked><span data-t="city"></span></label>
-</form>
-<form id="find" class="ui" role="search" hidden>
-  <input id="findText" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="found">
-  <div id="found" hidden></div>
 </form>
 </header>
 <div id="labels" aria-hidden="true"></div>
@@ -140,7 +140,7 @@
 </dialog>
 <aside id="card" class="ui" aria-live="polite" hidden></aside>
 <p id="status" class="ui" role="status" data-t="loading"></p>
-<p id="credit" class="ui"><span data-t="credSurface"></span>: NASA Blue Marble / Black Marble / SVS · <span data-t="credRelief"></span>: three.js<span id="credPaleo" hidden> · <span data-t="credPaleo"></span>: <a href="https://doi.org/10.5281/zenodo.5460860">Scotese &amp; Wright 2018</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</span><span id="credLayers"> · <span data-t="cloud"></span>: EUMETSAT (<a href="https://github.com/matteason/live-cloud-maps">live-cloud-maps</a>) + <a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/" data-t="credGdps"></a> · <span data-t="rain"></span>: GDPS</span> · <span data-t="credWeather"></span>: <a href="https://open-meteo.com/">Open-Meteo</a></p>
+<p id="credit" class="ui"><span data-t="credSurface"></span>: NASA Blue Marble / Black Marble / SVS · <span data-t="credRelief"></span>: three.js<span id="credPaleo" hidden> · <span data-t="credPaleo"></span>: <a href="https://doi.org/10.5281/zenodo.5460860">Scotese &amp; Wright 2018</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</span><span id="credLayers"> · <span data-t="cloud"></span>: EUMETSAT (<a href="https://github.com/matteason/live-cloud-maps">live-cloud-maps</a>) + <a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/" data-t="credGdps"></a> · <span data-t="rain"></span>: GDPS · <span data-t="credArea"></span>: Natural Earth, <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></span> · <span data-t="credWeather"></span>: <a href="https://open-meteo.com/">Open-Meteo</a></p>
 
 <script>
 // A classic script, so the page text is filled in at once instead of waiting for three.js to download.
@@ -184,6 +184,12 @@ const T = {
   find: ['나라·도시 검색', 'Search country or city', 'Buscar país o ciudad', '国・都市を検索'],
   events: [(n) => `사건 ${n}건`, (n) => `${n} event${n === 1 ? '' : 's'}`, (n) => `${n} hecho${n === 1 ? '' : 's'}`, (n) => `出来事${n}件`],
   noPlace: ['이 이름의 나라나 도시에 표시된 사건이 없습니다.', 'No events in a country or city of that name.', 'No hay hechos en un país o ciudad con ese nombre.', 'その名前の国や都市の出来事はありません。'],
+  country: ['나라', 'Country', 'País', '国'],
+  loadingPlaces: ['지명 자료를 불러오는 중…', 'Loading place names…', 'Cargando nombres de lugares…', '地名データを読み込み中…'],
+  findMore: [(q) => `“${q}” 더 찾기`, (q) => `Search further for “${q}”`, (q) => `Buscar más: «${q}»`, (q) => `「${q}」をさらに検索`],
+  noSuchPlace: ['이 이름의 장소를 찾지 못했습니다.', 'No place of that name was found.', 'No se encontró ningún lugar con ese nombre.', 'その名前の場所は見つかりませんでした。'],
+  findFailed: ['장소를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.', 'Could not load places. Please try again shortly.', 'No se pudieron cargar los lugares. Inténtalo de nuevo en unos momentos.', '場所を読み込めませんでした。しばらくしてからもう一度お試しください。'],
+  noArea: ['경계 자료가 없어 위치만 원으로 표시했습니다.', 'No boundary available, so a circle marks the spot.', 'No hay límites disponibles; un círculo marca el lugar.', '境界データがないため、位置を円で示しています。'],
   source: ['출처', 'Source', 'Fuente', '出典'],
   close: ['닫기', 'Close', 'Cerrar', '閉じる'],
   prev: ['← 이전', '← Previous', '← Anterior', '← 前へ'],
@@ -198,6 +204,7 @@ const T = {
   credSurface: ['지표·야경·별', 'Surface, night lights, stars', 'Superficie, noche, estrellas', '地表・夜景・星'],
   credRelief: ['지형', 'Relief', 'Relieve', '地形'],
   credGdps: ['캐나다 기상청 GDPS', 'Environment Canada GDPS', 'GDPS (Canadá)', 'カナダ気象局 GDPS'],
+  credArea: ['경계', 'Boundaries', 'Límites', '境界'],
   credWeather: ['날씨', 'Weather', 'Tiempo', '天気'],
 };
 const t = (key, ...args) => typeof T[key][li] === 'function' ? T[key][li](...args) : T[key][li];
@@ -249,7 +256,8 @@ renderer.domElement.setAttribute('aria-label', t('canvas'));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 2000);
 const controls = new OrbitControls(camera, renderer.domElement);
-Object.assign(controls, { enablePan: false, enableDamping: true, minDistance: 1.3, maxDistance: 12, zoomSpeed: 0.6, autoRotateSpeed: 0.25 });
+Object.assign(controls, { enablePan: false, enableDamping: true, minDistance: historyMode ? 1.3 : 1.07, // close enough for a city to be more than a dot
+  maxDistance: 12, zoomSpeed: 0.6, autoRotateSpeed: 0.25 });
 controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // 8K surface only where a mouse suggests a desktop GPU; phones get 4K to stay inside their memory.
@@ -517,25 +525,26 @@ async function weatherAt(lat, lon) {
   const { current: now, utc_offset_seconds: off } = await res.json();
   return { now, off, w: wmo(now.weather_code, now.is_day) };
 }
-async function showPoint(p) {
+async function showPoint(p, name = '') {
   const lat = Math.asin(p.y) / RAD, lon = Math.atan2(-p.z, p.x) / RAD;
-  const where = `${Math.abs(lat).toFixed(2)}°${lat < 0 ? 'S' : 'N'} ${Math.abs(lon).toFixed(2)}°${lon < 0 ? 'W' : 'E'}`;
+  const where = `${Math.abs(lat).toFixed(2)}°${lat < 0 ? 'S' : 'N'} ${Math.abs(lon).toFixed(2)}°${lon < 0 ? 'W' : 'E'}`, place = name && `${name} · `;
   pin.p = p;
-  pin.main.textContent = '';
+  pin.main.textContent = name;
   $('card').hidden = false;
-  $('card').textContent = t('pointLoading', where);
+  $('card').textContent = t('pointLoading', place + where);
   try {
     const { now, off, w } = await weatherAt(lat, lon);
     if (pin.p !== p) return; // a newer click won
     const wind = t('wind', t('dirs')[Math.round(now.wind_direction_10m / 45) % 8], now.wind_speed_10m.toFixed(1));
-    pin.main.textContent = `${w.icon} ${Math.round(now.temperature_2m)}°`;
+    pin.main.textContent = `${name} ${w.icon} ${Math.round(now.temperature_2m)}°`;
     $('card').innerHTML = `<small>${where} · ${t('local')} ${hhmm(Date.now() + off * 1e3, 'UTC')} (${utc(off)})</small>
       <b>${w.icon} ${now.temperature_2m.toFixed(1)}°C</b>
       ${w.text} · ${t('feels')} ${Math.round(now.apparent_temperature)}°<br>
       ${t('humidity')} ${now.relative_humidity_2m}% · ${wind}<br>
       ${t('cloud')} ${now.cloud_cover}% · ${t('rain')} ${now.precipitation} mm · ${Math.round(now.pressure_msl)} hPa`;
+    $('card').prepend(Object.assign(document.createElement('strong'), { textContent: name })); // as text: the name can come from OpenStreetMap
   } catch {
-    if (pin.p === p) $('card').textContent = t('pointFailed', where);
+    if (pin.p === p) $('card').textContent = t('pointFailed', place + where);
   }
 }
 
@@ -675,12 +684,33 @@ const countryName = new Intl.DisplayNames([lang], { type: 'region' });
 const ALSO = { KR: ['남한', 'Corea'], US: ['USA', 'America'], GB: ['England', 'Britain', '잉글랜드', 'Inglaterra', 'イングランド'], NL: ['Holland', 'Holanda'], TR: ['터키', 'Turkey'], CZ: ['Czech Republic', 'República Checa'], MM: ['버마'] };
 const plain = (s) => s.normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase(); // no accents, spaces or marks; Hangul splits into letters, so a half-typed syllable matches too
 console.assert(plain('Xi’an') === 'xian' && plain('서울').startsWith(plain('서우')) && plain('Córdoba') === 'cordoba', 'search ignores accents');
+const regionNames = ['ko', 'en', 'es', 'ja'].flatMap((l) => ['long', 'short'].map((style) => new Intl.DisplayNames([l], { type: 'region', style })));
+const countryKeys = (c) => [...regionNames.map((n) => n.of(c)), ...(ALSO[c] ?? [])].map(plain);
+function bestMatches(places, q, size) { // whole names, then beginnings, then the rest; the biggest first
+  const rank = (p) => Math.min(...p.keys.map((k) => k === q ? 0 : k.startsWith(q) ? 1 : k.includes(q) ? 2 : 3));
+  return places.map((p) => [rank(p), p]).filter(([r]) => r < 3).sort((a, b) => a[0] - b[0] || size(b[1]) - size(a[1])).slice(0, 30).map(([, p]) => p);
+}
+const row = (text, small, onclick) => {
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: text + ' ', onclick });
+  b.append(Object.assign(document.createElement('small'), { textContent: small }));
+  return b;
+};
+const note = (text) => Object.assign(document.createElement('p'), { textContent: text, role: 'status' });
+const show = (...rows) => { $('found').replaceChildren(...rows); $('found').hidden = !rows.length; $('found').scrollTop = 0; };
+function searchBox(suggest) {
+  $('findText').oninput = () => { const q = plain($('findText').value); if (q) suggest(q); else show(); };
+  $('findText').onfocus = () => { $('found').hidden = !$('found').childElementCount; };
+  $('find').onsubmit = (e) => { e.preventDefault(); $('found').querySelector('button')?.click(); };
+  renderer.domElement.addEventListener('pointerdown', () => { $('found').hidden = true; });
+  $('findText').placeholder = t('find');
+  $('findText').setAttribute('aria-label', t('find'));
+  $('find').hidden = false;
+}
 function setUpSearch(EVENTS, POINTS, read) {
   const places = new Map();
-  const names = ['ko', 'en', 'es', 'ja'].flatMap((l) => ['long', 'short'].map((style) => new Intl.DisplayNames([l], { type: 'region', style })));
   EVENTS.forEach((ev, i) => {
     for (const c of ev.countries) {
-      if (!places.has(c)) places.set(c, { name: countryName.of(c), keys: [...names.map((n) => n.of(c)), ...(ALSO[c] ?? [])].map(plain), events: [] });
+      if (!places.has(c)) places.set(c, { name: countryName.of(c), keys: countryKeys(c), events: [] });
       places.get(c).events.push(i);
     }
   });
@@ -695,31 +725,15 @@ function setUpSearch(EVENTS, POINTS, read) {
     city.events = EVENTS.flatMap((ev, i) => ev.city.includes(city.name) && near(first, i) ? [i] : []);
     places.set(city, city);
   }
-  const row = (text, small, onclick) => {
-    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: text + ' ', onclick });
-    b.append(Object.assign(document.createElement('small'), { textContent: small }));
-    return b;
-  };
-  const note = (text) => Object.assign(document.createElement('p'), { textContent: text, role: 'status' });
-  const show = (...rows) => { $('found').replaceChildren(...rows); $('found').hidden = !rows.length; $('found').scrollTop = 0; };
   function choose(place) {
     $('findText').value = place.name;
     show(note(`${place.name} · ${t('events', place.events.length)}`), ...place.events.map((i) => row(EVENTS[i].title, yearText(EVENTS[i]), () => read(i))));
     $('found').querySelector('button').focus();
   }
-  $('findText').oninput = () => {
-    const q = plain($('findText').value);
-    if (!q) return show();
-    const rank = (p) => Math.min(...p.keys.map((k) => k === q ? 0 : k.startsWith(q) ? 1 : k.includes(q) ? 2 : 3));
-    const hits = [...places.values()].map((p) => [rank(p), p]).filter(([r]) => r < 3).sort((a, b) => a[0] - b[0] || b[1].events.length - a[1].events.length).slice(0, 30);
-    show(...hits.length ? hits.map(([, p]) => row(p.name, `${p.where ? p.where + ' · ' : ''}${t('events', p.events.length)}`, () => choose(p))) : [note(t('noPlace'))]);
-  };
-  $('findText').onfocus = () => { $('found').hidden = !$('found').childElementCount; };
-  $('find').onsubmit = (e) => { e.preventDefault(); $('found').querySelector('button')?.click(); };
-  renderer.domElement.addEventListener('pointerdown', () => { $('found').hidden = true; });
-  $('findText').placeholder = t('find');
-  $('findText').setAttribute('aria-label', t('find'));
-  $('find').hidden = false;
+  searchBox((q) => {
+    const hits = bestMatches([...places.values()], q, (p) => p.events.length);
+    show(...hits.length ? hits.map((p) => row(p.name, `${p.where ? p.where + ' · ' : ''}${t('events', p.events.length)}`, () => choose(p))) : [note(t('noPlace'))]);
+  });
 }
 async function startHistory() {
   swap(U.iceAgeMap, 'textures/ice_age.webp').catch(() => stamp('history', t('noHistory')));
@@ -818,7 +832,134 @@ function flyStep(dt) {
   if (k === 1 || Math.abs(turn) + Math.abs(tilt) + Math.abs(zoom) < 1e-3) fly = null;
 }
 
+// ---- place search on Live Earth
+// places/countries.json is { code: { at: [lat, lon], area: GeoJSON MultiPolygon coordinates } } and places/cities.json is
+// [code, lat, lon, people, 한국어, English, Español, 日本語, region if the name is not unique], both made from Natural Earth (public domain; Crimea moved to Ukraine).
+let areaMeshes = [];
+function clearArea() {
+  for (const m of areaMeshes) { scene.remove(m); m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); }
+  areaMeshes = [];
+}
+// Outlines and tints MultiPolygon coordinates on the globe, and flies to where they fill the view; `at` picks the part to frame.
+function showArea(area, at) {
+  clearArea();
+  const boxOf = (points) => points.reduce(([w, s, e, n], [x, y]) => [Math.min(w, x), Math.min(s, y), Math.max(e, x), Math.max(n, y)], [Infinity, Infinity, -Infinity, -Infinity]);
+  const main = boxOf(area.reduce((a, b) => b[0].length > a[0].length ? b : a)[0]), mid = (main[0] + main[2]) / 2;
+  const turn = (lon) => lon > mid + 180 ? lon - 360 : lon < mid - 180 ? lon + 360 : lon; // keeps Russia and Fiji in one piece across the date line
+  const corners = (parts) => parts.flatMap(({ box: [w, s, e, n] }) => [[w, s], [e, n]]);
+  const parts = area.map((rings) => {
+    const poly = rings.map((ring) => ring.map(([x, y]) => [turn(x), y])), box = boxOf(poly[0]);
+    const size = Math.abs(poly[0].reduce((sum, [x, y], i, all) => { const [x2, y2] = all[(i + 1) % all.length]; return sum + x * y2 - x2 * y; }, 0)) * Math.cos((box[1] + box[3]) / 2 * RAD);
+    return { poly, box, size };
+  });
+  const biggest = Math.max(...parts.map((p) => p.size));
+  const holding = at ? parts.filter(({ box: b }) => b[0] <= at[1] && at[1] <= b[2] && b[1] <= at[0] && at[0] <= b[3]) : []; // Tokyo without its far islands
+  const [w, s, e, n] = boxOf(corners(holding.length ? holding : parts.filter((p) => p.size >= biggest * 0.2))); // France without Guiana
+  const wide = (e - w) * Math.cos((s + n) / 2 * RAD), view = Math.tan(20 * RAD);
+  const dist = THREE.MathUtils.clamp(1 + Math.max(n - s, wide / Math.min(1, camera.aspect)) * RAD / 2 / view / 0.6, controls.minDistance, fit());
+  const pixels = innerHeight / 2 / view / (dist - 1) * RAD; // screen pixels per degree once there
+  const tiny = Math.max(n - s, wide) * pixels < 24; // Vatican City would vanish under its own dot, so it gets a ring
+  const near = ({ box: b }) => b[0] < e + 1 && b[2] > w - 1 && b[1] < n + 1 && b[3] > s - 1;
+  for (const group of [parts.filter(near), parts.filter((p) => !near(p))]) { // two pictures, so far-off islands do not cost the main part its sharpness
+    if (!group.length) continue;
+    const box = boxOf(corners(group)), pad = Math.max((tiny ? 24 : 8) / pixels, (box[2] - box[0]) * 0.01);
+    const W = box[0] - pad, E = Math.min(box[2] + pad, W + 360), S = Math.max(-90, box[1] - pad), N = Math.min(90, box[3] + pad), squeeze = Math.max(0.1, Math.cos((S + N) / 2 * RAD));
+    const scale = Math.min(2048 / Math.max((E - W) * squeeze, N - S), pixels * 3);
+    const canvas = Object.assign(document.createElement('canvas'), { width: Math.ceil((E - W) * squeeze * scale), height: Math.ceil((N - S) * scale) }), g = canvas.getContext('2d');
+    const X = (x) => (x - W) / (E - W) * canvas.width, Y = (y) => (N - y) / (N - S) * canvas.height;
+    const fill = new Path2D(), line = new Path2D();
+    const cut = ([x, y]) => Math.abs(Math.abs(x % 360) - 180) < 0.02 || y < -89.9; // map edges, not coastlines
+    for (const { poly } of group) for (const ring of poly) ring.forEach((p, i) => {
+      const at = [X(p[0]), Y(p[1])];
+      fill[i ? 'lineTo' : 'moveTo'](...at);
+      line[i && !(cut(p) && cut(ring[i - 1])) ? 'lineTo' : 'moveTo'](...at);
+    });
+    if (tiny && group.some(near)) { line.moveTo(X((w + e) / 2) + 16 * scale / pixels, Y((s + n) / 2)); line.arc(X((w + e) / 2), Y((s + n) / 2), 16 * scale / pixels, 0, 2 * Math.PI); }
+    g.fillStyle = 'rgba(255, 111, 181, .28)'; // a colour the rain scale and the night lights do not use
+    g.fill(fill, 'evenodd');
+    g.lineJoin = 'round';
+    for (const [color, width] of [['rgba(0, 0, 0, .55)', 5], ['#ff6fb5', 2.5]]) { // a dark edge, to stand out from snow and city lights
+      Object.assign(g, { strokeStyle: color, lineWidth: Math.max(1.5, width * scale / pixels) });
+      g.stroke(line);
+    }
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    const steps = (deg) => Math.max(8, Math.ceil(deg)); // a step per degree, else the patch would cut below the globe's surface
+    const patch = new THREE.Mesh(new THREE.SphereGeometry(1.0015, steps(E - W), steps(N - S), (W + 180) * RAD, (E - W) * RAD, (90 - N) * RAD, (N - S) * RAD), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }));
+    scene.add(patch);
+    areaMeshes.push(patch);
+  }
+  flyTo((s + n) / 2, (w + e) / 2, dist);
+}
+function flyTo(lat, lon, dist) {
+  controls.autoRotate = false;
+  fly = new THREE.Spherical().setFromVector3(toVec(lat, lon));
+  fly.phi = THREE.MathUtils.clamp(fly.phi, 0.05, Math.PI - 0.05); // Antarctica: straight over the pole there is no "up"
+  fly.radius = dist;
+}
+function setUpPlaces() {
+  let data, going = 0;
+  const load = () => data ??= Promise.all(['countries', 'cities'].map(async (name) => {
+    const res = await fetch(`places/${name}.json`);
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  })).then(([countries, cities]) => [
+    ...Object.entries(countries).map(([c, { at, area }]) => ({ name: countryName.of(c), small: t('country'), keys: countryKeys(c), at, area, people: Infinity })),
+    ...cities.map(([c, lat, lon, people, ...names]) => ({ name: names[li], small: [names[4], countryName.of(c)].filter(Boolean).join(', '), keys: names.slice(0, 4).map(plain), at: [lat, lon], people, english: names[1] })),
+  ]).catch((err) => { data = null; throw err; }); // the next try loads again
+  // OpenStreetMap's search, asked only when the reader picks something: its rules forbid a request per keystroke.
+  async function osm(params) {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ format: 'jsonv2', layer: 'address', featureType: 'settlement', polygon_geojson: 1, polygon_threshold: 0.003, 'accept-language': lang, ...params })}`);
+    if (!res.ok) throw new Error(res.status);
+    return (await res.json()).map((r) => ({ name: r.name, small: r.display_name.split(', ').slice(1).join(', '), at: [+r.lat, +r.lon], type: r.addresstype,
+      area: { Polygon: [r.geojson.coordinates], MultiPolygon: r.geojson.coordinates }[r.geojson.type] }));
+  }
+  async function boundary({ english, at: [lat, lon] }) {
+    const found = (await osm({ q: english, limit: 5, bounded: 1, viewbox: [lon - 0.7, lat - 0.7, lon + 0.7, lat + 0.7] })).filter((r) => r.area);
+    return (found.find((r) => ['city', 'town', 'municipality', 'village'].includes(r.type)) ?? found[0])?.area;
+  }
+  async function go(place) {
+    const mine = ++going, [lat, lon] = place.at;
+    $('findText').value = place.name;
+    $('findText').blur(); // puts the phone's keyboard away
+    show();
+    clearArea();
+    status('');
+    showPoint(toVec(lat, lon), place.name);
+    if (!place.area) flyTo(lat, lon, controls.minDistance + 0.1);
+    const area = place.area ?? (place.english && await boundary(place).catch(() => null));
+    if (mine !== going) return; // a newer search won
+    if (area) return showArea(area, place.people === Infinity ? null : place.at);
+    showArea([[Array.from({ length: 49 }, (_, i) => [lon + 0.12 * Math.cos(i * Math.PI / 24) / Math.max(0.1, Math.cos(lat * RAD)), lat + 0.12 * Math.sin(i * Math.PI / 24)])]]);
+    status(t('noArea'));
+    setTimeout(() => { if (mine === going) status(''); }, 6000);
+  }
+  const line = (p) => row(p.name, p.small, () => go(p));
+  const further = () => {
+    const text = $('findText').value.trim();
+    return row(t('findMore', text), 'OpenStreetMap', async () => {
+      show(note(t('loadingPlaces')));
+      let rows;
+      try {
+        const seen = new Set(), found = (await osm({ q: text, limit: 10 })).filter((p) => !seen.has(p.name + p.small) && seen.add(p.name + p.small));
+        rows = found.length ? found.map(line) : [note(t('noSuchPlace'))];
+      } catch { rows = [note(t('findFailed'))]; }
+      if ($('findText').value.trim() === text) show(...rows);
+    });
+  };
+  searchBox(async (q) => {
+    if (!data) show(note(t('loadingPlaces')));
+    try {
+      const places = await load();
+      if (q === plain($('findText').value)) show(...bestMatches(places, q, (p) => p.people).map(line), further());
+    } catch { show(note(t('findFailed'))); }
+  });
+  $('findText').addEventListener('focus', () => load().catch(() => {}));
+  $('findText').addEventListener('input', () => { if (!$('findText').value) { going++; clearArea(); } }); // an emptied box takes the outline away
+}
 if (historyMode) startHistory().catch(() => stamp('history', t('noHistory')));
+else setUpPlaces();
 
 let clockAt = 0, frameAt = Date.now();
 renderer.setAnimationLoop(() => {
