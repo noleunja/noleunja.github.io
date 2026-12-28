@@ -798,13 +798,27 @@ canvas.addEventListener('pointermove', (e) => {
   pitch = THREE.MathUtils.clamp(pitch + e.movementY * 0.004, 0.02, 0.7);
 });
 $('tray').addEventListener('click', (e) => { const s = e.target.closest('[data-split]'); if (s) split(s.dataset.split); const j = e.target.closest('[data-join]'); if (j) mix(j.dataset.join); const x = e.target.closest('[data-swap]'); if (x) mix(x.dataset.swap); });
-$('periodic').innerHTML = Object.entries(ELEMENTS).map(([e, d]) => `<button type="button" data-add="${e}" class="${USABLE.has(e) ? 'usable' : ''}" style="--c:${d.color};--period:${d.at[1] + (d.at[1] > 6 ? 2 : 1)};--group:${d.at[0] + 1}" aria-label="${d.n}번 ${d.name} ${e} 넣기${USABLE.has(e) ? ', 물질을 만들 수 있음' : ''}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('');
-$('open-table').addEventListener('click', () => { drawShelf(); openItem(peek ?? 'O'); $('table').showModal(); });
+// 물질을 만들 수 있는 원소를 앞에 둔다
+$('elements').innerHTML = Object.entries(ELEMENTS).sort(([a], [b]) => USABLE.has(b) - USABLE.has(a)).map(([e, d]) => `<button type="button" data-add="${e}" class="${USABLE.has(e) ? 'usable' : ''}" style="--c:${d.color}" aria-label="${d.n}번 ${d.name} ${e} 넣기${USABLE.has(e) ? ', 물질을 만들 수 있음' : ''}"><i>${d.n}</i><b>${e}</b><small>${d.name}</small></button>`).join('');
+// 두 칸을 함께 거르고, 열린 칸에 없으면 다른 칸에 있는지 알려 준다
+function filterCards() {
+  const q = $('find').value.replace(/[ㄱ-ㅎㅏ-ㅣ]+$/, '').trim().toLowerCase(); // 한글을 치는 도중의 낱자는 뺀다
+  const hits = (box) => [...$(box).querySelectorAll('[data-add]')].filter((b) => {
+    const id = b.dataset.add, key = id.toLowerCase(), d = MOLECULES[id] ?? ELEMENTS[id];
+    b.hidden = !(d.name.toLowerCase().includes(q) || (MOLECULES[id] ? key.includes(q) : key.startsWith(q) || String(d.n) === q));
+    return !b.hidden;
+  }).length;
+  const n = { elements: hits('elements'), shelf: hits('shelf') }, [open, other] = $('shelf').hidden ? ['elements', 'shelf'] : ['shelf', 'elements'];
+  $('none').hidden = !q || n[open] > 0;
+  $('none').textContent = n[other] ? `여기에는 없어요. '${other === 'shelf' ? '만든 물질' : '원소'}'에 ${n[other]}개 있어요.` : '찾는 이름이 없어요. 아직 만들지 않은 물질은 나오지 않아요.';
+}
+$('find').addEventListener('input', () => { filterCards(); document.querySelector('#table .scroll').scrollTop = 0; });
+$('open-table').addEventListener('click', () => { drawShelf(); $('find').value = ''; filterCards(); openItem(peek ?? 'O'); $('table').showModal(); });
 $('table').addEventListener('click', (e) => {
   const add = e.target.closest('[data-add]'), step = e.target.closest('[data-step]'), tab = e.target.closest('[data-shelf]');
   if (add) { put(add.dataset.add); openItem(add.dataset.add); }
   if (step) put(step.dataset.id, +step.dataset.step);
-  if (tab) document.querySelectorAll('[data-shelf]').forEach((b) => { b.setAttribute('aria-pressed', b === tab); $(b.dataset.shelf).hidden = b !== tab; });
+  if (tab) document.querySelectorAll('[data-shelf]').forEach((b) => { b.setAttribute('aria-pressed', b === tab); $(b.dataset.shelf).hidden = b !== tab; }), filterCards();
 });
 // 재료 선택 창 아래쪽 설명과 개수 버튼
 function openItem(id) {

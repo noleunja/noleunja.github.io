@@ -62,10 +62,11 @@
     <form method="dialog"><h2 id="table-title">골라 넣기</h2><button aria-label="닫기">✕</button></form>
     <p>누를 때마다 판에 타일이 하나씩 놓여요. 진한 테두리는 물질을 만들 수 있는 원소예요.</p>
     <div class="tabs">
-      <button type="button" data-shelf="periodic" aria-pressed="true">원소</button>
+      <button type="button" data-shelf="elements" aria-pressed="true">원소</button>
       <button type="button" data-shelf="shelf" aria-pressed="false">만든 물질</button>
+      <input type="search" id="find" placeholder="이름, 기호, 번호로 찾기" aria-label="이름, 기호, 번호로 찾기" autocomplete="off" autocapitalize="off" spellcheck="false">
     </div>
-    <div class="scroll"><div class="periodic" id="periodic"></div><div class="grid" id="shelf" hidden></div><div class="atom" id="atom"></div></div>
+    <div class="scroll"><div class="grid" id="elements"></div><div class="grid" id="shelf" hidden></div><p id="none" role="status" hidden></p><div class="atom" id="atom"></div></div>
     <b id="fill" role="status"></b>
   </dialog>
 
