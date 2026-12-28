@@ -948,6 +948,7 @@ $('book').addEventListener('click', (e) => {
   const b = e.target.closest('[data-goal]');
   if (!b) return;
   quest = b.dataset.goal; hintOn = false; drawQuest(); $('book').close();
+  say('도감에서 고른 목표예요. 원소를 뽑거나 골라 넣어 시작해 보세요. 막히면 힌트를 눌러 보세요.');
 });
 
 nextQuest();
