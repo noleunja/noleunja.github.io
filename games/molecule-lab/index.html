@@ -24,10 +24,11 @@
     <button id="open-book" type="button" title="도감"><svg viewBox="0 0 24 24" role="img" aria-label="도감"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zm0 0v14"/></svg> <b id="count"></b></button>
   </header>
 
-  <section class="quest" aria-label="다음 목표">
+  <section class="quest" aria-label="목표와 결과">
     <p id="quest-text" aria-live="polite"></p>
     <button id="hint" type="button" aria-pressed="false" aria-label="힌트" title="힌트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M8.5 15a6.5 6.5 0 1 1 7 0v3h-7z"/></svg></button>
     <button id="skip" type="button" aria-label="다른 목표" title="다른 목표"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9m0-5v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15m0 5v-5h-5"/></svg></button>
+    <p id="message" role="status">타일을 끌어서 다른 타일에 겹치면 합쳐져요. 타일을 누르면 플라스크에 담겨요.</p>
   </section>
 
   <aside class="card" id="card" hidden>
@@ -48,7 +49,6 @@
       <output id="temp-out" for="temp"></output>
       <button id="room" type="button">실온</button>
     </div>
-    <p id="message" role="status">타일을 끌어서 다른 타일에 겹치면 합쳐져요. 타일을 누르면 플라스크에 담겨요.</p>
     <div class="row acts">
       <button type="button" id="spawn">원소 뽑기</button>
       <button type="button" id="open-table">골라 넣기</button>

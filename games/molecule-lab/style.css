@@ -19,8 +19,8 @@ sub { font-size: .7em; line-height: 0; }
 .bar button { display: flex; align-items: center; gap: 6px; padding: 0 9px; }
 :is(.bar, .quest, .card, .acts, .tray) svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #mute[aria-pressed=true] .on, #mute[aria-pressed=false] .off { display: none; }
-.quest { position: fixed; top: 62px; left: 12px; display: flex; align-items: center; gap: 8px; max-width: min(560px, calc(100vw - 24px)); padding: 8px 8px 8px 14px; border-radius: 4px; background: var(--label); box-shadow: 0 2px 0 rgba(20, 49, 44, .22); }
-.quest p { flex: 1; font-weight: 600; }
+.quest { position: fixed; top: 62px; left: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: min(480px, calc(100vw - 356px)); padding: 8px 8px 8px 14px; border-radius: 4px; background: var(--label); box-shadow: 0 2px 0 rgba(20, 49, 44, .22); }
+.quest p { flex: 1; font-weight: 700; }
 .quest button { flex: none; width: 44px; padding: 0 10px; background: none; border-color: #a58a2c; }
 #hint[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--label); }
 
@@ -48,7 +48,7 @@ sub { font-size: .7em; line-height: 0; }
 #card-eq { font-weight: 600; color: var(--ink); }
 
 /* 어두운 실험대 위에 흰 도자기 홈판과 온도계를 올려 둔다 */
-.dock { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(1240px, 100vw); display: grid; grid-template-columns: minmax(0, 3fr) 64px minmax(0, 2fr); grid-template-rows: auto auto 1fr; gap: 10px 18px; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--bench); color: #eef5f2; box-shadow: 0 -2px 0 #3b565b; }
+.dock { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(1240px, 100vw); display: grid; grid-template-columns: minmax(0, 3fr) 64px minmax(0, 2fr); grid-template-rows: 1fr 1.4fr; gap: 10px 18px; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--bench); color: #eef5f2; box-shadow: 0 -2px 0 #3b565b; }
 .dock :focus-visible { outline-color: #ffd84d; }
 .dock button { color: var(--ink); }
 .board { --row: 62px; grid-row: 1 / -1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-auto-rows: var(--row); gap: 6px; align-content: center; padding: 10px; border-radius: 16px; background: var(--plate); box-shadow: 0 5px 0 #b9c6c1; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -73,10 +73,15 @@ sub { font-size: .7em; line-height: 0; }
 .cell.fits { outline: 3px solid #137a4c; outline-offset: 1px; }
 .board:has(.fits) .cell:not(.fits, .dragging, [data-kind=""], [aria-pressed=true]) { opacity: .4; }
 .cell.dragging { opacity: .35; }
+/* 끌던 타일을 지금 놓으면 들어갈 곳 */
+.board .cell.over, #trash.over { opacity: 1 !important; outline: 4px solid var(--ink); outline-offset: 1px; }
+.board .cell.over.fits { outline-color: #137a4c; scale: 1.12; z-index: 1; }
+#trash.over { outline-color: #ffd84d; }
+/* 터치는 처음 닿은 요소를 따라가므로, 다시 그릴 때 사라지는 글자 대신 칸이 닿게 한다 */
+.cell > * { pointer-events: none; }
 .board .cell:focus-visible { outline: 3px solid #1d5fd6; outline-offset: 2px; }
-.ghost { position: fixed; top: 0; left: 0; z-index: 10; margin: -56px 0 0 -30px; pointer-events: none; box-shadow: 0 8px 14px rgba(20, 49, 44, .4); }
-/* 높이를 고정해야 안내가 바뀌어도 판이 움직이지 않는다 */
-#message { height: 4.5em; line-height: 1.5; overflow: auto; font-weight: 600; }
+.ghost { position: fixed; top: 0; left: 0; z-index: 10; pointer-events: none; box-shadow: 0 8px 14px rgba(20, 49, 44, .4); }
+#message { flex: 0 0 100%; max-height: calc(4.5em + 8px); padding: 8px 6px 0 0; border-top: 1px solid #a58a2c; line-height: 1.5; overflow: auto; font-weight: 500; }
 .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 /* 온도계: 유리관의 기둥이 손잡이까지 차고, 아래 구부에 온도를 적는다. 영하는 파랗다 */
 .heat.cold { --now: var(--cold); }
@@ -88,7 +93,7 @@ sub { font-size: .7em; line-height: 0; }
 .heat input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--now); }
 .heat output { display: grid; place-items: center; width: 54px; height: 54px; flex: none; border-radius: 50%; background: var(--now); color: #fff; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .heat button { width: 100%; padding: 0; margin-top: 6px; min-height: 36px; }
-.acts button { flex: 1; padding: 0 6px; }
+.acts button { flex: 1; height: 100%; padding: 0 6px; }
 #trash { flex: none; width: 60px; padding: 0 18px; }
 .dock #spawn { flex: 1.5; background: var(--go); border-color: var(--go); color: #fff; font-weight: 800; }
 .acts button:disabled { background: none; border-color: #55716f; color: #c2d2ce; opacity: 1; }
@@ -139,7 +144,7 @@ dialog h3 { margin: 16px 0 8px; }
 @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   body { font-size: 14px; }
   .dock { grid-template: none / minmax(0, 1fr) 54px; left: 0; right: 0; width: auto; transform: none; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
-  .quest { right: 12px; padding-left: 10px; }
+  .quest { width: calc(100vw - 24px); padding-left: 10px; }
   .card { top: auto; bottom: calc(var(--dock, 300px) + 8px); left: 10px; right: 10px; width: auto; max-height: 45vh; padding: 8px 8px 8px 14px; gap: 6px 8px; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
   .card > p:not(.tags) { grid-column: 1 / -1; }
   .card:not(.open) > p:not(.tags) { display: none; }
@@ -151,7 +156,7 @@ dialog h3 { margin: 16px 0 8px; }
   .dock > :not(.board, .heat) { grid-column: 1 / -1; }
   .heat { grid-row: auto; }
   .board { grid-row: auto; grid-template-columns: repeat(6, minmax(0, 1fr)); --row: clamp(38px, 5.4vh, 64px); gap: 5px; padding: 8px; border-radius: 14px; }
-  #message { order: -1; height: 3em; }
+  #message { max-height: calc(3em + 8px); }
   .atom { gap: 10px; padding: 6px 8px; font-size: 12px; line-height: 1.35; }
   .atom svg { width: 84px; height: 84px; }
   .atom .formula { min-width: 84px; max-width: 120px; font-size: 16px; overflow-wrap: anywhere; }
@@ -174,12 +179,12 @@ dialog h3 { margin: 16px 0 8px; }
   .atom { position: static; }
   #table .scroll { scroll-padding: 0; }
   .bar h1 { visibility: hidden; }
-  .quest { top: 10px; left: 64px; max-width: calc(100vw - 260px); padding: 4px 4px 4px 12px; font-size: 13px; }
+  .quest { top: 10px; left: 64px; width: calc(100vw - 328px); padding: 4px 4px 4px 12px; gap: 4px 8px; font-size: 13px; }
   .quest button { min-height: 36px; }
   .card { width: 240px; max-height: 130px; padding: 10px 12px; }
   .dock { gap: 6px 12px; }
   .board { --row: 38px; }
-  #message { height: 3em; font-size: 13px; }
+  #message { max-height: calc(3em + 4px); padding-top: 4px; }
   .heat label { display: none; }
   .heat output { height: 28px; }
 }

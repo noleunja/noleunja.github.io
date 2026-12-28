@@ -770,7 +770,7 @@ pitch = 0.12;
 function resize() {
   const w = innerWidth, h = innerHeight, dock = $('dock').offsetHeight + 12, phone = narrow.matches;
   document.documentElement.style.setProperty('--dock', `${$('dock').offsetHeight}px`);
-  const top = h <= 480 ? 60 : 120, right = phone ? 0 : 332, below = phone ? dock + 72 : dock; // 폰은 설명 카드 자리까지 비운다
+  const top = h <= 480 ? 84 : h <= 700 ? 120 : 176, right = phone ? 0 : 332, below = phone ? dock + 72 : dock; // 폰은 설명 카드 자리까지 비운다
   const fw = Math.max(w - right, 200), fh = Math.max(h - top - below, 120), k = 2 * Math.tan((camera.fov * Math.PI) / 360);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
@@ -804,10 +804,15 @@ function filterCards() {
     const id = b.dataset.add, key = id.toLowerCase(), d = MOLECULES[id] ?? ELEMENTS[id];
     b.hidden = !(d.name.toLowerCase().includes(q) || (MOLECULES[id] ? key.includes(q) : key.startsWith(q) || String(d.n) === q));
     return !b.hidden;
-  }).length;
+  });
   const n = { elements: hits('elements'), shelf: hits('shelf') }, [open, other] = $('shelf').hidden ? ['elements', 'shelf'] : ['shelf', 'elements'];
-  $('none').hidden = !q || n[open] > 0;
-  $('none').textContent = n[other] ? `여기에는 없어요. '${other === 'shelf' ? '만든 물질' : '원소'}'에 ${n[other]}개 있어요.` : '찾는 이름이 없어요. 아직 만들지 않은 물질은 나오지 않아요.';
+  $('none').hidden = !q || n[open].length > 0;
+  $('none').textContent = n[other].length ? `여기에는 없어요. '${other === 'shelf' ? '만든 물질' : '원소'}'에 ${n[other].length}개 있어요.` : '찾는 이름이 없어요. 아직 만들지 않은 물질은 나오지 않아요.';
+  // 설명은 찾은 것 가운데 고른 카드를 따른다. 고른 카드가 없으면 이름이나 기호가 꼭 맞는 것, 그다음 첫 카드를 고른다
+  $('atom').hidden = !$('none').hidden;
+  if (!q || !n[open].length || n[open].some((b) => b.getAttribute('aria-pressed') === 'true')) return;
+  const exact = ({ dataset: { add: id } }) => [id.toLowerCase(), (MOLECULES[id] ?? ELEMENTS[id]).name].includes(q);
+  openItem((n[open].find(exact) ?? n[open][0]).dataset.add);
 }
 $('find').addEventListener('input', () => { filterCards(); document.querySelector('#table .scroll').scrollTop = 0; });
 $('open-table').addEventListener('click', () => { drawShelf(); $('find').value = ''; filterCards(); openItem(peek ?? 'O'); $('table').showModal(); });
@@ -860,32 +865,48 @@ $('skip').addEventListener('click', () => { nextQuest(quest); drawQuest(); });
 $('spawn').addEventListener('click', () => put(nextElement()));
 $('trash').addEventListener('click', () => discard(active));
 // 끌면 겹쳐 합치고, 움직이지 않고 떼면 플라스크에 담는다
-function endDrag() { ghost?.remove(); ghost = null; dragFrom = -1; drawBoard(); }
+const inside = (el, x, y) => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+// 칸 사이를 짚어도 가장 가까운 칸으로 본다. 판 밖이면 undefined
+function cellAt(x, y) {
+  if (!inside($('board'), x, y)) return;
+  const far = (c) => { const r = c.getBoundingClientRect(); return Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2); };
+  return cells.reduce((a, b) => (far(b) < far(a) ? b : a));
+}
+// 놓일 곳은 눈에 보이는 타일의 한가운데로 정한다. 거기에 짝이 없고 손가락 밑에 짝이 있으면 그 짝으로 본다
+function target(e) {
+  const r = ghost.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (inside($('trash'), x, y)) return $('trash');
+  const seen = cellAt(x, y), touched = cellAt(e.clientX, e.clientY);
+  return !seen?.classList.contains('fits') && touched?.classList.contains('fits') ? touched : seen;
+}
+const markOver = (el) => [...cells, $('trash')].forEach((c) => c.classList.toggle('over', c === el));
+function endDrag() { ghost?.remove(); ghost = null; dragFrom = -1; markOver(); drawBoard(); }
 $('board').addEventListener('pointerdown', (e) => {
-  const cell = e.target.closest('.cell');
-  if (!cell || busy || !e.isPrimary || e.button) return;
-  dragAt = { i: +cell.dataset.i, x: e.clientX, y: e.clientY };
+  if (busy || !e.isPrimary || e.button) return;
+  dragAt = { i: cells.indexOf(cellAt(e.clientX, e.clientY)), x: e.clientX, y: e.clientY };
 });
 addEventListener('pointermove', (e) => {
   if (!dragAt || !e.isPrimary) return;
   if (!ghost && board[dragAt.i] && Math.hypot(e.clientX - dragAt.x, e.clientY - dragAt.y) > 8) {
     dragFrom = dragAt.i; joining = false;
+    const { offsetWidth: w, offsetHeight: h } = cells[dragFrom];
     ghost = cells[dragFrom].cloneNode(true);
     ghost.classList.add('ghost'); ghost.setAttribute('aria-hidden', 'true');
-    ghost.style.width = `${cells[dragFrom].offsetWidth}px`; ghost.style.height = `${cells[dragFrom].offsetHeight}px`; ghost.style.setProperty('--row', getComputedStyle($('board')).getPropertyValue('--row'));
+    ghost.style.width = `${w}px`; ghost.style.height = `${h}px`; ghost.style.setProperty('--row', getComputedStyle($('board')).getPropertyValue('--row'));
+    ghost.style.margin = `${-h / 2 - (e.pointerType === 'mouse' ? 0 : 34)}px 0 0 ${-w / 2}px`; // 손가락에 가리지 않게 띄운다
     document.body.append(ghost);
     drawBoard();
   }
-  if (ghost) ghost.style.translate = `${e.clientX}px ${e.clientY}px`;
+  if (ghost) { ghost.style.translate = `${e.clientX}px ${e.clientY}px`; markOver(target(e)); }
 });
 addEventListener('pointerup', (e) => {
   if (!dragAt || !e.isPrimary) return;
-  const { i } = dragAt, dragged = !!ghost, under = document.elementFromPoint(e.clientX, e.clientY), cell = under?.closest('#board .cell');
+  const { i } = dragAt, to = ghost && target(e), dragged = !!ghost;
   dragAt = null;
-  if (!dragged) { if (cell && +cell.dataset.i === i) tap(i); return; }
+  if (!dragged) { if (cellAt(e.clientX, e.clientY) === cells[i]) tap(i); return; }
   endDrag();
-  if (under?.closest('#trash')) discard(i);
-  else if (cell) { drop(i, +cell.dataset.i); drawBoard(); }
+  if (to === $('trash')) discard(i);
+  else if (to) { drop(i, cells.indexOf(to)); drawBoard(); }
 });
 addEventListener('pointercancel', () => { dragAt = null; endDrag(); });
 // 키보드로 누르면 포인터 이벤트 없이 click만 온다(detail 0). 끌 수 없으므로 담은 타일을 한 번 더 누르면 합칠 짝을 고른다
