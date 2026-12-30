@@ -1,5 +1,11 @@
 (()=>{const root=document.documentElement,ep=Number(document.body.dataset.ep),key="noleunja.jeongsa.",get=k=>{try{return Number(localStorage.getItem(key+k))||0}catch{return 0}},save=(k,v)=>{try{localStorage.setItem(key+k,String(v))}catch{}};
-if(!ep){const resume=()=>{const n=get("ep"),link=document.getElementById("start");if(n>=1&&n<=10&&Number.isInteger(n)){link.href=n+"/";link.textContent=n+"화 이어 읽기 →"}};resume();addEventListener("pageshow",resume);return}
+const menu=document.querySelector(".langs");
+if(menu){
+ document.addEventListener("click",e=>{if(menu.open&&!menu.contains(e.target))menu.open=false});
+ menu.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary").focus()}});
+ addEventListener("pageshow",()=>{menu.open=false});
+}
+if(!ep){const resume=()=>{const n=get("ep"),link=document.getElementById("start");if(n>=1&&n<=10&&Number.isInteger(n)){link.href=n+"/";link.textContent=(link.dataset.resume||"{n}화 이어 읽기").replace("{n}",String(n))+" →"}};resume();addEventListener("pageshow",resume);return}
 const article=document.querySelector("article"),bar=document.querySelector("progress");let size=get("size")||parseFloat(getComputedStyle(article).fontSize);
 function apply(){root.style.setProperty("--size",size+"px")}
 apply();

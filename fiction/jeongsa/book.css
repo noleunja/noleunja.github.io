@@ -3,3 +3,58 @@
 @media(max-width:760px){.blurb{padding:280px 6% 30px;max-width:none}.poster img{width:100%;height:auto;aspect-ratio:1.4;object-position:center 35%}.poster:before{background:linear-gradient(0deg,#151921 0%,#151921 max(0%,100% - 350px),transparent calc(100% - 125px))}.poster h1{margin:8px 0 12px}.list{margin-top:34px}.item{grid-template-columns:110px 1fr 10px;gap:14px}.sub{display:none}.item b{font-size:17px}.reader header{margin:50px auto 40px}.reader{width:89%}.prose{line-height:1.9;font-size:var(--size,18px)}.prose figure{width:100vw;margin-inline:calc(50% - 50vw)}}
 @media(max-width:520px){.blurb{padding-top:50vw}.poster:before{background:linear-gradient(0deg,#151921 calc(100% - 63vw),transparent calc(100% - 24vw))}.blurb p{font-size:15px}.meta{font-size:12px;margin:14px 0 20px}.poster .cta{width:100%}.kicker{font-size:12px}.item{grid-template-columns:90px 1fr 8px;gap:12px;padding:15px 0}.item img{aspect-ratio:1.35}.item b{font-size:16px;line-height:1.5}.bar{min-height:62px}.controls{gap:8px}.cta{padding:12px 18px;gap:16px}}
 @media(prefers-color-scheme:dark){html{color-scheme:dark;--ink:#f2e9dc;--paper:#1c1919;--red:#e28b72;--dim:#b9aca2;--rule:#463c37}}
+.bar-actions{display:flex;align-items:center;gap:14px;flex:none}
+.langs{position:relative;line-height:1.4;flex:none}
+.langs summary{display:flex;cursor:pointer;align-items:center;justify-content:center;min-width:60px;min-height:40px;gap:7px;border:1px solid var(--rule);border-radius:22px;font-size:13px;list-style:none;color:var(--ink)}
+.langs summary::-webkit-details-marker{display:none}
+.langs summary:after{content:"";width:5px;height:5px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-1px) rotate(45deg)}
+.langs[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.choices{position:absolute;z-index:10;right:0;top:calc(100% + 7px);padding:6px;width:154px;background:var(--paper);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 30px #10090324}
+.choices a{display:flex;align-items:center;min-height:44px;justify-content:space-between;padding:6px 12px;border-radius:8px}
+.choices a[aria-current],.choices a:hover,.langs summary:hover{color:var(--red);background:#98826f19}
+.choices a[aria-current]:after{content:"✓"}
+html:lang(ja){--serif:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif JP",serif}
+html:not(:lang(ko)) body{word-break:normal}
+html:lang(ja) body{line-break:strict}
+html:lang(ja) .prose,html:lang(ja) h1{letter-spacing:.012em}
+html:is(:lang(en),:lang(es)){--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+html:is(:lang(en),:lang(es)) .prose{letter-spacing:0;line-height:1.78;line-break:auto}
+html:is(:lang(en),:lang(es)) .prose p{margin-bottom:.95em}
+html:is(:lang(en),:lang(es)) h1{letter-spacing:-.025em;line-height:1.13;text-wrap:balance}
+html:is(:lang(en),:lang(es)) .poster h1{font-size:clamp(38px,5.4vw,64px)}
+html:is(:lang(en),:lang(es)) .reader header span{letter-spacing:.065em}
+html:not(:lang(ko)) .blurb .kicker{display:flex;gap:10px;align-items:center;letter-spacing:.045em}
+.kicker .original{font:500 16px/1.5 var(--serif);letter-spacing:0;white-space:nowrap}
+.kicker .original:after{content:"";display:inline-block;height:12px;border-right:1px solid currentColor;margin-left:10px;opacity:.58}
+html:not(:lang(ko)) .blurb p{line-height:1.65;text-wrap:pretty}
+html:not(:lang(ko)) .meta{display:flex;gap:4px 9px;flex-wrap:wrap}
+html:not(:lang(ko)) .meta span+span:before{content:"·";padding-right:9px}
+.bar .book-name{display:flex;align-items:center;gap:9px;min-height:44px;line-height:1.35;text-wrap:balance}
+.book-name span{font:400 23px/1 var(--sans);margin-top:-3px}
+@media(min-width:761px) and (max-width:970px){
+ html:not(:lang(ko)) .blurb{max-width:52%;padding-block:38px}
+ html:not(:lang(ko)) .poster img{width:65%;object-position:50% center}
+}
+@media(max-width:760px){
+ html:not(:lang(ko)) .blurb{padding-top:min(49vw,340px)}
+ html:not(:lang(ko)) .poster:before{background:linear-gradient(to bottom,transparent 18vw,#151921 62vw)}
+ html:not(:lang(ko)) .blurb h1{max-width:440px}
+ html:is(:lang(en),:lang(es)) .blurb h1{font-size:clamp(36px,9.8vw,50px)}
+ html:not(:lang(ko)) .item{gap:12px}
+ html:not(:lang(ko)) .item b{line-height:1.32}
+}
+@media(max-width:520px){
+ .bar,.bar .bar-actions{gap:7px}
+ .bar .langs summary{min-width:51px;padding-inline:5px}
+ .bar .book-name{font-size:14px;gap:6px}
+ html:not(:lang(ko)) .controls{gap:6px}
+ html:not(:lang(ko)) .controls a{font-size:14px;padding:12px 6px}
+ html:not(:lang(ko)) .controls .cta{padding:12px 13px;gap:8px}
+ html:not(:lang(ko)) .meta{gap:1px 7px;font-size:12px}
+ html:not(:lang(ko)) .meta span+span:before{padding-right:7px}
+ .bar .tools button{width:40px;height:40px}
+}
+@media(max-width:380px){
+ .wrap .bar,.bar .book-name{font-size:13px}
+ html:not(:lang(ko)) .item{grid-template-columns:78px 1fr 9px;gap:10px}
+}
