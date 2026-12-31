@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10191b"><title>DUST RAID · 더스트 레이드</title>
+<link rel="stylesheet" href="./style.css"><link rel="preload" href="./outpost.webp" as="image">
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M9 20v-5H4m16 0h-5v5"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M6 4h12v5c0 10-12 10-12 0zM6 6H2q0 6 5 6m11-6h4q0 6-5 6m-5 5v4m-4 0h8"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path d="M7 6h10q4 0 5 10c.4 4-3 4-6 0H8c-3 4-6.4 4-6 0Q3 6 7 6zM6 11h4m-2-2v4m7-1h.2m2.3-2h.2"/></symbol>
+<symbol id="aim" viewBox="0 0 24 24"><circle r="8" cx="12" cy="12"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+<symbol id="reload" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></symbol>
+</svg>
+<main id="game">
+<div id="sun"></div><canvas id="screen"></canvas>
+<div id="hud" hidden>
+ <div id="blast"></div><div id="arrival"></div>
+ <div id="route" hidden>
+  <svg id="escapeMap" viewBox="-23 -25 46 47" role="img" aria-label="북쪽 출구와 내 위치">
+   <path d="M-3 -19H-19V19H19V-19H3" fill="none" stroke="#ffffff88" stroke-width=".55"/>
+   <g id="coverTiles" fill="#80949d" stroke="none"></g>
+   <path d="M-3 -20H3M-2 -21L0 -23L2 -21" stroke="#56ffd8" stroke-width="1.3"/>
+   <g id="mapPlayer" stroke="#121e27" stroke-width=".45" fill="#ffbc32"><path d="M0 -3.2L2.2 2L0 1.2L-2.2 2Z"/></g>
+  </svg>
+  <div id="waypoint"><svg id="bearing" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L21 21L12 17L3 21Z" fill="currentColor" stroke="none"/></svg>
+   <span><b id="destinationName"></b> 출구</span><b id="meters"></b>
+  </div>
+ </div>
+ <button id="grenade" aria-label="수류탄 던지기" title="수류탄 던지기 (G)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(22 12 12)"><rect x="5" y="7" width="13" height="15" rx="5"/><path d="M9 7V3h6v4M8 3h9l4 8M6 12h11M6 17h11M11.5 8v13"/></g></svg>
+  <span id="grenadeCount">3</span><kbd>G</kbd>
+ </button>
+ <div id="radar"></div><div id="damage"></div><div id="flank"></div>
+ <div class="wave"><b id="wave"></b><div id="count"></div></div>
+ <div class="score"><span>SCORE</span><b id="score"></b></div>
+ <div id="boss" hidden><span id="bossName"></span><div><i></i></div></div>
+ <div id="cross"><i></i></div><div id="hit"></div>
+ <div id="notice"></div><div id="points"></div><div id="status"></div>
+ <div class="vitals"><b><em>✚</em> <span id="hp">100</span></b><div class="bar"><i id="health"></i></div></div>
+ <div class="ammo"><b id="ammo">30</b> <small>/ 30</small><div>AR-07 &nbsp; <em>▰▰▰</em></div></div>
+ <button class="square" id="pause" aria-label="일시 정지"><svg><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
+ <div id="touch"><div id="stick"><i></i></div><button id="fire" aria-label="사격"><svg><use href="#aim"/></svg></button><button id="reloadBtn" aria-label="재장전"><svg><use href="#reload"/></svg></button></div>
+</div>
+<div id="home">
+ <div id="art"></div><div id="motes"></div>
+ <div class="brand"><svg viewBox="0 0 44 30"><path fill="currentColor" d="M0 28 13 2h8L8 28zm12 0L25 2h8L20 28zm12 0 9-18 10 18H33l-1-3-2 3z"/></svg>NOLEUNJA LAB</div>
+ <section class="launch">
+ <h1 aria-label="Dust Raid">
+ <svg viewBox="0 0 480 242" preserveAspectRatio="none" aria-hidden="true">
+ <defs><pattern id="grit" width="480" height="242" patternUnits="userSpaceOnUse"><image href="./grit.svg" width="480" height="242"/></pattern>
+ <g id="type" transform="translate(43 3) skewX(-10)" fill-rule="evenodd">
+ <path fill="#fff9e9" d="M0 0H86L108 21V92L86 114H0ZM37 27V87H65L71 81V33L65 27ZM116 0H154V82L159 87H182L187 82V0H224V94L204 114H136L116 94ZM251 0H335V28H273L269 32V37L274 41L324 52L338 66V96L320 114H231V86H294L300 81V76L296 72L246 61L232 47V19ZM343 0H435V30H408V114H370V30H343Z"/>
+ <path fill="#ffb323" d="M0 122H99L118 141V184L101 201L121 236H76L60 205H41V236H0ZM41 149V179H73L78 174V154L73 149ZM121 236L156 122H218L253 236H210L205 216H167L162 236ZM174 190H199L188 148H185ZM261 122H303V236H261ZM314 122H412L435 144V214L413 236H314ZM355 150V208H388L394 202V156L388 150Z"/>
+ </g></defs>
+ <use href="#type"/><rect width="480" height="242" fill="url(#grit)" style="mix-blend-mode:darken"/>
+ </svg></h1>
+ <div id="stages" role="group" aria-label="시작 스테이지 선택">
+  <span>STAGE</span>
+  <button aria-label="스테이지 1 제7 전초기지" aria-pressed="true">01</button>
+  <button aria-label="스테이지 2 빙하 관측소">02</button>
+  <button aria-label="스테이지 3 심야 발전소">03</button>
+  <strong id="destination" aria-live="polite">제7 전초기지</strong>
+ </div>
+ <div class="actions"><button class="primary" id="start"><svg viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M4 1 19 10 4 19Z"/></svg>작전 시작</button>
+ <button class="secondary help"><svg><use href="#pad"/></svg>조작법</button></div>
+ </section>
+ <div class="record"><button class="rank-link" id="rankHome"><svg viewBox="0 0 24 24"><use href="#cup"/></svg>순위표</button><span>최고 점수</span><b id="best">000000</b></div>
+</div>
+<div id="overlay" hidden>
+ <section id="panel">
+ <div id="eyebrow"></div><h2 id="headline"></h2>
+ <div id="summary"></div><p id="nextInfo" hidden></p>
+ <form id="publish" hidden>
+   <label for="pilot">공개 닉네임</label>
+   <div class="publishLine">
+    <input id="pilot" maxlength="10" placeholder="닉네임 입력" autocomplete="off" spellcheck="false" required>
+    <button type="submit" class="primary" id="submitScore">점수 등록</button>
+   </div>
+   <p id="publishHint" role="status">이 브라우저의 최고 기록 한 건만 순위표에 공개돼요.</p>
+ </form>
+ <button id="resume" class="primary"></button><button id="finish" class="secondary" hidden>여기서 종료하고 기록 확인</button>
+ <div class="subActions"><button class="secondary" id="rankResult"><svg viewBox="0 0 24 24"><use href="#cup"/></svg>순위표</button><button class="secondary help">조작법</button></div><button class="text" id="exit">처음으로</button>
+ </section>
+ <section id="how" hidden>
+ <div>FIELD MANUAL</div><h2>조작법</h2>
+ <p>5개 웨이브의 드론을 모두 잡으면 북쪽 출구가 열려요. 미니맵의 초록색 출구로 걸어가면 점수가 이어져요. 3구역은 모두 격추하면 승리해요.</p><p>드론의 붉은 눈은 피해가 2배예요. 적이 몰리면 수류탄을 던지세요. 수류탄은 구역마다 3개로 시작하고, 다음 웨이브마다 1개씩 최대 3개까지 보충돼요.</p>
+ <div class="guide pc"><span>이동 / 질주</span><b>W A S D / Shift</b><span>시점 전환</span><b>마우스 이동 또는 드래그</b><span>사격 / 정밀 조준</span><b>왼쪽 / 오른쪽 클릭</b><span>수류탄 던지기</span><b>G</b><span>재장전 / 점프</span><b>R / Space</b><span>일시 정지</span><b>Esc 또는 P</b></div>
+ <div class="guide mobile"><span>이동</span><b>왼쪽 스틱</b><span>시점 전환</span><b>화면 드래그</b><span>연속 사격</span><b>조준점 버튼을 누른 채 드래그</b><span>수류탄 던지기</span><b>수류탄 버튼</b><span>재장전</span><b>회전 화살표 버튼</b></div>
+ <button id="close" class="primary">확인</button>
+ </section>
+</div>
+<nav><button id="sound" class="square" aria-label="소리 끄기"><svg><use href="#audio"/></svg></button><button id="full" class="square" aria-label="전체 화면"><svg><use href="#expand"/></svg></button></nav>
+<dialog id="leaderboard" aria-labelledby="rankTitle">
+ <header>
+  <div><div class="kicker">DUST RAID &nbsp; / &nbsp; TOP 20</div>
+   <h2 id="rankTitle"><svg viewBox="0 0 24 24"><use href="#cup"/></svg>전체 순위</h2></div>
+  <button id="refreshBoard" class="square" aria-label="새로고침"><svg viewBox="0 0 24 24"><use href="#reload"/></svg></button>
+  <button id="closeBoard" class="square" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+ </header>
+ <div id="personal" aria-live="polite"></div>
+ <div class="rankLine columnNames"><span>순위</span><span>닉네임</span><span>격추</span><span>점수</span></div>
+ <div class="scrollRanks" tabindex="0" aria-label="전체 순위 목록">
+  <p role="status" id="rankMessage"></p>
+  <ol id="rankRows"></ol>
+ </div>
+ <footer>브라우저별 최고 점수 기준 · 동점은 먼저 등록한 순서</footer>
+</dialog>
+</main>
+<script>document.querySelectorAll("button svg").forEach(s=>s.setAttribute("viewBox",s.getAttribute("viewBox")||"0 0 24 24"))</script>
+<script type="module" src="./game.js"></script>
+</html>
