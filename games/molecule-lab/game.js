@@ -465,11 +465,19 @@ function nextElement() {
   return pick(need.length && Math.random() < 0.8 ? (left.length ? left : need) : ['H', 'H', 'O', 'O', 'C', 'N', 'Na', 'Cl']);
 }
 
+const canPolymerize = (id) => REACTIONS['+' + id]?.by?.includes('polymerize');
+const synthesisButton = $('tray').querySelector('[data-join="catalyst"]');
 // 칸의 타일을 플라스크에 담는다. -1이면 비운다
 function load(at) {
   active = at; items = board[at] ?? []; made = []; peek = null; lastEq = lastUse = ''; joining = false;
   clearTokens(); grains.visible = false;
   const one = new Set(items).size === 1 ? items[0] : null;
+  // 원료 한 종류만 선택했을 때 촉매 자리를 중합으로 바꾼다.
+  const polymerize = canPolymerize(one);
+  synthesisButton.dataset.join = polymerize ? 'polymerize' : 'catalyst';
+  synthesisButton.querySelector('small').textContent = polymerize ? '중합' : '촉매';
+  synthesisButton.title = polymerize ? '중합 (같은 분자를 길게 잇기)' : '촉매 넣기 (합성)';
+  synthesisButton.setAttribute('aria-label', synthesisButton.title);
   if (!MOLECULES[one]) { items.forEach(addToken); showModel(peek = one); return; }
   made = [MOLECULES[one]];
   const c = new THREE.Color(made[0].color);
@@ -521,6 +529,7 @@ function tap(i) {
   else if (board[i]) {
     load(i);
     const split = SPLITS[`-${made[0]?.id}`];
+    if (canPolymerize(made[0]?.id)) say(REACTIONS['+' + made[0].id].q);
     if (split?.how === 'heat') say(`${made[0].name}: ${temp < split.minT ? `온도를 ${split.minT}°C 넘게 올리면 분해돼요.` : '분해될 만큼 뜨거워요. 온도를 조금 움직이면 분해돼요.'}`);
   }
   joining = false;
@@ -602,7 +611,8 @@ async function react(out) {
     const fx = reaction?.fx;
     if (fx === 'spark') { burst('#7fd0ff'); sfx.zap(); } else if (fx === 'glow') { glow.color.set('#fff3b0'); glow.intensity = calm ? 25 : 120; } else if (fx === 'fire') burst(reaction.flame ?? '#ffa030'); else if (fx === 'fizz' || fx === 'smoke') foam(fx); else if (fx === 'warm') steam();
     (fx === 'fire' ? sfx.fire : fx === 'fizz' ? sfx.fizz : sfx.made)();
-    say(star + (reaction ? `${reaction.title}: ${reaction.note}` : `${out.amount > 1 ? `${products[0].name} ${out.amount}개를` : eul(products[0].name)} 만들었어요. 온도를 바꿔 상태를 살펴보세요.`));
+    const tip = canPolymerize(products[0].id) ? '‘중합’을 눌러 같은 분자를 길게 이어 보세요.' : '온도를 바꿔 상태를 살펴보세요.';
+    say(star + (reaction ? `${reaction.title}: ${reaction.note}` : `${out.amount > 1 ? `${products[0].name} ${out.amount}개를` : eul(products[0].name)} 만들었어요. ${tip}`));
   }
   save();
   if (cleared) nextQuest(quest);

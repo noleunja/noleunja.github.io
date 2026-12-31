@@ -126,6 +126,10 @@ export const MOLECULES = Object.fromEntries([
   M('KCl', '염화 칼륨', 'K~Cl', { mp: 770, bp: 1420 }, '#fdf7fb', '소금의 사촌! 나트륨 대신 칼륨이에요.', '저염 소금과 비료에 들어가요. 바나나에 많은 그 칼륨이에요.', { lattice: true }),
   M('KOH', '수산화 칼륨', 'K~[O][H]', { mp: 406, bp: 1327 }, '#f7f4f8', '물비누를 만드는 염기예요. 칼륨이 들어가요.', '수산화 나트륨은 굳은 비누, 수산화 칼륨은 물비누를 만들어요.'),
   M('NaHCO3', '탄산수소 나트륨 (베이킹 소다)', 'Na~[O]C(=O)O', { dec: 100 }, '#ffffff', '빵을 부풀리는 하얀 가루예요. 나트륨, 수소, 탄소가 하나씩!', '열을 받으면 이산화 탄소를 내보내요. 그 거품이 빵을 부풀려요.'),
+  M('C3H6', '프로필렌', 'C=CC', { mp: -185, bp: -47.7 }, '#f5d992', '탄소 셋과 수소 여섯으로 이뤄져요. 에틸렌보다 탄소가 하나 더 있어요.', '에틸렌의 수소 하나가 메틸기(CH₃)로 바뀐 모양이에요. 이 가지는 중합한 뒤에도 남아요.'),
+  M('C2H3Cl', '염화 바이닐', 'C=CCl', { mp: -153.8, bp: -13.8 }, '#b4e1ba', '에틸렌의 수소 하나를 염소로 바꾼 모양이에요.', '실온에서는 기체예요. 암을 일으킬 수 있는 원료라 실제로는 밀폐된 설비에서 다뤄요.', { toxic: true }),
+  M('C8H8', '스타이렌', 'C=CC1=CC=CC=C1', { mp: -30.6, bp: 145 }, '#f6c6a3', '탄소 여덟과 수소 여덟! 탄소 여섯은 고리를 만들어요.', '고리 바깥에 있는 탄소 두 개를 찾아보세요. 중합할 때 이 부분이 이웃 분자와 이어져요.', { toxic: true }),
+  M('C2F4', '테트라플루오로에틸렌', 'FC(F)=C(F)F', { mp: -131.2, bp: -75.9 }, '#a2e8e5', '에틸렌의 수소 네 자리를 모두 플루오린이 차지해요.', '탄소 두 개가 이중 결합으로 연결돼요. 실제로는 반응이 매우 격렬해질 수 있는 기체예요.', { toxic: true }),
   M('C2H4', '에틸렌', 'C=C', { mp: -169, bp: -104, ignite: 450 }, '#dff0e4', '과일을 익게 하는 기체예요. 탄소 둘이 이중 결합을 해요.', '수없이 이어 붙이면 비닐봉지의 폴리에틸렌이 돼요.'),
   M('C2H2', '아세틸렌', 'C#C', { sub: -84, ignite: 305 }, '#eef0dc', '금속을 자르는 뜨거운 불꽃의 연료예요. 탄소와 수소가 둘씩!', '산소와 함께 태우면 3000°C가 넘어서 철도 자를 수 있어요.'),
   M('C3H8', '프로페인', 'CCC', { mp: -188, bp: -42, ignite: 470 }, '#dcebf5', '캠핑용 가스통에 들어 있어요. 탄소가 셋이에요.', '압력을 주면 쉽게 액체가 돼서 통에 많이 담을 수 있어요.'),
@@ -193,6 +197,12 @@ export const MOLECULES = Object.fromEntries([
   M('Na2CO3', '탄산 나트륨', 'Na~[O]C(=O)[O]~Na', { mp: 851 }, '#fbfbf8', '유리와 세제의 원료예요. 나트륨 2, 탄소 1, 산소 3.', '베이킹 소다를 가열하면 이것이 남아요. 빨래할 때 쓰는 워싱 소다예요.'),
   M('CH3COCH3', '아세톤', 'CC(=O)C', { mp: -95, bp: 56, ignite: 465 }, '#e4eef0', '매니큐어를 지우는 액체예요. 탄소 3, 수소 6, 산소 1.', '금방 증발하면서 열을 빼앗아 손이 시원해져요. 불이 아주 잘 붙어요.'),
   M('CH3COOC2H3', '아세트산 바이닐', 'CC(=O)OC=C', { mp: -93, bp: 72.7, ignite: 402 }, '#e3edf2', '목공풀의 재료가 되는 액체예요. 탄소 4, 수소 6, 산소 2.', '탄소 이중 결합이 하나 있어요. 이 결합이 열리면서 옆 분자와 손을 잡으면 길게 이어져요.'),
+  // 사슬 양 끝에 결합 자리 하나씩을 남기고 반복 단위 세 개만 표시한다.
+  M('(C2H4)n', '폴리에틸렌 (PE)', '[C]([H])([H])CCCC[C]([H])[H]', { mp: 130, dec: 410 }, '#e2f3ff', '에틸렌을 중합해 보세요. 비닐봉지의 재료를 만들 수 있어요.', '탄소 사슬에 가지가 적으면 사슬끼리 촘촘히 모여 단단해져요. 여기서는 고밀도 폴리에틸렌을 보여 줘요.', { via: '+C2H4', poly: true }),
+  M('(C3H6)n', '폴리프로필렌 (PP)', '[C]([H])([H])C(C)CC(C)C[C]([H])C', { mp: 165, dec: 410 }, '#ffcf73', '프로필렌을 중합해 보세요. 접히는 뚜껑을 만들 수 있어요.', '사슬을 따라 탄소 하나 건너 하나씩 메틸기(CH₃)가 달려요. 모형에서 짧은 가지 세 개를 찾아보세요.', { via: '+C3H6', poly: true }),
+  M('(C2H3Cl)n', '폴리염화 바이닐 (PVC)', '[C]([H])([H])C(Cl)CC(Cl)C[C]([H])Cl', { dec: 230 }, '#99d8a6', '염화 바이닐을 중합해 보세요. 단단한 배수관을 만들 수 있어요.', '모형에서 초록색 염소 원자 세 개를 찾아보세요. 부드럽게 만드는 첨가제를 섞으면 전선 피복처럼 휘어지기도 해요.', { via: '+C2H3Cl', poly: true }),
+  M('(C8H8)n', '폴리스타이렌 (PS)', '[C]([H])([H])C(C1=CC=CC=C1)CC(C2=CC=CC=C2)C[C]([H])C3=CC=CC=C3', { dec: 350 }, '#ffad8c', '스타이렌을 중합해 보세요. 고리가 달린 사슬을 만들 수 있어요.', '고리 세 개가 사슬 옆에 그대로 남아 있어요. 이 플라스틱을 거품처럼 부풀린 것이 스티로폼이에요.', { via: '+C8H8', poly: true }),
+  M('(C2F4)n', '폴리테트라플루오로에틸렌 (PTFE)', '[C](F)(F)C(F)(F)C(F)(F)C(F)(F)C(F)(F)[C](F)F', { mp: 327, dec: 545 }, '#74ddd5', '테트라플루오로에틸렌을 중합해 보세요. 미끄러운 코팅을 만들 수 있어요.', '플루오린 원자가 탄소 사슬을 둘러싸요. 표면에 물방울이 넓게 퍼지지 않고 동그랗게 맺혀요.', { via: '+C2F4', poly: true }),
   M('(C4H6O2)n', '폴리아세트산 바이닐 (PVAc, 목공풀)', '[C]([H])([H])C(OC(=O)C)CC(OC(=O)C)C[C]([H])OC(=O)C', { dec: 250 }, '#fbf8ec', '하얀 목공풀의 주성분이에요. 아세트산 바이닐을 길게 이어 보세요.', '아세트산 바이닐 수백~수천 개가 이어진 고분자예요. 모형은 세 토막만 보여 줘요. 30~45°C부터 말랑해지고, 목공풀은 물이 마르면서 굳어요.', { via: '+CH3COOC2H3', poly: true }),
   M('CH2C(CN)COOC2H5', '에틸 시아노아크릴레이트 (순간접착제)', 'C=C(C#N)C(=O)OCC', { mp: -22, dec: 180 }, '#eaf3f5', '몇 초 만에 붙는 순간접착제예요. 탄소 6, 수소 7, 질소 1, 산소 2.', '공기나 피부의 물기를 만나면 분자들이 순식간에 길게 이어져 굳어요. 손가락이 붙으면 억지로 떼지 말고 따뜻한 비눗물에 담가요.'),
   M('Li2O', '산화 리튬', '[Li]~[O]~[Li]', { mp: 1438 }, '#f8f8f8', '리튬 둘이 산소 하나를 사이에 두고 있어요.', '특수 유리와 도자기 유약에 넣어요.'),
@@ -213,7 +223,7 @@ const countIn = (formula) => {
 export { countIn };
 
 // 합성 방법. by가 없는 반응은 섞기만 해도 일어난다. by의 heat는 버튼 없이 온도가 minT를 넘으면 일어난다
-export const JOINS = { mix: '그냥 섞기', spark: '불꽃 튀기기', light: '빛 쪼이기', catalyst: '촉매 넣기' };
+export const JOINS = { mix: '그냥 섞기', spark: '불꽃 튀기기', light: '빛 쪼이기', catalyst: '촉매 넣기', polymerize: '중합' };
 // 반응물과 생성물은 화학 반응식에서 읽는다. minT: 가열이나 촉매로 반응이 시작되는 대략의 온도(°C)
 // 한 물질끼리 이어지는 반응은 물질 id와 겹치지 않게 +를 앞에 붙인다
 const keyFor = (ids) => (ids.length === 1 ? `+${ids[0]}` : ids.slice().sort().join('+'));
@@ -266,6 +276,12 @@ export const REACTIONS = Object.fromEntries([
   R('2CO + 2NO → 2CO2 + N2', '자동차 매연 청소', '독한 일산화 탄소와 일산화 질소를 300°C 넘게 가열하고 촉매를 넣어요.', '자동차의 촉매 변환기가 하는 일이에요. 백금과 로듐 겉에서 해로운 기체가 덜 해로운 기체로 바뀌어요.', { by: ['catalyst'], minT: 300, fx: 'warm' }),
   R('C2H4 + H2O → C2H5OH', '에탄올 공장', '에틸렌과 물을 300°C 넘게 가열하고 촉매를 넣어요.', '인산 촉매와 높은 압력을 써요. 술처럼 발효하지 않고도 에탄올을 만드는 방법이에요.', { by: ['catalyst'], minT: 300, fx: 'warm' }),
   R('C2H2 + CH3COOH → CH3COOC2H3', '목공풀의 재료', '아세틸렌과 아세트산(식초)을 180°C 넘게 가열하고 촉매를 넣어요.', '아세트산 아연 촉매를 써요. 요즘은 아세틸렌 대신 에틸렌과 산소를 쓰는 공장이 더 많아요.', { by: ['catalyst'], minT: 180, fx: 'warm' }),
+  // 공정마다 다른 촉매·개시제와 압력 등은 게임의 중합 동작 하나로 나타낸다.
+  R('nC2H4 → (C2H4)n', '비닐봉지의 재료', '에틸렌만 담고 중합을 눌러 보세요.', '기체였던 에틸렌이 길게 이어져 실온에서 고체가 됐어요.', { by: ['polymerize'], fx: 'warm' }),
+  R('nC3H6 → (C3H6)n', '접히는 뚜껑', '프로필렌만 담고 중합을 눌러 보세요.', '프로필렌이 이어지면서 사슬 옆으로 짧은 가지가 생겼어요.', { by: ['polymerize'], fx: 'warm' }),
+  R('nC2H3Cl → (C2H3Cl)n', '단단한 배수관', '염화 바이닐만 담고 중합을 눌러 보세요.', '염화 바이닐이 이어졌어요. 염소는 떨어져 나가지 않고 사슬에 남아요.', { by: ['polymerize'], fx: 'warm' }),
+  R('nC8H8 → (C8H8)n', '고리가 달린 사슬', '스타이렌만 담고 중합을 눌러 보세요.', '스타이렌이 이어지며 육각형 고리 바깥의 이중 결합만 열렸어요.', { by: ['polymerize'], fx: 'warm' }),
+  R('nC2F4 → (C2F4)n', '미끄러운 코팅', '테트라플루오로에틸렌만 담고 중합을 눌러 보세요.', '탄소 사슬이 만들어졌어요. 폴리에틸렌의 수소 자리마다 플루오린이 보여요.', { by: ['polymerize'], fx: 'warm' }),
   R('nCH3COOC2H3 → (C4H6O2)n', '길게 이어 목공풀', '아세트산 바이닐만 담고 빛을 쪼이거나, 60°C 넘게 데워 촉매를 넣어요.', '이중 결합이 열리며 옆 분자와 줄줄이 이어져요. 이것을 중합이라고 해요. 실제로는 촉매 대신 중합을 시작시키는 개시제를 넣어요.', { by: ['light', 'catalyst'], minT: 60, fx: 'warm' }),
   R('2C6H12O6 → C12H20O10 + 2H2O', '캐러멜 만들기', '포도당만 담고 160°C까지 천천히 가열해요. 200°C를 넘기면 타 버려요!', '당 분자에서 물이 빠져나가며 서로 이어져 갈색이 되고 고소한 향이 나요. 이것을 캐러멜화라고 해요. 실제로는 수많은 반응이 함께 일어나요.', { by: ['heat'], minT: 160, fx: 'fizz' }),
   R('SO3 + H2O → H2SO4', '산성비의 탄생', '삼산화 황에 물을 더해요.', '많은 열이 나요. 대기에서 일어나면 산성비가 돼요.', { fx: 'warm' }),
@@ -330,7 +346,7 @@ export const SPLITS = Object.fromEntries([
 ]);
 
 // 다음 목표로 보여 주는 순서: 만들기 쉬운 것부터, 반응은 재료가 나온 뒤에.
-export const QUESTS = ['H2', 'O2', 'H2O', 'H2+O2', '-H2O', 'CO2', 'NaCl', 'H2O+Na', 'N2', 'CH4', 'CH4+O2', 'NH3', 'Cl2', 'HCl', 'Cl2+Na', 'NaOH', 'HCl+NaOH', 'CO', 'CO2+H2O', 'H2CO3', '-H2CO3', 'H2O2', 'O3', 'H2O+K', 'KOH', 'Cl2+H2', 'MgO', 'Mg+O2', 'MgCl2', 'MgO+HCl', 'Fe2O3', 'Fe+O2', 'CaO', 'CaO+H2O', 'Ca(OH)2', 'CO2+Ca(OH)2', 'CaCO3', 'CaCO3+HCl', 'CaCl2', 'NaHCO3', 'CH3COOH', 'CH3COOH+NaHCO3', 'CH3COONa', 'NCl3', 'C2H5OH', 'C2H5OH+O2', 'C3H8', 'C3H8+O2', 'H2+N2', 'HCl+NH3', 'NH4Cl', 'FeS', 'H2S', 'SO2', 'SO3', 'SO2+O2', 'H2O+SO3', 'H2SO4', 'NO', 'N2+O2', 'CO+NO', 'NO2', 'N2O', 'HNO3', 'KCl', 'HF', 'SiO2', 'NaF', 'LiOH', 'H2O+Li', 'CsOH', 'H2O+Cs', 'CuO', 'Cu+O2', 'ZnO', 'ZnCl2', 'HCl+Zn', 'MnO2', 'H2O2+MnO2', 'I2', 'KI', 'Cl2+KI', 'Br2', 'AgBr', 'Ag2S', 'TiO2', 'Al2O3', 'Cr2O3', 'SnF2', 'SrCl2', 'CoCl2', 'NiO', 'NiCl2', 'Ni(OH)2', 'NiSO4', 'Cu3Ni', 'Ni4Cr', 'NiTi', 'Fe7Cr2Ni', 'HgO', 'PbS', 'XeF2', 'AuCl3', 'UO2', 'CuSO4', 'CaO+HCl', 'ZnO+HCl', 'FeCl3', 'Fe2O3+HCl', 'CuO+H2SO4', 'KOH+HCl', 'CH3COOH+NaOH', 'NaHCO3+HCl', 'NiCl2+NaOH', 'Mg+HCl', 'Ca+H2O', 'FeSO4', 'Fe+CuSO4', 'NaNO3', 'AgNO3', 'AgCl', 'AgNO3+NaCl', 'Cu(NO3)2', 'Cu+AgNO3', 'CuO+H2', 'CuO+C', 'Fe2O3+CO', 'Fe2O3+Al', 'BaSO4', 'KMnO4', 'Li2CO3', 'LiCl', 'H3BO3', 'H3PO4', 'LiFePO4', 'Na2CO3', 'Na2CO3+CaCl2', 'CH3COCH3', 'C2H2', 'CH3COOC2H3', 'C2H2+CH3COOH', '+CH3COOC2H3', '(C4H6O2)n', 'CH2C(CN)COOC2H5', 'Li2O', 'B2O3', '-H2O2', '-NaCl', '-KCl', '-CaCl2', '-SrCl2', '-ZnCl2', '-CoCl2', '-NaOH', '-KOH', '-Al2O3', '-HCl', '-CaCO3', '-Ca(OH)2', '-NaHCO3', '-CH3COONa', '-C6H12O6', '-Li2CO3', '-LiOH', '-H3BO3', '-CuSO4', '-AuCl3', '-HgO', '-NH4Cl', '-H2SO4', '-SO3', '-NH3', '-O3', '-N2O', '-NO2', '-H2S', '-CH4', '-AgBr', '-HNO3', 'C2H4', 'C2H4+H2O', 'CO(NH2)2', 'CCl4', 'CS2', 'C6H6', 'C6H12O6', '+C6H12O6', 'C12H20O10', 'C6H8O6', 'C6H5NO2', 'C8H11NO3', 'C20H30O', 'C27H44O', 'C29H50O2', 'C3H5N3O9'].map((k) => (k[0] === '+' ? k : k.split('+').sort().join('+')));
+export const QUESTS = ['H2', 'O2', 'H2O', 'H2+O2', '-H2O', 'CO2', 'NaCl', 'H2O+Na', 'N2', 'CH4', 'CH4+O2', 'NH3', 'Cl2', 'HCl', 'Cl2+Na', 'NaOH', 'HCl+NaOH', 'CO', 'CO2+H2O', 'H2CO3', '-H2CO3', 'H2O2', 'O3', 'H2O+K', 'KOH', 'Cl2+H2', 'MgO', 'Mg+O2', 'MgCl2', 'MgO+HCl', 'Fe2O3', 'Fe+O2', 'CaO', 'CaO+H2O', 'Ca(OH)2', 'CO2+Ca(OH)2', 'CaCO3', 'CaCO3+HCl', 'CaCl2', 'NaHCO3', 'CH3COOH', 'CH3COOH+NaHCO3', 'CH3COONa', 'NCl3', 'C2H5OH', 'C2H5OH+O2', 'C3H8', 'C3H8+O2', 'H2+N2', 'HCl+NH3', 'NH4Cl', 'FeS', 'H2S', 'SO2', 'SO3', 'SO2+O2', 'H2O+SO3', 'H2SO4', 'NO', 'N2+O2', 'CO+NO', 'NO2', 'N2O', 'HNO3', 'KCl', 'HF', 'SiO2', 'NaF', 'LiOH', 'H2O+Li', 'CsOH', 'H2O+Cs', 'CuO', 'Cu+O2', 'ZnO', 'ZnCl2', 'HCl+Zn', 'MnO2', 'H2O2+MnO2', 'I2', 'KI', 'Cl2+KI', 'Br2', 'AgBr', 'Ag2S', 'TiO2', 'Al2O3', 'Cr2O3', 'SnF2', 'SrCl2', 'CoCl2', 'NiO', 'NiCl2', 'Ni(OH)2', 'NiSO4', 'Cu3Ni', 'Ni4Cr', 'NiTi', 'Fe7Cr2Ni', 'HgO', 'PbS', 'XeF2', 'AuCl3', 'UO2', 'CuSO4', 'CaO+HCl', 'ZnO+HCl', 'FeCl3', 'Fe2O3+HCl', 'CuO+H2SO4', 'KOH+HCl', 'CH3COOH+NaOH', 'NaHCO3+HCl', 'NiCl2+NaOH', 'Mg+HCl', 'Ca+H2O', 'FeSO4', 'Fe+CuSO4', 'NaNO3', 'AgNO3', 'AgCl', 'AgNO3+NaCl', 'Cu(NO3)2', 'Cu+AgNO3', 'CuO+H2', 'CuO+C', 'Fe2O3+CO', 'Fe2O3+Al', 'BaSO4', 'KMnO4', 'Li2CO3', 'LiCl', 'H3BO3', 'H3PO4', 'LiFePO4', 'Na2CO3', 'Na2CO3+CaCl2', 'CH3COCH3', 'C2H2', 'CH3COOC2H3', 'C2H2+CH3COOH', '+CH3COOC2H3', '(C4H6O2)n', 'CH2C(CN)COOC2H5', 'Li2O', 'B2O3', '-H2O2', '-NaCl', '-KCl', '-CaCl2', '-SrCl2', '-ZnCl2', '-CoCl2', '-NaOH', '-KOH', '-Al2O3', '-HCl', '-CaCO3', '-Ca(OH)2', '-NaHCO3', '-CH3COONa', '-C6H12O6', '-Li2CO3', '-LiOH', '-H3BO3', '-CuSO4', '-AuCl3', '-HgO', '-NH4Cl', '-H2SO4', '-SO3', '-NH3', '-O3', '-N2O', '-NO2', '-H2S', '-CH4', '-AgBr', '-HNO3', 'C2H4', 'C2H4+H2O', '+C2H4', '(C2H4)n', 'C3H6', '+C3H6', '(C3H6)n', 'C2H3Cl', '+C2H3Cl', '(C2H3Cl)n', 'C8H8', '+C8H8', '(C8H8)n', 'C2F4', '+C2F4', '(C2F4)n', 'CO(NH2)2', 'CCl4', 'CS2', 'C6H6', 'C6H12O6', '+C6H12O6', 'C12H20O10', 'C6H8O6', 'C6H5NO2', 'C8H11NO3', 'C20H30O', 'C27H44O', 'C29H50O2', 'C3H5N3O9'].map((k) => (k[0] === '+' ? k : k.split('+').sort().join('+')));
 
 export function parse(s) {
   const atoms = [], bonds = [], stack = [], rings = {};
@@ -368,7 +384,7 @@ const BY_COUNTS = new Map(Object.values(MOLECULES).filter((m) => !m.via).map((m)
 // 모형의 결합선으로 센 전자: 막대 하나가 전자 2개(한 쌍)
 export function sharing(m) {
   if (m.alloy) return '금속 결합: 모든 원자가 바깥 전자를 함께 나눠 가져요. 전자가 자유롭게 움직여서 전기가 통해요.';
-  if (m.poly) return '공유 결합: 같은 토막이 전자 한 쌍씩 나누며 길게 이어져요.';
+  if (m.poly) return '공유 결합 · n은 반복 단위의 개수예요. 모형은 사슬의 세 단위만 보여 줘요.';
   const { bonds } = parse(m.s), pairs = bonds.reduce((n, b) => n + b.o, 0);
   return [bonds.some((b) => !b.o) && '이온 결합: 전자를 주고받아 +와 −가 되어 끌어당겨요.', pairs && `공유 결합: 전자 ${pairs}쌍(${pairs * 2}개)을 함께 나눠 가져요.`].filter(Boolean).join(' ');
 }
@@ -410,7 +426,8 @@ export const atomsOf = (ids) => ids.flatMap((id) => (MOLECULES[id] ? Object.entr
 export function merge(a, b) {
   const all = [...a, ...b], kinds = [...new Set(all)];
   if (all.length > MAX_ITEMS) return null;
-  if (kinds.length > 1 && REACTIONS[keyFor(kinds)]) return all;
+  const rule = REACTIONS[keyFor(kinds)];
+  if (rule && (kinds.length > 1 || rule.by?.includes('polymerize'))) return all;
   const atoms = atomsOf(all), counts = tally(atoms), els = Object.keys(counts);
   if (atoms.length > MAX_ITEMS) return null;
   const fits = [...BY_COUNTS.values()].some((m) => els.every((e) => counts[e] <= m.counts[e]));
@@ -423,6 +440,7 @@ export function combine(items, temp, how = 'mix') {
   const reaction = REACTIONS[keyFor(kinds)];
   if (reaction) {
     const { by, minT = -Infinity } = reaction, hot = temp >= minT, cold = (text) => ({ type: 'cold', reaction, text });
+    if (by?.includes('polymerize') && how !== 'polymerize') return cold(reaction.q);
     const swap = by?.some((h) => SWAPS[h]);
     if (swap && !SWAPS[how]) return cold("두 물질이 하나로 합쳐지는 합성이 아니라 짝을 바꾸는 교환 반응이에요. '바꾸기'나 '빼앗기'를 골라 보세요.");
     if (!swap && SWAPS[how]) return cold("짝을 바꾸는 반응이 아니에요. '불꽃', '촉매', '빛' 가운데서 골라 보세요.");
@@ -431,6 +449,7 @@ export function combine(items, temp, how = 'mix') {
     if (by && (how === 'catalyst' || SWAPS[how]) && !hot) return cold(`${JOINS[how] ?? SWAPS[how]}: 온도가 모자라요. ${minT}°C 넘게 올려 보세요.`);
     return { type: 'reaction', reaction, minT: reaction.minT, products: reaction.to.map((x) => substance(x.id)) };
   }
+  if (how === 'polymerize') return { type: 'none', text: '중합할 원료 한 종류만 골라 주세요.' };
   if (SWAPS[how]) return { type: 'none', text: '서로 짝을 바꿀 수 있는 두 물질이 없어요. 산화 마그네슘과 염산을 함께 넣어 보세요.' };
   if (kinds.some((k) => MOLECULES[k])) return { type: 'none', text: kinds.length > 1 ? '섞였지만 반응하지 않아요. 다른 짝을 찾아보세요.' : '한 가지 물질뿐이에요. 온도를 바꾸거나 다른 물질을 섞어 보세요.' };
   const noble = kinds.find((k) => ELEMENTS[k].kind === 'noble' && !(USABLE.has(k) && kinds.length > 1));
