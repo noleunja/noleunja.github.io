@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>코토바 머지 · 노른자 플레이</title>
+<meta name="description" content="고양이 역장과 함께 일본어 문장을 만드는 24가지 퍼즐. 히라가나, 가타카나, 한자 타일을 이어 보세요.">
+<link rel="canonical" href="https://play.noleunja.com/games/kotoba-merge/">
+<meta property="og:image" content="https://play.noleunja.com/assets/kotoba-merge.webp">
+<meta name="theme-color" content="#88d4ff">
+<link rel="icon" href="cat.svg">
+<link rel="stylesheet" href="style.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
+<script src="/assets/analytics.js?v=consent"></script>
+</head>
+<body>
+<div id="petals" aria-hidden="true"></div>
+<main>
+<header>
+<h1><img src="cat.svg" alt="">코토바&nbsp;<span>머지</span></h1>
+<button id="sound" aria-label="효과음" title="효과음" class="square"></button>
+<button id="help" aria-label="게임 방법" title="게임 방법" class="square">?</button>
+</header>
+<section id="console">
+<div id="ticket">
+<div class="line">
+<button id="map"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor"><path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z"/></svg><span id="stage"></span></button>
+<span id="stars"></span></div>
+<h2 id="goal"></h2>
+<div id="slots" lang="ja"></div>
+</div>
+<div class="legend"><span>히라가나</span><span>가타카나</span><span>한자</span></div>
+<div id="board" lang="ja"></div>
+<div id="status" aria-live="polite"></div>
+<div class="actions">
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>다시</button>
+<button id="mix"><svg viewBox="0 0 24 24"><path d="M2 6h4c5 0 7 12 12 12h4m-3-3 3 3-3 3M2 18h4c1 0 2-1 3-2m6-9 2-1h5m-3-3 3 3-3 3"/></svg>섞기</button>
+<button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4"/></svg>힌트</button>
+</div>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div id="inner"></div></dialog>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body></html>
