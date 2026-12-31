@@ -71,10 +71,10 @@
   <url><loc>https://play.noleunja.com/es/details/moon/</loc></url>
   <url><loc>https://play.noleunja.com/es/details/invest/</loc></url>
   <url><loc>https://play.noleunja.com/es/details/radio/</loc></url>
-  <url><loc>https://play.noleunja.com/fiction/reverse/</loc></url>
-  <url><loc>https://play.noleunja.com/en/fiction/reverse/</loc></url>
-  <url><loc>https://play.noleunja.com/es/fiction/reverse/</loc></url>
-  <url><loc>https://play.noleunja.com/ja/fiction/reverse/</loc></url>
+  <!--private:fiction-reverse <url><loc>https://play.noleunja.com/fiction/reverse/</loc></url>-->
+  <!--private:fiction-reverse <url><loc>https://play.noleunja.com/en/fiction/reverse/</loc></url>-->
+  <!--private:fiction-reverse <url><loc>https://play.noleunja.com/es/fiction/reverse/</loc></url>-->
+  <!--private:fiction-reverse <url><loc>https://play.noleunja.com/ja/fiction/reverse/</loc></url>-->
   <url><loc>https://play.noleunja.com/fiction/bench/</loc></url>
   <url><loc>https://play.noleunja.com/en/fiction/bench/</loc></url>
   <url><loc>https://play.noleunja.com/es/fiction/bench/</loc></url>
