@@ -6,7 +6,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { height: 100%; margin: 0; overflow: hidden; }
+html, body { height: 100%; margin: 0; overflow: hidden; word-break: keep-all; }
 body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); background: linear-gradient(var(--grout) 3px, transparent 3px) 0 0 / 76px 76px, linear-gradient(90deg, var(--grout) 3px, transparent 3px) 0 0 / 76px 76px, var(--wall); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { font-family: var(--toy); font-weight: 400; }
@@ -62,7 +62,7 @@ em { font-style: normal; }
 .memo { display: grid; align-content: center; min-height: 70px; padding: 5px 12px; border-radius: 2px; background: var(--memo); box-shadow: 0 1px 2px #1c234033, 0 4px 8px #1c23401f; }
 .sum, .sum span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; font-weight: 600; }
 .sum span { flex-wrap: nowrap; gap: 5px; }
-.sum b { color: var(--c); font: 400 23px/1.1 var(--toy); word-break: keep-all; }
+.sum b { color: var(--c); font: 400 23px/1.1 var(--toy); }
 #note { color: #4b5061; font-size: 13.5px; line-height: 1.3; }
 #note:empty { display: none; }
 
@@ -220,7 +220,7 @@ summary { padding: 12px 0; font: 400 19px/1.2 var(--toy); cursor: pointer; }
 .sentences .cell { --size: min(100cqw / var(--cols) * 0.2, 100cqh / var(--rows) * 0.42); column-gap: 0.25em; justify-content: center; padding: 0 calc(100cqw / var(--cols) * 0.05); }
 .sentences .cell:has(i) { grid-template-columns: auto auto; }
 .sentences .cell i { grid-row: 1 / span 2; align-self: center; font-size: 1.1em; }
-.sentences .cell b { font-size: 1em; line-height: 1.08; word-break: keep-all; }
+.sentences .cell b { font-size: 1em; line-height: 1.08; }
 .sentences .cell b:has(+ small:empty) { font-size: 0.82em; }
 .sentences .cell[data-kind=particle] :is(b, small) { color: #fff; }
 .sentences .cell[data-kind=particle]::after { inset-inline: 17%; background: var(--green); box-shadow: 0 0 0 1px var(--green-side), 0 4px 7px #1c234038; }

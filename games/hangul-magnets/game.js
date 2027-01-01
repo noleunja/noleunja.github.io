@@ -164,8 +164,8 @@ function inOrder(a, b, made) {
 
 // A word keeps the meaning it has in the book, except in a sentence: there 눈 is only snow.
 const meaning = (text) => (inSentences() ? GLOSS[text] : undefined) ?? WORDS.get(text)?.english;
-// A consonant is read out by its name, so the name is shown as well: siot (시옷).
-const called = (letter) => (nameOf(letter) ? [`${roman(nameOf(letter))} (${nameOf(letter)})`] : []);
+// A consonant is read out by its name, so the name is shown as well: siot (시옷). Small phones may break ssang-giyeok at the soft hyphen.
+const called = (letter) => (nameOf(letter) ? [`${roman(nameOf(letter)).replace('ssang', 'ssang\u00AD')} (${nameOf(letter)})`] : []);
 const show = (text) => tell(item(text, [roman(text), ...called(text)].join(' · ')), LETTERS[text]?.[1] ?? meaning(text));
 
 function lesson(first, second, made) {
@@ -495,13 +495,14 @@ function openLesson(chapter, lead = `Chapter ${chapter + 1} of ${CHAPTERS.length
   const all = chapter < 0;
   next = all ? CHAPTERS.length - 1 : chapter;
   const { title, rule, words, example: pair } = CHAPTERS[next], made = pair ? merge(...pair, isWord) : words[0];
-  // A sentence chapter shows how its first sentence comes together.
-  const sum = pair ? pair.map((text) => item(text)) : WORDS.get(made).parts.map(([text, sense]) => item(text, sense, text in PARTICLES ? 'particle' : 'word'));
+  // The door may still hold the other kind of chapter, so the looks are spelled out. A sentence chapter shows how its first sentence comes together.
+  const plain = (text) => item(text, undefined, kindOf(text));
+  const sum = pair ? pair.map(plain) : WORDS.get(made).parts.map(([text, sense]) => item(text, sense, text in PARTICLES ? 'particle' : 'word'));
   example = all ? '참 잘했어요' : made;
   $('lesson-lead').textContent = all ? 'You made every word and every sentence!' : lead;
   $('lesson-title').textContent = all ? 'Now from memory' : title;
   $('lesson-rule').textContent = all ? 'Every card hides its Korean from here on. Win a star for each one you make without peeking.' : rule;
-  $('lesson-sum').innerHTML = all ? '' : `${sum.join(' + ')} = ${pair ? item(made) : item(made, english(made), 'phrase')}`;
+  $('lesson-sum').innerHTML = all ? '' : `${sum.join(' + ')} = ${pair ? plain(made) : item(made, english(made), 'phrase')}`;
   $('lesson-sum').classList.toggle('long', !pair);
   $('lesson-go').textContent = all ? 'Keep going' : 'Start';
   $('lesson').showModal();
@@ -517,7 +518,7 @@ $('lesson').addEventListener('close', () => start(next));
 
 $('open-book').addEventListener('click', () => {
   $('voice-note').textContent = speech && koreanVoice() !== null ? 'Tap a letter, word or sentence to hear it. Consonants say their names.' : 'This device has no Korean voice, so everything stays silent.';
-  $('letters').innerHTML = Object.entries(LETTERS).map(([letter, [sound, note]]) => `<button type="button" data-say="${letter}">${mark(letter)}<span><strong>${[sound, ...called(letter)].join(' · ')}</strong>${PAIRS[letter] ? ` = ${[...PAIRS[letter][0]].join(' + ')}` : ''}<small>${note}</small></span></button>`).join('');
+  $('letters').innerHTML = Object.entries(LETTERS).map(([letter, [sound, note]]) => `<button type="button" data-say="${letter}">${mark(letter, kindOf(letter))}<span><strong>${[sound, ...called(letter)].join(' · ')}</strong>${PAIRS[letter] ? ` = ${[...PAIRS[letter][0]].join(' + ')}` : ''}<small>${note}</small></span></button>`).join('');
   $('chapters').innerHTML = CHAPTERS.map(({ title, words }, i) => `<h3>${i + 1}. ${title} <small>${words.filter((word) => state.made[word]).length}/${words.length}</small> <button type="button" data-chapter="${i}">${i === state.chapter ? 'Restart' : 'Play'}</button></h3><div class="words${isSentence(words[0]) ? ' lines' : ''}">${words.map((word) => {
     const stars = state.made[word];
     return `<button type="button" data-say="${word}" ${stars ? '' : 'disabled'}><i aria-hidden="true">${WORDS.get(word).picture}</i><b lang="ko">${stars ? tint(word) : '?'}</b><small>${english(word)}</small>${stars === 2 ? '<em role="img" aria-label="Made from memory">★</em>' : ''}</button>`;
