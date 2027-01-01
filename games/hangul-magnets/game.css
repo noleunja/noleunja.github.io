@@ -1,7 +1,7 @@
 @font-face { font-family: Jua; src: url("./jua.woff2") format("woff2"); font-display: swap; }
 :root {
   --wall: #ffcb2e; --grout: #ffd95f; --ink: #1c2340; --soft: #56607a; --door: #f3f7fa; --seam: #9fadbb; --memo: #fff3bd;
-  --blue: #1769e0; --blue-side: #0b3f8c; --red: #e53a26; --red-side: #8f2010; --purple: #7a35c8; --purple-side: #45187a;
+  --blue: #1769e0; --blue-side: #0b3f8c; --red: #e53a26; --red-side: #8f2010; --purple: #7a35c8; --purple-side: #45187a; --green: #0b7d48; --green-side: #064a2a;
   --toy: Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -14,10 +14,13 @@ button { min-height: 44px; padding: 0 14px; border: 1px solid #c5d0da; border-ra
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 svg { display: block; flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* Blue consonant + red vowel = purple block. */
+/* Blue consonant + red vowel = purple block. Green particles hold a sentence together. */
 .consonant, [data-kind=consonant] { --c: var(--blue); --side: var(--blue-side); }
 .vowel, [data-kind=vowel] { --c: var(--red); --side: var(--red-side); }
-.block, [data-kind=block] { --c: var(--purple); --side: var(--purple-side); }
+.block, [data-kind=block], .phrase, [data-kind=phrase] { --c: var(--purple); --side: var(--purple-side); }
+.particle, [data-kind=particle] { --c: var(--green); --side: var(--green-side); }
+em { font-style: normal; }
+:is(.phrase, .made, .words b, [data-kind=phrase]) em { color: var(--green); }
 .word, [data-kind=word] { --c: var(--ink); --side: var(--soft); }
 
 .bar { display: flex; align-items: center; gap: 6px; width: min(1180px, 100%); margin: 0 auto; padding: 8px clamp(8px, 3vw, 12px); }
@@ -55,10 +58,11 @@ svg { display: block; flex: none; width: 22px; height: 22px; fill: none; stroke:
 .stamp { position: absolute; inset: -30px; display: grid; place-content: center; width: 56px; height: 56px; margin: auto; border: 2.5px solid; border-radius: 50%; outline: 1px solid; outline-offset: -6px; color: #d3202a; background: #ffffffc8; font: 400 13.5px/1.05 var(--toy); rotate: -14deg; animation: stamp 260ms ease-in 420ms backwards; }
 
 .front { --pad: 12px; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; padding: var(--pad) var(--pad) calc(10px + env(safe-area-inset-bottom)) 28px; }
-.memo { display: grid; align-content: center; min-height: 58px; padding: 5px 12px; border-radius: 2px; background: var(--memo); box-shadow: 0 1px 2px #1c234033, 0 4px 8px #1c23401f; }
+/* Tall enough for a two-line note, so the magnets below do not move while one is picked up. */
+.memo { display: grid; align-content: center; min-height: 70px; padding: 5px 12px; border-radius: 2px; background: var(--memo); box-shadow: 0 1px 2px #1c234033, 0 4px 8px #1c23401f; }
 .sum, .sum span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; font-weight: 600; }
 .sum span { flex-wrap: nowrap; gap: 5px; }
-.sum b { color: var(--c); font: 400 23px/1.1 var(--toy); }
+.sum b { color: var(--c); font: 400 23px/1.1 var(--toy); word-break: keep-all; }
 #note { color: #4b5061; font-size: 13.5px; line-height: 1.3; }
 #note:empty { display: none; }
 
@@ -73,9 +77,9 @@ svg { display: block; flex: none; width: 22px; height: 22px; fill: none; stroke:
 .cell[data-size="2"] b { font-size: 0.62em; }
 .cell[data-size="3"] b { font-size: 0.42em; }
 /* Printed word strips */
-.cell[data-kind=word]::after { content: ""; position: absolute; z-index: -1; inset: 6% 4%; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #d5dee6, 0 4px 7px #1c234038; rotate: var(--tilt); }
-.cell[data-kind=word] { isolation: isolate; }
-.cell[data-kind=word] :is(b, i) { rotate: none; text-shadow: none; }
+.cell:is([data-kind=word], [data-kind=phrase], [data-kind=particle])::after { content: ""; position: absolute; z-index: -1; inset: 6% 4%; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #d5dee6, 0 4px 7px #1c234038; rotate: var(--tilt); }
+.cell:is([data-kind=word], [data-kind=phrase], [data-kind=particle]) { isolation: isolate; }
+.cell:is([data-kind=word], [data-kind=phrase], [data-kind=particle]) :is(b, i) { rotate: none; text-shadow: none; }
 .cell[data-kind=word] b { font-size: 0.42em; }
 .cell[data-kind=word] i { font: normal 0.46em/1.1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .cell[data-kind=word] small { margin-top: 0; font-size: clamp(10px, 0.2em, 14px); }
@@ -141,7 +145,7 @@ summary { padding: 12px 0; font: 400 19px/1.2 var(--toy); cursor: pointer; }
 .words i { font: normal 26px/1.15 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .words b { color: var(--purple); font: 400 20px/1.1 var(--toy); }
 .words small { color: var(--soft); font-size: 12.5px; font-weight: 600; }
-.words em { position: absolute; top: 3px; right: 7px; color: #c98a00; font: normal 17px/1 system-ui, sans-serif; }
+.words button > em { position: absolute; top: 3px; right: 7px; color: #c98a00; font: normal 17px/1 system-ui, sans-serif; }
 .words :disabled { background: var(--door); }
 .words :disabled i { filter: grayscale(1); opacity: 0.45; }
 .words :disabled b { color: #8b96a8; }
@@ -206,5 +210,54 @@ summary { padding: 12px 0; font: 400 19px/1.2 var(--toy); cursor: pointer; }
   .sum b { font-size: 20px; }
   #note { font-size: 12.5px; }
   .tools button { min-height: 38px; }
+}
+
+/* Sentence chapters: two cards, and fewer but wider cells for the word strips. */
+.sentences .fridge { --cols: 3; --rows: 5; }
+.sentences :is(.card:nth-child(3), .cell:nth-child(n + 16)) { display: none; }
+.sentences .cards { grid-template: none / minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); }
+.sentences .card b { flex-wrap: wrap; gap: 2px 0.34em; }
+.sentences .cell { --size: min(100cqw / var(--cols) * 0.2, 100cqh / var(--rows) * 0.42); column-gap: 0.25em; justify-content: center; padding: 0 calc(100cqw / var(--cols) * 0.05); }
+.sentences .cell:has(i) { grid-template-columns: auto auto; }
+.sentences .cell i { grid-row: 1 / span 2; align-self: center; font-size: 1.1em; }
+.sentences .cell b { font-size: 1em; line-height: 1.08; word-break: keep-all; }
+.sentences .cell b:has(+ small:empty) { font-size: 0.82em; }
+.sentences .cell[data-kind=particle] :is(b, small) { color: #fff; }
+.sentences .cell[data-kind=particle]::after { inset-inline: 17%; background: var(--green); box-shadow: 0 0 0 1px var(--green-side), 0 4px 7px #1c234038; }
+.sentences .cell small { margin-top: 0.15em; font-size: clamp(10.5px, 0.5em, 15px); white-space: nowrap; }
+.sentences .cell::after { rotate: calc(var(--tilt) / 4) !important; }
+.sentences .cell::before { inset: 2% 1% !important; width: auto !important; aspect-ratio: auto !important; border-radius: 12px !important; }
+#lesson .sum.long span { flex-direction: column; gap: 3px; }
+#lesson .sum.long span:last-child { flex-basis: 100%; margin-top: 10px; }
+#lesson .sum.long b { font-size: 32px; text-shadow: none; }
+.sentences .sum span { flex-wrap: wrap; }
+.lines { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.lines button { grid-template: auto auto / 58px minmax(0, 1fr); justify-items: start; column-gap: 10px; min-height: 64px; padding: 8px 26px 8px 8px; text-align: left; }
+.lines i { grid-row: 1 / -1; align-self: center; justify-self: center; white-space: nowrap; }
+@media (orientation: portrait), (max-height: 520px) {
+  .sentences .card { --picture: 84px; grid-template: auto auto auto / var(--picture) minmax(0, 1fr); align-content: center; justify-items: start; column-gap: 12px; text-align: left; }
+  .sentences .card:nth-child(1) { rotate: -0.5deg; }
+  .sentences .card:nth-child(2) { rotate: 0.5deg; }
+  .sentences .card::before { left: calc(var(--picture) / 2 - 4px); }
+  .sentences .picture { grid-row: 1 / -1; height: 100%; margin: 0; }
+  .sentences .card b { justify-content: flex-start; }
+  .sentences .card .english { align-self: start; }
+}
+@media (orientation: portrait) and (min-width: 700px) { .sentences .card { --picture: 190px; min-height: 120px; } }
+@media (orientation: portrait) and (max-width: 699px) {
+  .sentences .sum { font-size: 14px; }
+  .sentences .memo { min-height: 75px; }
+  .sentences .sum b { font-size: 20px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .sentences .fridge { --cols: 5; --rows: 3; grid-template-columns: 262px minmax(0, 1fr); }
+  .sentences .card { --picture: 66px; column-gap: 10px; }
+  #lesson { width: min(640px, 100% - 32px); max-height: 96dvh; padding-block: 14px 12px; }
+  #lesson h2 { margin: 0 0 4px; font-size: 27px; }
+  #lesson .sum { margin-top: 10px; padding-block: 8px; }
+  #lesson .sum.long { gap: 2px 10px; }
+  #lesson .sum.long b { font-size: 25px; }
+  #lesson .sum.long span:last-child { flex-basis: auto; margin: 0; }
+  #lesson-go { min-height: 44px; margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }

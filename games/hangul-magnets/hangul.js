@@ -1,9 +1,12 @@
-// Hangul as merge rules: letters snap into letters, letters into blocks, blocks into words.
+// Hangul as merge rules: letters snap into letters, letters into blocks, blocks into words, words into sentences.
 const CHO = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
 const JUNG = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
 const JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
 // How each bottom letter sounds on its own, in the order of JONG.
 const BOTTOM = ' k k k n n n t l k m l l l p l m p p t t ng t t k t p t'.split(' ');
+// What Koreans call each consonant, in the order of CHO. A vowel is called by its sound.
+const NAMES = '기역 쌍기역 니은 디귿 쌍디귿 리을 미음 비읍 쌍비읍 시옷 쌍시옷 이응 지읒 쌍지읒 치읓 키읔 티읕 피읖 히읗'.split(' ');
+export const nameOf = (letter) => NAMES[CHO.indexOf(letter)];
 
 // Romanization and a rough English anchor for each letter.
 export const LETTERS = {
@@ -77,20 +80,25 @@ export function bottomOf(block) {
   return { letter: jong, sound: BOTTOM[JONG.indexOf(jong)], shared: jong in CLUSTERS };
 }
 
-// shortcut: joins syllables without sound changes between them, enough for the words in words.js (tested); add rules before adding words like 국물.
-export const roman = (text) => LETTERS[text]?.[0] ?? [...text].map((block) => {
-  const { cho, jung } = take(block);
-  return (cho === 'ㅇ' ? '' : LETTERS[cho][0]) + LETTERS[jung][0] + bottomOf(block).sound;
-}).join('');
+// Before a silent ㅇ the bottom letter slides over: 물을 is mu-reul, 읽어 is il-geo. ㅎ goes quiet there: 좋아 is jo-a.
+function slide(jong) {
+  const [a, b] = (CLUSTERS[jong] ?? jong).replace('ㅎ', '');
+  return b ? BOTTOM[JONG.indexOf(a)] + LETTERS[b][0] : a ? LETTERS[a][0] : '';
+}
+// shortcut: knows no other sound change between blocks, enough for the texts in words.js (tested); add rules before adding words like 국물.
+export const roman = (text) => LETTERS[text]?.[0] ?? text.split(' ').map((word) => [...word].map((block, i) => {
+  const { cho, jung, jong } = take(block), slides = word[i + 1] && take(word[i + 1]).cho === 'ㅇ' && jong !== 'ㅇ';
+  return (cho === 'ㅇ' ? '' : LETTERS[cho][0]) + LETTERS[jung][0] + (slides ? slide(jong) : bottomOf(block).sound);
+}).join('')).join(' ');
 
-// What a voice should say: bare letters need a vowel or a silent ㅇ to be heard.
-export const spoken = (text) => (text === 'ㅇ' ? '응' : { consonant: () => put(text, 'ㅡ'), vowel: () => put('ㅇ', text), block: () => text }[kindOf(text)]());
+// What a voice should say: a consonant by its name, a vowel behind a silent ㅇ.
+export const spoken = (text) => nameOf(text) ?? (kindOf(text) === 'vowel' ? put('ㅇ', text) : text);
 
 // Snaps `a` onto `b` and returns the new text, or undefined when they do not stick.
-// `known` decides which joined blocks are worth keeping.
+// `known` decides which joined blocks and words are worth keeping.
 export function merge(a, b, known) {
   const ka = kindOf(a), kb = kindOf(b);
-  if (ka === 'block' && kb === 'block') return [b + a, a + b].find(known);
+  if (ka === 'block' && kb === 'block') return [b + a, a + b, `${b} ${a}`, `${a} ${b}`].find(known);
   if (kb === 'block') return merge(b, a, known);
   if (ka !== 'block') return ka === kb ? pair(a, b) : ka === 'consonant' ? put(a, b) : put(b, a);
   if (a.length > 1) return undefined;
@@ -103,9 +111,10 @@ export function merge(a, b, known) {
   return JONG.includes(bottom) ? put(cho, jung, bottom) : undefined;
 }
 
-// Every last snap that could have made `text`.
+// Every last snap that could have made `text`. A sentence comes apart between words, a word between blocks.
 export function splits(text) {
-  if (text.length > 1) return Array.from({ length: text.length - 1 }, (_, i) => [text.slice(0, i + 1), text.slice(i + 1)]);
+  const gap = text.includes(' ') ? ' ' : '', bits = text.split(gap);
+  if (bits.length > 1) return bits.slice(1).map((_, i) => [bits.slice(0, i + 1).join(gap), bits.slice(i + 1).join(gap)]);
   if (kindOf(text) !== 'block') return pairsOf(text);
   const { cho, jung, jong } = take(text);
   if (!jong) return [[cho, jung], ...pairsOf(jung).map(([a, b]) => [put(cho, a), b])];

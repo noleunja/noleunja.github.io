@@ -1,5 +1,18 @@
-// Seven chapters, each with one new way to snap magnets together. `fresh` letters arrive in parts while their chapter is open.
-// A word line is: Hangul, picture, English. After "=" come the words a compound is made of.
+// Green magnets: they tell what the word before them does in the sentence.
+export const PARTICLES = { 이: 'subject', 가: 'subject', 을: 'object', 를: 'object', 에: 'to, at, in' };
+// What the parts of a sentence mean there. Other nouns keep the meaning they have as a word.
+export const GLOSS = {
+  ...PARTICLES,
+  눈: 'snow', 밥: 'rice', 쌀: 'raw rice', 라면: 'noodles',
+  와요: 'come', 가요: 'go', 자요: 'sleep', 살아요: 'live', 앉아요: 'sit',
+  먹어요: 'eat', 마셔요: 'drink', 읽어요: 'read', 봐요: 'watch', 들어요: 'listen',
+  입어요: 'put on', 써요: 'put on', 사요: 'buy', 타요: 'ride', 만나요: 'meet', 해요: 'do', 좋아해요: 'like',
+  있어요: 'is there', 없어요: 'is not there', 예뻐요: 'is pretty', 커요: 'is big', 귀여워요: 'is cute',
+  매워요: 'is spicy', 뜨거워요: 'is hot', 맛있어요: 'is delicious',
+};
+
+// Eleven chapters, each with one new way to snap magnets together. `fresh` letters arrive in parts while their chapter is open.
+// A line is: Hangul, picture, English. After "=" come the words a compound is made of. In a sentence "+" comes before each particle.
 export const CHAPTERS = [
   {
     title: 'First blocks',
@@ -153,15 +166,81 @@ export const CHAPTERS = [
       김치찌개 🥘 kimchi stew = 김치 kimchi + 찌개 stew
       별똥별 🌠 shooting star = 별 star + 똥 poop + 별 star`,
   },
+  {
+    title: 'First sentences',
+    rule: 'Particles are the glue of a sentence. 이 or 가 marks who or what: 이 after a bottom letter, 가 after a vowel. The verb comes last.',
+    sentences: `
+      비+가 와요 ☔ It’s raining.
+      눈+이 와요 🌨️ It’s snowing.
+      버스+가 와요 🚌 The bus is coming.
+      꽃+이 예뻐요 🌸 The flower is pretty.
+      코끼리+가 커요 🐘 The elephant is big.
+      집+이 커요 🏠 The house is big.
+      커피+가 뜨거워요 ☕ The coffee is hot.
+      라면+이 매워요 🍜 The noodles are spicy.
+      고양이+가 귀여워요 🐱 The cat is cute.
+      빵+이 맛있어요 🍞 The bread is delicious.
+      돼지+가 자요 🐷💤 The pig is sleeping.
+      물+이 있어요 💧 There is water.
+      열쇠+가 없어요 🔑 There is no key.`,
+  },
+  {
+    title: 'Things you do',
+    rule: '을 or 를 marks what you do something to: 을 after a bottom letter, 를 after a vowel. Koreans usually leave out “I”.',
+    sentences: `
+      물+을 마셔요 💧 I drink water.
+      사과+를 먹어요 🍎 I eat an apple.
+      책+을 읽어요 📕 I read a book.
+      뉴스+를 봐요 📺 I watch the news.
+      밥+을 먹어요 🍚 I eat rice.
+      노래+를 들어요 🎧 I listen to a song.
+      옷+을 입어요 👕 I put on clothes.
+      기차+를 타요 🚆 I take the train.
+      꽃+을 사요 💐 I buy flowers.
+      친구+를 만나요 🧑‍🤝‍🧑 I meet a friend.
+      수박+을 좋아해요 🍉 I like watermelon.
+      야구+를 해요 ⚾ I play baseball.`,
+  },
+  {
+    title: 'Where and when',
+    rule: '에 marks where you go, where something is, or when it happens. It never changes its shape.',
+    sentences: `
+      집+에 가요 🏠 I go home.
+      바다+에 가요 🌊 I go to the sea.
+      산+에 가요 ⛰️ I go to the mountains.
+      병원+에 가요 🏥 I go to the hospital.
+      빵집+에 가요 🥐 I go to the bakery.
+      의자+에 앉아요 🪑 I sit on a chair.
+      밤+에 자요 🌃 I sleep at night.
+      집+에 있어요 🛋️ I am at home.`,
+  },
+  {
+    title: 'The whole story',
+    rule: 'Now both together: who, then what or where, and the verb at the very end.',
+    sentences: `
+      고양이+가 우유+를 마셔요 🐱🥛 The cat drinks milk.
+      왕+이 책+을 읽어요 👑📕 The king reads a book.
+      토끼+가 딸기+를 먹어요 🐰🍓 The rabbit eats a strawberry.
+      닭+이 쌀+을 먹어요 🐔🌾 The chicken eats rice.
+      물고기+가 바다+에 살아요 🐟🌊 The fish lives in the sea.
+      눈사람+이 모자+를 써요 ⛄🧢 The snowman puts on a hat.
+      하마+가 수박+을 먹어요 🦛🍉 The hippo eats a watermelon.
+      친구+가 집+에 와요 🧑‍🤝‍🧑🏠 A friend comes to my house.
+      소녀+가 노래+를 들어요 👧🎧 The girl listens to a song.
+      새+가 나무+에 앉아요 🐦🌳 The bird sits in the tree.
+      사자+가 고기+를 먹어요 🦁🥩 The lion eats meat.
+      여우+가 산+에 살아요 🦊⛰️ The fox lives in the mountains.`,
+  },
 ];
 
-// Hangul → { picture, english, chapter, parts: [[word, meaning here], …] }
+// Hangul → { picture, english, chapter, parts: [[word or particle, meaning here], …] }
 export const WORDS = new Map();
 CHAPTERS.forEach((chapter, index) => {
-  chapter.words = chapter.words.trim().split('\n').map((line) => {
-    const [head, recipe] = line.trim().split(' = ');
-    const [word, picture, ...english] = head.split(' ');
-    WORDS.set(word, { picture, english: english.join(' '), chapter: index, parts: recipe?.split(' + ').map((part) => part.split(' ')) });
+  chapter.words = (chapter.words ?? chapter.sentences).trim().split('\n').map((line) => {
+    const [, korean, picture, english, recipe] = line.trim().match(/^([가-힣+ ]+) (\S+) (.+?)(?: = (.+))?$/);
+    const word = korean.replaceAll('+', '');
+    const parts = chapter.sentences ? korean.split(/[+ ]/).map((part) => [part, GLOSS[part] ?? WORDS.get(part).english]) : recipe?.split(' + ').map((part) => part.split(' '));
+    WORDS.set(word, { picture, english, chapter: index, parts });
     return word;
   });
 });
