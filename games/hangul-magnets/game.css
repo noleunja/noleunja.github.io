@@ -1,0 +1,210 @@
+@font-face { font-family: Jua; src: url("./jua.woff2") format("woff2"); font-display: swap; }
+:root {
+  --wall: #ffcb2e; --grout: #ffd95f; --ink: #1c2340; --soft: #56607a; --door: #f3f7fa; --seam: #9fadbb; --memo: #fff3bd;
+  --blue: #1769e0; --blue-side: #0b3f8c; --red: #e53a26; --red-side: #8f2010; --purple: #7a35c8; --purple-side: #45187a;
+  --toy: Jua, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); background: linear-gradient(var(--grout) 3px, transparent 3px) 0 0 / 76px 76px, linear-gradient(90deg, var(--grout) 3px, transparent 3px) 0 0 / 76px 76px, var(--wall); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--toy); font-weight: 400; }
+button { min-height: 44px; padding: 0 14px; border: 1px solid #c5d0da; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+svg { display: block; flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Blue consonant + red vowel = purple block. */
+.consonant, [data-kind=consonant] { --c: var(--blue); --side: var(--blue-side); }
+.vowel, [data-kind=vowel] { --c: var(--red); --side: var(--red-side); }
+.block, [data-kind=block] { --c: var(--purple); --side: var(--purple-side); }
+.word, [data-kind=word] { --c: var(--ink); --side: var(--soft); }
+
+.bar { display: flex; align-items: center; gap: 6px; width: min(1180px, 100%); margin: 0 auto; padding: 8px clamp(8px, 3vw, 12px); }
+.bar h1 { min-width: 0; margin: 0 auto 0 4px; overflow: hidden; font-size: clamp(15px, 4.6vw, 25px); line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.bar :is(a, button) { display: flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: #fff; color: inherit; font-size: 15px; font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums; }
+.bar a { font-size: 18px; }
+#mute[aria-pressed=true] .on, #mute[aria-pressed=false] .off { display: none; }
+
+/* The fridge: a freezer door above in portrait, two doors side by side in landscape. */
+.fridge { --cols: 6; --rows: 5; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 5px; width: min(640px, 100% - 16px); min-height: 0; margin: 0 auto; padding: 5px 5px 0; border-radius: 30px 30px 0 0; background: var(--seam); box-shadow: 0 10px 34px #8a5a0070; }
+.door { position: relative; min-width: 0; min-height: 0; background: linear-gradient(105deg, #fff, var(--door) 45%, #e3eaf0); box-shadow: inset 0 2px 0 #fff, inset -6px -8px 18px #a9b8c63d; }
+.cards { border-radius: 26px 26px 12px 12px; }
+.front { border-radius: 12px 12px 0 0; }
+.door::before { content: ""; position: absolute; left: 9px; width: 9px; border-radius: 9px; background: linear-gradient(90deg, #7f8d9b, #f6f9fb 42%, #8c99a6); box-shadow: 3px 3px 5px #1c234038; }
+.cards::before { top: 42%; bottom: 10px; }
+.front::before { top: 10px; height: 27%; }
+
+/* Word cards are photos held up by round magnets. */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 16px 14px 12px 28px; }
+.card { position: relative; display: grid; grid-template: auto auto auto 1fr / minmax(0, 1fr); justify-items: center; width: 100%; padding: 5px 5px 6px; border: 0; border-radius: 3px; background: #fff; box-shadow: 0 1px 2px #1c234040, 0 6px 10px #1c23402e; line-height: 1.15; text-align: center; }
+.card:nth-child(1) { --tint: #d3ebff; --dot: var(--red); rotate: -1.5deg; }
+.card:nth-child(2) { --tint: #ffdcd5; --dot: var(--blue); rotate: 0.8deg; }
+.card:nth-child(3) { --tint: #d8f3d3; --dot: var(--purple); rotate: 1.8deg; }
+.card::before { content: ""; position: absolute; top: -8px; left: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #ffffffd0, transparent 34%), var(--dot); box-shadow: 0 2px 3px #1c234066; z-index: 1; }
+.picture { position: relative; display: grid; place-items: center; width: 100%; height: 44px; margin-bottom: 5px; border-radius: 2px; background: var(--tint); font: 30px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.card b { display: flex; justify-content: center; gap: 1px; font: 400 min(22px, 5.3vw)/1.1 var(--toy); }
+.card b i { min-width: 1.02em; font-style: normal; color: #6b7689; }
+.card b .made { color: var(--purple); }
+.card b .slot { margin: 1px; border-radius: 5px; background: #e7ecf2; color: #8b96a8; font-size: 0.8em; }
+.card small { color: var(--soft); font-size: min(12px, 3.1vw); font-weight: 600; }
+.card .english { align-self: end; font-size: 13px; }
+.star { position: absolute; top: 1px; right: 5px; color: #c98a00; font-size: 20px; line-height: 1.2; }
+.card.done .star { animation: pop 420ms ease-out 500ms; }
+/* Over the picture, so the finished word stays readable. */
+.stamp { position: absolute; inset: -30px; display: grid; place-content: center; width: 56px; height: 56px; margin: auto; border: 2.5px solid; border-radius: 50%; outline: 1px solid; outline-offset: -6px; color: #d3202a; background: #ffffffc8; font: 400 13.5px/1.05 var(--toy); rotate: -14deg; animation: stamp 260ms ease-in 420ms backwards; }
+
+.front { --pad: 12px; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; padding: var(--pad) var(--pad) calc(10px + env(safe-area-inset-bottom)) 28px; }
+.memo { display: grid; align-content: center; min-height: 58px; padding: 5px 12px; border-radius: 2px; background: var(--memo); box-shadow: 0 1px 2px #1c234033, 0 4px 8px #1c23401f; }
+.sum, .sum span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; font-weight: 600; }
+.sum span { flex-wrap: nowrap; gap: 5px; }
+.sum b { color: var(--c); font: 400 23px/1.1 var(--toy); }
+#note { color: #4b5061; font-size: 13.5px; line-height: 1.3; }
+#note:empty { display: none; }
+
+.grid { display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr)); container-type: size; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cell { --size: min(100cqw / var(--cols) * 0.84, (100cqh / var(--rows) - 16px) * 0.9); position: relative; display: grid; align-content: center; justify-items: center; min-height: 0; padding: 0; border: 0; border-radius: 16px; background: none; font-size: var(--size); line-height: 1; touch-action: none; }
+.cell > * { pointer-events: none; }
+.cell b { color: var(--c); font: 400 1em/1 var(--toy); text-shadow: 0 0.018em 0 var(--side), 0 0.036em 0 var(--side), 0 0.054em 0 var(--side), 0 0.072em 0 var(--side), 0.02em 0.13em 0.09em #1c234066; rotate: var(--tilt); }
+/* The font draws bare letters smaller than whole blocks. */
+.cell[data-kind=consonant] b { font-size: 1.35em; line-height: 0.74; }
+.cell[data-kind=vowel] b { font-size: 1.12em; line-height: 0.9; }
+.cell small { margin-top: 0.12em; color: var(--side); font-size: clamp(10.5px, 0.27em, 16px); font-weight: 700; }
+.cell[data-size="2"] b { font-size: 0.62em; }
+.cell[data-size="3"] b { font-size: 0.42em; }
+/* Printed word strips */
+.cell[data-kind=word]::after { content: ""; position: absolute; z-index: -1; inset: 6% 4%; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #d5dee6, 0 4px 7px #1c234038; rotate: var(--tilt); }
+.cell[data-kind=word] { isolation: isolate; }
+.cell[data-kind=word] :is(b, i) { rotate: none; text-shadow: none; }
+.cell[data-kind=word] b { font-size: 0.42em; }
+.cell[data-kind=word] i { font: normal 0.46em/1.1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.cell[data-kind=word] small { margin-top: 0; font-size: clamp(10px, 0.2em, 14px); }
+/* What the picked magnet sticks to */
+.cell.fits::before { content: ""; position: absolute; inset: 0; width: min(100%, 100cqh / var(--rows)); aspect-ratio: 1; margin: auto; border: 2px dashed #9a63d8; border-radius: 50%; background: #7a35c81a; }
+.cell.over.fits::before { border-style: solid; background: #7a35c83d; }
+.cell.over.fits { scale: 1.12; }
+.cell[aria-pressed=true] { scale: 1.16; }
+.cell[aria-pressed=true]::before, .cell.hinted::before { content: ""; position: absolute; z-index: -1; inset: 0; width: min(100%, 100cqh / var(--rows)); aspect-ratio: 1; margin: auto; border-radius: 50%; background: #ffcb2e99; }
+.cell[aria-pressed=true], .cell.hinted { isolation: isolate; }
+.cell.hinted { animation: nudge 900ms ease-in-out infinite; }
+.cell.dragging { opacity: 0.25; }
+.ghost { position: fixed; z-index: 10; pointer-events: none; scale: 1.18; }
+.cell.new { animation: stick 300ms ease-out var(--wait, 0ms) backwards; }
+.cell.pop { animation: pop 300ms ease-out; }
+.cell.shake { animation: shake 300ms ease-in-out; }
+.card.new { animation: stick 320ms ease-out backwards; }
+@keyframes stick { from { scale: 1.7; opacity: 0; } 70% { scale: 0.94; opacity: 1; } }
+@keyframes pop { from { scale: 0.7; } 55% { scale: 1.25; } }
+@keyframes shake { 25% { translate: -7px 0; } 75% { translate: 7px 0; } }
+@keyframes nudge { 50% { translate: 0 -5px; } }
+@keyframes stamp { from { scale: 2.4; opacity: 0; } }
+
+.tools { display: flex; align-items: center; gap: 12px; }
+.tools button { display: flex; align-items: center; gap: 6px; }
+.progress { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; }
+.progress span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+progress { appearance: none; display: block; width: 100%; height: 8px; margin-top: 4px; border: 0; border-radius: 8px; overflow: hidden; background: #d3dce5; }
+progress::-webkit-progress-bar { background: #d3dce5; }
+progress::-webkit-progress-value { border-radius: 8px; background: var(--purple); transition: width 300ms; }
+progress::-moz-progress-bar { border-radius: 8px; background: var(--purple); }
+#bin { width: 64px; justify-content: center; }
+#bin:disabled { color: #8d98a6; }
+#bin.over { border-color: var(--red-side); background: var(--red); color: #fff; scale: 1.12; }
+
+dialog { max-height: 88dvh; padding: 0; border: 0; border-radius: 20px; background: #fff; color: inherit; }
+dialog::backdrop { background: #1c2340a6; }
+/* A tap meant for a magnet must not skip a lesson that has just opened. Not motion, so reduced motion keeps it. */
+#lesson { width: min(420px, 100% - 32px); padding: 26px 24px 22px; text-align: center; animation: settle 500ms !important; }
+@keyframes settle { from, to { pointer-events: none; } }
+#lesson-lead { color: var(--soft); font-weight: 700; }
+#lesson h2 { margin: 4px 0 10px; font-size: 34px; line-height: 1.1; }
+#lesson-rule { font-size: 16.5px; }
+#lesson .sum { justify-content: center; gap: 0 12px; margin-top: 18px; padding: 14px 10px; border-radius: 14px; background: var(--door); font-size: 17px; }
+#lesson .sum:empty { display: none; }
+#lesson .sum b { font-size: 48px; text-shadow: 0 1px 0 var(--side), 0 2px 0 var(--side), 0 3px 0 var(--side), 1px 6px 4px #1c234055; }
+#lesson-go:focus-visible { outline-color: var(--wall); outline-offset: -7px; }
+#lesson-go { width: 100%; min-height: 52px; margin-top: 20px; border: 0; background: var(--ink); color: #fff; font: 400 21px/1 var(--toy); }
+#book { width: min(900px, 100% - 24px); padding: 0 20px 20px; }
+#book form { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 16px 0 10px; background: #fff; }
+#book h2 { font-size: 28px; }
+#book h3 { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; font-size: 21px; }
+#book h3 small { color: var(--soft); font: 700 14px/1 system-ui, sans-serif; }
+#book h3 button { min-height: 36px; margin-left: auto; font-size: 14px; }
+.letters, .words { display: grid; gap: 8px; }
+summary { padding: 12px 0; font: 400 19px/1.2 var(--toy); cursor: pointer; }
+.letters { grid-template-columns: repeat(auto-fill, minmax(min(210px, 47%), 1fr)); }
+.letters button { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 6px 10px; font-weight: 500; text-align: left; line-height: 1.25; }
+.letters b { flex: none; width: 1.1em; color: var(--c); font: 400 34px/1 var(--toy); text-align: center; }
+.letters small { display: block; color: var(--soft); font-size: 12.5px; }
+.words { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.words button { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 92px; padding: 8px 4px; line-height: 1.15; }
+.words i { font: normal 26px/1.15 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.words b { color: var(--purple); font: 400 20px/1.1 var(--toy); }
+.words small { color: var(--soft); font-size: 12.5px; font-weight: 600; }
+.words em { position: absolute; top: 3px; right: 7px; color: #c98a00; font: normal 17px/1 system-ui, sans-serif; }
+.words :disabled { background: var(--door); }
+.words :disabled i { filter: grayscale(1); opacity: 0.45; }
+.words :disabled b { color: #8b96a8; }
+
+@media (orientation: portrait) and (min-height: 800px) { .fridge { --cols: 5; --rows: 6; } }
+@media (orientation: portrait) and (max-height: 600px) {
+  .bar { padding-block: 5px; }
+  .cards { padding-block: 13px 8px; }
+  .picture { height: 32px; margin-bottom: 3px; font-size: 24px; }
+  .front { --pad: 8px; gap: 5px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .memo { min-height: 50px; padding-block: 2px; }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  .fridge { width: min(780px, 100% - 32px); }
+  .cards { gap: 20px; padding: 24px 24px 20px 40px; }
+  .picture { height: 100px; margin-bottom: 9px; font-size: 60px; }
+  .card b { font-size: 34px; }
+  .card small { font-size: 14px; }
+  .card .english { font-size: 17px; }
+  .stamp { width: 110px; height: 110px; font-size: 26px; outline-offset: -10px; }
+  .front { --pad: 18px; padding-left: 40px; }
+  .memo { min-height: 68px; padding-inline: 16px; }
+  .sum { font-size: 17px; }
+  .sum b { font-size: 28px; }
+  #note { font-size: 15px; }
+}
+@media (orientation: landscape) {
+  .fridge { grid-template: minmax(0, 1fr) / minmax(250px, 3fr) minmax(0, 7fr); align-self: center; width: min(1180px, 100% - 32px); height: min(780px, 100% - 14px); padding: 6px; border-radius: 34px; }
+  .cards { grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 1fr); gap: 18px; padding: 24px 40px 20px 22px; border-radius: 28px 10px 10px 28px; }
+  .front { --pad: 18px; gap: 12px; padding: var(--pad) 20px 16px 42px; border-radius: 10px 28px 28px 10px; }
+  .door::before { top: 26%; bottom: auto; width: 11px; height: 48%; }
+  .cards::before { left: auto; right: 12px; }
+  .front::before { left: 12px; }
+  .card { grid-template-rows: minmax(0, 1fr) auto auto auto; padding: 8px 8px 10px; }
+  .picture { height: auto; min-height: 0; margin-bottom: 9px; font-size: clamp(30px, 8vh, 66px); }
+  .card b { font-size: clamp(24px, 4.6vh, 38px); }
+  .card small { font-size: 14px; }
+  .card .english { font-size: 16px; }
+  .stamp { width: 104px; height: 104px; font-size: 25px; outline-offset: -10px; }
+  .memo { min-height: 66px; padding: 6px 16px; }
+  .sum { font-size: 17px; }
+  .sum b { font-size: 28px; }
+  #note { font-size: 15px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .bar { padding-block: 5px; }
+  .bar :is(a, button) { height: 38px; min-height: 38px; }
+  .fridge { --cols: 10; --rows: 3; grid-template-columns: 218px minmax(0, 1fr); width: calc(100% - 16px); height: calc(100% - 6px); padding: 4px; border-radius: 20px; }
+  .cards { gap: 9px; padding: 11px 26px 8px 12px; border-radius: 17px 6px 6px 17px; }
+  .front { gap: 6px; padding: 8px 10px 8px 26px; border-radius: 6px 17px 17px 6px; }
+  .door::before { width: 7px; }
+  .cards::before { right: 8px; }
+  .front::before { left: 8px; }
+  .card { grid-template: auto auto 1fr / 62px minmax(0, 1fr); column-gap: 8px; justify-items: start; align-content: center; padding: 5px; text-align: left; }
+  .card::before { left: 27px; }
+  .picture { grid-row: 1 / -1; height: 100%; margin: 0; font-size: 26px; }
+  .card b { font-size: 20px; }
+  .card .english { align-self: start; font-size: 12.5px; }
+  .stamp { width: 56px; height: 56px; font-size: 13.5px; outline-offset: -6px; }
+  .memo { min-height: 46px; padding: 3px 12px; }
+  .sum { font-size: 14px; }
+  .sum b { font-size: 20px; }
+  #note { font-size: 12.5px; }
+  .tools button { min-height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; } }

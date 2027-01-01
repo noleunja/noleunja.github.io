@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffcb2e">
+  <title>Hangul Magnets · Noleunja Play</title>
+  <meta name="description" content="Learn to read Korean on a fridge door. Merge letter magnets into blocks, words and bigger words.">
+  <meta property="og:title" content="Hangul Magnets · Noleunja Play">
+  <meta property="og:description" content="Learn to read Korean on a fridge door. Merge letter magnets into blocks, words and bigger words.">
+  <meta property="og:image" content="https://play.noleunja.com/assets/hangul-magnets.webp">
+  <link rel="canonical" href="https://play.noleunja.com/en/details/hangul-magnets/">
+  <link rel="icon" href="/assets/play-icon.png">
+  <link rel="preload" href="./jua.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./game.css">
+  <script type="module" src="./game.js"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X57WD53B7F"></script>
+  <script src="/assets/analytics.js?v=consent"></script>
+</head>
+<body>
+  <header class="bar">
+    <a href="/en/" aria-label="Back to Noleunja Play" title="Back to Noleunja Play">←</a>
+    <h1>Hangul Magnets</h1>
+    <button id="mute" type="button" aria-pressed="false" aria-label="Mute" title="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+    <button id="open-book" type="button" title="My book"><svg viewBox="0 0 24 24" role="img" aria-label="My book"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zm0 0v14"/></svg> <b id="count"></b></button>
+  </header>
+
+  <main class="fridge">
+    <section class="door cards" id="cards" aria-label="Words to make">
+      <button class="card" type="button"></button>
+      <button class="card" type="button"></button>
+      <button class="card" type="button"></button>
+    </section>
+    <section class="door front" aria-label="Fridge door">
+      <div class="memo" role="status"><p class="sum" id="sum"></p><p id="note"></p></div>
+      <div class="grid" id="grid" role="group" aria-label="Magnets"></div>
+      <div class="tools">
+        <button id="hint" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M8.5 15a6.5 6.5 0 1 1 7 0v3h-7z"/></svg> Hint</button>
+        <label class="progress"><span id="chapter"></span><progress id="progress"></progress></label>
+        <button id="bin" type="button" aria-label="Remove the picked magnet" title="Drop a magnet here to remove it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="lesson" aria-labelledby="lesson-title">
+    <form method="dialog">
+      <p id="lesson-lead"></p>
+      <h2 id="lesson-title"></h2>
+      <p id="lesson-rule"></p>
+      <p class="sum" id="lesson-sum"></p>
+      <button id="lesson-go" autofocus></button>
+    </form>
+  </dialog>
+
+  <dialog id="book" aria-labelledby="book-title">
+    <form method="dialog"><h2 id="book-title">My book</h2><button aria-label="Close">✕</button></form>
+    <p id="voice-note"></p>
+    <details><summary>All 40 letters and their sounds</summary><div class="letters" id="letters"></div></details>
+    <div id="chapters"></div>
+  </dialog>
+  <noscript><p>Turn on JavaScript to play.</p></noscript>
+</body>
+</html>
