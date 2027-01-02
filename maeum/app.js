@@ -19,7 +19,7 @@ function valid(d){
  const basic=p=>(p.score===null||num(p.score,101))&&num(p.state,4);
  const record=r=>basic(r)&&str(r.date,10)&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&str(r.period,80)&&num(r.direction,5)&&Array.isArray(r.notes)&&r.notes.length===9&&r.notes.every(s=>str(s,3000))&&Array.isArray(r.rates)&&r.rates.length===7&&r.rates.every(n=>num(n,4));
  return d.version===1&&Array.isArray(d.people)&&d.people.length>0&&d.people.length<=101&&new Set(d.people.map(p=>p.id)).size===d.people.length&&d.people.every((p,i)=>
-  str(p.id,50)&&(i===0?p.id==='me':/^[a-f0-9-]{36}$/.test(p.id))&&str(p.name,16)&&p.name.trim()&&num(p.type,6)&&basic(p)&&Array.isArray(p.look)&&p.look.length===4&&p.look.every((a,i)=>num(a,[5,5,4,7][i]))&&Array.isArray(p.history)&&p.history.every(record))
+  str(p.id,50)&&(i===0?p.id==='me':/^[a-f0-9-]{36}$/.test(p.id))&&str(p.name,16)&&p.name.trim()&&num(p.type,6)&&basic(p)&&Array.isArray(p.look)&&p.look.length===4&&p.look.every((a,i)=>num(a,[Village.styles.length,Village.hair.length,Village.skin.length,Village.shirts.length][i]))&&Array.isArray(p.history)&&p.history.every(record))
 }
 function save(people){
  try{
@@ -46,7 +46,8 @@ function creator(el,p,full){
  [2,...(full?[0,1]:[])].map(i=>`<div class="outfit"><div class="field">${names[i]}</div><div class="swatches">${colors[i].map((c,j)=>`<button type="button" data-i="${i+1}" data-j="${j}" aria-label="${names[i]} ${j+1}" style="--c:${c}"></button>`).join('')}</div></div>`).join('');
  const portrait=()=>Village.portrait(el.querySelector('canvas'),look);
  function paint(){
-  el.querySelector('.style').innerHTML=opts(['짧은 머리','단발머리','올림머리','야구 모자','안경'],look[0]);
+  el.querySelector('.style').innerHTML=opts(Village.styles,look[0]);
+  if(full)el.querySelector('[data-i="1"]').closest('.outfit').hidden=look[0]>=5;
   el.querySelectorAll('[data-i]').forEach(b=>{let on=look[b.dataset.i]===+b.dataset.j;b.setAttribute('aria-pressed',on);b.innerHTML=on?icon('check'):''});
   portrait();if(!full&&demoData.length){demoData[0].look=look}
  }
